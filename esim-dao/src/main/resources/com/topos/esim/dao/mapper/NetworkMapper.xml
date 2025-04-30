@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.topos.esim.dao.mapper.NetworkMapper">
+
+    <resultMap id="BaseResultMap" type="com.topos.esim.dao.entity.Network">
+            <id property="id" column="id" />
+            <result property="name" column="name" />
+            <result property="httpRpc" column="http_rpc" />
+            <result property="chainId" column="chain_id" />
+            <result property="symbol" column="symbol" />
+            <result property="scanUrl" column="scan_url" />
+            <result property="topupContract" column="topup_contract" />
+            <result property="usdtContract" column="usdt_contract" />
+            <result property="compatibilityEth" column="compatibility_eth" />
+            <result property="syncBlockNumber" column="sync_block_number" />
+            <result property="chainBlockNumber" column="chain_block_number" />
+            <result property="createTime" column="create_time" />
+            <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,name,http_rpc,chain_id,symbol,scan_url,topup_contract,usdt_contract,
+        compatibility_eth,sync_block_number,chain_block_number,create_time,update_time
+    </sql>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from network
+        where  id = #{id} 
+    </select>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        delete from network
+        where  id = #{id} 
+    </delete>
+    <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.Network" useGeneratedKeys="true">
+        insert into network
+        ( id,name,http_rpc,chain_id,symbol,scan_url,topup_contract, usdt_contract,
+        compatibility_eth,sync_block_number,chain_block_number,create_time,update_time)
+        values (#{id},#{name},#{httpRpc},#{chainId},#{symbol},#{scanUrl},#{topupContract},#{usdtContract},
+        #{compatibilityEth},#{syncBlockNumber},#{chainBlockNumber},#{createTime},#{updateTime})
+    </insert>
+
+    <update id="updateByPrimaryKey" parameterType="com.topos.esim.dao.entity.Network">
+        update network
+        set 
+            name =  #{name},
+            http_rpc =  #{httpRpc},
+            chain_id =  #{chainId},
+            symbol =  #{symbol},
+            scan_url =  #{scanUrl},
+            usdt_contract =  #{usdtContract},
+            topup_contract =  #{topupContract},
+            compatibility_eth =  #{compatibilityEth},
+            sync_block_number =  #{syncBlockNumber},
+            chain_block_number =  #{chainBlockNumber},
+            create_time =  #{createTime},
+            update_time =  #{updateTime}
+        where   id = #{id} 
+    </update>
+
+    <select id="findAllCompatibilityEth" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from network
+        where compatibility_eth=1 limit 5
+    </select>
+    <select id="findById" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from network
+        where id = #{id,jdbcType=INTEGER}
+    </select>
+
+    <update id="updateSyncBlockNumber">
+        update network
+        set
+            sync_block_number =  #{dbBlock,jdbcType=DECIMAL},
+            chain_block_number =  #{chainBlock,jdbcType=DECIMAL}
+        where
+            id = #{id,jdbcType=INTEGER}
+    </update>
+</mapper>

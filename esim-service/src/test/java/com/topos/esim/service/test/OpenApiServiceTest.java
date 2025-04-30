@@ -1,0 +1,136 @@
+package com.topos.esim.service.test;
+
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.filter.PropertyFilter;
+import com.topos.esim.dao.entity.Product;
+import com.topos.esim.service.openapi.OpenApiService;
+import com.topos.esim.service.openapi.request.CreateEsimOrderRequest;
+import com.topos.esim.service.openapi.request.GetSaleOrderEsimQrcodeRequest;
+import com.topos.esim.service.openapi.request.GetSaleOrderStatusRequest;
+import com.topos.esim.service.openapi.request.OrderLine;
+import com.topos.esim.service.openapi.response.CreatePurchaseOrderResponse;
+import com.topos.esim.service.openapi.response.SaleOrder;
+import com.topos.esim.service.openapi.response.SaleOrderEsimQrcode;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+import javax.annotation.Resource;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+
+@SpringBootTest(classes = TestApplication.class, value = "spring.profiles.active=dev")
+public class OpenApiServiceTest {
+
+    @Resource
+    private OpenApiService openApiService;
+
+
+
+    PropertyFilter filter = (source, key, value) -> {
+        if (value == null) {
+            return false;
+        }
+        if(value instanceof  String && ((String) value).isEmpty()){
+            return false;
+        }
+        if(value instanceof List && ((List) value).size() == 0){
+            return  false;
+        }
+        if(value instanceof Map && ((Map) value).isEmpty()){
+            return  false;
+        }
+        return true;
+    };
+
+    @Test
+    public void test_getProduct() {
+        int start = 0;
+        int length = 1000;
+        int pageNo = 1;
+        int totalCount= 0;
+        String productType = "esim";
+        while(true){
+            List<Product> productList = openApiService.getProductList(productType, (pageNo-1) * length, length);
+
+            PropertyFilter filter = (source, key, value) -> {
+                if (value == null) {
+                    return false;
+                }
+                if(value instanceof  String && ((String) value).isEmpty()){
+                    return false;
+                }
+                if(value instanceof List && ((List) value).size() == 0){
+                    return  false;
+                }
+                if(value instanceof Map && ((Map) value).isEmpty()){
+                    return  false;
+                }
+                return true;
+            };
+
+            System.out.println("product size:" + productList.size());
+
+            System.out.println("product:" + JSON.toJSONString(productList, filter));
+            pageNo++;
+            totalCount = totalCount + productList.size();
+            if(productList.size()<length){
+                break;
+            }
+        }
+
+        //product total count:879
+
+        System.out.println("product total count:" + totalCount);
+    }
+
+    @Test
+    public void test_createPurchaseOrder() {
+
+        CreateEsimOrderRequest request = new CreateEsimOrderRequest();
+        request.setCustomer_order_ref("89000005");
+        request.setPayment_method("prepaid");
+
+
+        OrderLine orderLine = new OrderLine();
+        orderLine.setCustomer_order_line_ref("1");
+        orderLine.setProduct_code("ca0d3da1-4a9a-4a8b-b087-6265760646a3");
+        orderLine.setProduct_uom_qty(2);
+
+        List<OrderLine> orderLines = new ArrayList<>();
+        orderLines.add(orderLine);
+        request.setOrder_lines(orderLines);
+
+        CreatePurchaseOrderResponse response =  openApiService.createPurchaseOrder(request);
+
+        //product total count:879
+        System.out.println("create purchase response:" + JSON.toJSONString(response));
+    }
+
+
+    @Test
+    public void test_get_sale_order_status() {
+
+        GetSaleOrderStatusRequest request = new GetSaleOrderStatusRequest();
+        request.setCustomer_order_ref(Arrays.asList("11"));
+
+        List<SaleOrder> response =  openApiService.getSaleOrderStatus(request);
+
+        //product total count:879
+        System.out.println("get_sale_order_status response:" + JSON.toJSONString(response));
+    }
+
+
+    @Test
+    public void test_get_sale_order_esim_qrcode() {
+
+        GetSaleOrderEsimQrcodeRequest request = new GetSaleOrderEsimQrcodeRequest();
+        request.setCustomer_order_ref("89000002");
+
+        List<SaleOrderEsimQrcode> response =  openApiService.getSaleOrderEsimQrcode(request);
+
+        //product total count:879
+        System.out.println("get_sale_order_esim_qrcode response:" + JSON.toJSONString(response));
+    }
+}

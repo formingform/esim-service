@@ -1,0 +1,217 @@
+package com.topos.esim.service.openapi;
+
+
+import cn.hutool.core.text.UnicodeUtil;
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONReader;
+import com.alibaba.fastjson2.TypeReference;
+import com.topos.esim.common.exception.BizException;
+import com.topos.esim.dao.entity.Product;
+import com.topos.esim.dao.entity.ProductPrice;
+import com.topos.esim.service.openapi.request.*;
+import com.topos.esim.service.openapi.response.CreatePurchaseOrderResponse;
+import com.topos.esim.service.openapi.response.DataResponse;
+import com.topos.esim.service.openapi.response.RedundantResponse;
+import com.topos.esim.service.openapi.response.SaleOrderEsimQrcode;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.codec.binary.Hex;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.util.DigestUtils;
+import org.springframework.web.client.RestTemplate;
+
+import javax.annotation.Resource;
+import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+import java.util.List;
+
+@Service
+@Slf4j
+public class OpenApiService {
+    @Resource
+    private RestTemplate restTemplate;
+
+    @Value("${esim.openapi.access-url.base-url:http://sg.runnto.com:40768/openapi/v3/}")
+    private String baseUrl;
+
+    @Value("${esim.openapi.access-id:2ac42943-1189-4406-adcd-423bbdce5098}")
+    private static String accessId = "2ac42943-1189-4406-adcd-423bbdce5098";
+
+    @Value("${esim.openapi.access-key:7f1d2bfe-5a8d-4560-a639-a479b36b4102}")
+    private static String accessKey = "7f1d2bfe-5a8d-4560-a639-a479b36b4102";
+
+    private HttpHeaders buildHttpHeaders(Object request, String accessId, String accessKey) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        //String json = JSON.toJSONString(request, filter);
+        String json = JSON.toJSONString(request);
+        String plain = accessKey + UnicodeUtil.toUnicode(json, true) + accessId;
+        plain  = plain.replaceAll(" ", "");
+
+        System.out.println("plain:" + plain);
+
+        byte[] utf8Bytes = plain.getBytes(StandardCharsets.UTF_8);
+
+        String digest = Hex.encodeHexString(DigestUtils.md5Digest(utf8Bytes));
+
+        System.out.println("digest:" + digest);
+
+        headers.add("Content-Type", "application/json");
+        headers.add("X-Channel-Id", accessId);
+        headers.add("X-Channel-Language", "zh_CN");
+        headers.add("X-sign-Method", "md5");
+        headers.add("X-Sign-Value", digest);
+
+        return headers;
+    }
+
+
+
+
+    public List<Product> getProductList(String productType, int start, int length) {
+        String url = baseUrl + "get_proudct_list";
+
+        GetProductRequest request = new GetProductRequest();
+        request.setProduct_type(productType);
+        request.setStart(start);
+        request.setLength(length);
+
+        HttpEntity<GetProductRequest> httpEntity = new HttpEntity<GetProductRequest>(request, buildHttpHeaders(request, accessId, accessKey));
+
+        ResponseEntity<String> response = restTemplate.postForEntity(url, httpEntity, String.class);
+        log.debug("getProductList response: {}", response);
+        RedundantResponse redundantCommonResponse = JSON.parseObject(response.getBody(), RedundantResponse.class, JSONReader.Feature.SupportSmartMatch);
+
+        assert redundantCommonResponse != null;
+        if("ok".equalsIgnoreCase(redundantCommonResponse.getStatus())){
+            DataResponse<List<Product>> commonResponse = JSON.parseObject(redundantCommonResponse.getResult(), new TypeReference<DataResponse<List<Product>>>(){}, JSONReader.Feature.SupportSmartMatch);
+            assert commonResponse != null;
+            if("ok".equalsIgnoreCase(commonResponse.getStatus())){
+                return  commonResponse.getData();
+            }else{
+                throw new BizException(commonResponse.getMessage());
+            }
+        }else{
+            throw new BizException(redundantCommonResponse.getResult());
+        }
+    }
+
+    public List<ProductPrice> getProductPrice(String productCode) {
+        String url = baseUrl + "get_proudct_price";
+
+        GetProductPriceRequest request = new GetProductPriceRequest();
+        request.setProduct_code(productCode);
+        request.setStart(1);
+        request.setLength(50);
+
+        HttpEntity<GetProductPriceRequest> httpEntity = new HttpEntity<GetProductPriceRequest>(request, buildHttpHeaders(request, accessId, accessKey));
+
+        ResponseEntity<String> response = restTemplate.postForEntity(url, httpEntity, String.class);
+        log.debug("getProductPrice response: {}", response);
+
+        RedundantResponse redundantResponse = JSON.parseObject(response.getBody(), RedundantResponse.class, JSONReader.Feature.SupportSmartMatch);
+
+        assert redundantResponse != null;
+        if("ok".equalsIgnoreCase(redundantResponse.getStatus())){
+            DataResponse<List<ProductPrice>> dataResponse = JSON.parseObject(redundantResponse.getResult(), new TypeReference<DataResponse<List<ProductPrice>>>(){}, JSONReader.Feature.SupportSmartMatch);
+            assert dataResponse != null;
+            if("ok".equalsIgnoreCase(dataResponse.getStatus())){
+                return  dataResponse.getData();
+            }else{
+                throw new BizException(dataResponse.getMessage());
+            }
+        }else{
+            throw new BizException(redundantResponse.getResult());
+        }
+    }
+
+    public CreatePurchaseOrderResponse createPurchaseOrder(CreateEsimOrderRequest request) {
+        String url = baseUrl + "create_purchase_order";
+
+        //HttpEntity<String> httpEntity = new HttpEntity<String>(JSON.toJSONString(request, filter), buildHttpHeaders(request, accessId, accessKey));
+        HttpEntity<CreateEsimOrderRequest> httpEntity = new HttpEntity<CreateEsimOrderRequest>(request, buildHttpHeaders(request, accessId, accessKey));
+
+        ResponseEntity<String> response = restTemplate.postForEntity(url, httpEntity, String.class);
+        log.debug("createPurchaseOrder response: {}", response);
+
+        RedundantResponse redundantResponse = JSON.parseObject(response.getBody(), RedundantResponse.class, JSONReader.Feature.SupportSmartMatch);
+
+        assert redundantResponse != null;
+        if("ok".equalsIgnoreCase(redundantResponse.getStatus())){
+            DataResponse<CreatePurchaseOrderResponse> dataResponse = JSON.parseObject(redundantResponse.getResult(), new TypeReference<DataResponse<CreatePurchaseOrderResponse>>(){}, JSONReader.Feature.SupportSmartMatch);
+            assert dataResponse != null;
+            if("ok".equalsIgnoreCase(dataResponse.getStatus())){
+                return  dataResponse.getData();
+            }else{
+                throw new BizException(dataResponse.getMessage());
+            }
+        }else{
+            throw new BizException(redundantResponse.getResult());
+        }
+    }
+
+
+    public List<com.topos.esim.service.openapi.response.SaleOrder> getSaleOrderStatus(GetSaleOrderStatusRequest request) {
+        String url = baseUrl + "get_sale_order_status";
+
+        HttpEntity<GetSaleOrderStatusRequest> httpEntity = new HttpEntity<GetSaleOrderStatusRequest>(request, buildHttpHeaders(request, accessId, accessKey));
+
+        ResponseEntity<String> response = restTemplate.postForEntity(url, httpEntity, String.class);
+        log.debug("getSaleOrderStatus response: {}", response);
+
+        RedundantResponse redundantResponse = JSON.parseObject(response.getBody(), RedundantResponse.class, JSONReader.Feature.SupportSmartMatch);
+        assert redundantResponse != null;
+        if("ok".equalsIgnoreCase(redundantResponse.getStatus())){
+            DataResponse<List<com.topos.esim.service.openapi.response.SaleOrder>> dataResponse = JSON.parseObject(redundantResponse.getResult(), new TypeReference<DataResponse<List<com.topos.esim.service.openapi.response.SaleOrder>>>(){}, JSONReader.Feature.SupportSmartMatch);
+            assert dataResponse != null;
+            if("ok".equalsIgnoreCase(dataResponse.getStatus())){
+                return  dataResponse.getData();
+            }else{
+                throw new BizException(dataResponse.getMessage());
+            }
+        }else{
+            throw new BizException(redundantResponse.getResult());
+        }
+    }
+
+    public List<SaleOrderEsimQrcode> getSaleOrderEsimQrcode(GetSaleOrderEsimQrcodeRequest request) {
+        String url = baseUrl + "get_sale_order_esim_qrcode";
+
+        HttpEntity<GetSaleOrderEsimQrcodeRequest> httpEntity = new HttpEntity<GetSaleOrderEsimQrcodeRequest>(request, buildHttpHeaders(request, accessId, accessKey));
+
+        ResponseEntity<String> response = restTemplate.postForEntity(url, httpEntity, String.class);
+
+        log.debug("getSaleOrderEsimQrcode response: {}", response);
+        RedundantResponse redundantResponse = JSON.parseObject(response.getBody(), RedundantResponse.class, JSONReader.Feature.SupportSmartMatch);
+        assert redundantResponse != null;
+        if("ok".equalsIgnoreCase(redundantResponse.getStatus())){
+            DataResponse<List<SaleOrderEsimQrcode>> dataResponse = JSON.parseObject(redundantResponse.getResult(), new TypeReference<DataResponse<List<SaleOrderEsimQrcode>>>(){}, JSONReader.Feature.SupportSmartMatch);
+            assert dataResponse != null;
+            if("ok".equalsIgnoreCase(dataResponse.getStatus())){
+                return  dataResponse.getData();
+            }else{
+                throw new BizException(dataResponse.getMessage());
+            }
+        }else{
+            throw new BizException(redundantResponse.getResult());
+        }
+    }
+
+
+
+}
+
+
+
+
+
+
+
+
+

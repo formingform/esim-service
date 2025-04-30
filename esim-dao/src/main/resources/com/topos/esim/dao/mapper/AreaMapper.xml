@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.topos.esim.dao.mapper.AreaMapper">
+
+    <resultMap id="BaseResultMap" type="com.topos.esim.dao.entity.Area">
+            <id property="id" column="id" />
+            <result property="name" column="name" />
+            <result property="cnName" column="cn_name" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,name,cn_name
+    </sql>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from area
+        where  id = #{id} 
+    </select>
+    <select id="listAll" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from area order by id
+    </select>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        delete from area
+        where  id = #{id} 
+    </delete>
+    <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.Area" useGeneratedKeys="true">
+        insert into area
+        ( id,name,cn_name)
+        values (#{id},#{name},#{cnName})
+    </insert>
+    <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.Area" useGeneratedKeys="true">
+        insert into area
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="id != null">id,</if>
+                <if test="name != null">name,</if>
+                <if test="cnName != null">cn_name,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test="id != null">#{id},</if>
+                <if test="name != null">#{name},</if>
+                <if test="cnName != null">#{cnName},</if>
+        </trim>
+    </insert>
+    <update id="updateByPrimaryKeySelective" parameterType="com.topos.esim.dao.entity.Area">
+        update area
+        <set>
+                <if test="name != null">
+                    name = #{name},
+                </if>
+                <if test="cnName != null">
+                    cn_name = #{cnName},
+                </if>
+        </set>
+        where   id = #{id} 
+    </update>
+    <update id="updateByPrimaryKey" parameterType="com.topos.esim.dao.entity.Area">
+        update area
+        set 
+            name =  #{name},
+            cn_name =  #{cnName}
+        where   id = #{id} 
+    </update>
+</mapper>

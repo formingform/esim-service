@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.topos.esim.dao.mapper.PartnerApiMapper">
+
+    <resultMap id="BaseResultMap" type="com.topos.esim.dao.entity.PartnerApi">
+            <id property="id" column="id" />
+            <result property="partnerId" column="partner_id" />
+            <result property="apiName" column="api_name" />
+            <result property="apiUrl" column="api_url" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,partner_id,api_name,api_url
+    </sql>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from partner_api
+        where  id = #{id} 
+    </select>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        delete from partner_api
+        where  id = #{id} 
+    </delete>
+    <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.PartnerApi" useGeneratedKeys="true">
+        insert into partner_api
+        ( id,partner_id,api_name,api_url)
+        values (#{id},#{partnerId},#{apiName},#{apiUrl})
+    </insert>
+    <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.PartnerApi" useGeneratedKeys="true">
+        insert into partner_api
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="id != null">id,</if>
+                <if test="partnerId != null">partner_id,</if>
+                <if test="apiName != null">api_name,</if>
+                <if test="apiUrl != null">api_url,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test="id != null">#{id},</if>
+                <if test="partnerId != null">#{partnerId},</if>
+                <if test="apiName != null">#{apiName},</if>
+                <if test="apiUrl != null">#{apiUrl},</if>
+        </trim>
+    </insert>
+    <update id="updateByPrimaryKeySelective" parameterType="com.topos.esim.dao.entity.PartnerApi">
+        update partner_api
+        <set>
+                <if test="partnerId != null">
+                    partner_id = #{partnerId},
+                </if>
+                <if test="apiName != null">
+                    api_name = #{apiName},
+                </if>
+                <if test="apiUrl != null">
+                    api_url = #{apiUrl},
+                </if>
+        </set>
+        where   id = #{id} 
+    </update>
+    <update id="updateByPrimaryKey" parameterType="com.topos.esim.dao.entity.PartnerApi">
+        update partner_api
+        set 
+            partner_id =  #{partnerId},
+            api_name =  #{apiName},
+            api_url =  #{apiUrl}
+        where   id = #{id} 
+    </update>
+</mapper>

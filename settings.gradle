@@ -1,0 +1,5 @@
+rootProject.name = 'esim-topup-service'
+include 'esim-common'
+include 'esim-dao'
+include 'esim-service'
+include 'esim-api'

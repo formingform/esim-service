@@ -1,0 +1,5 @@
+dependencies {
+    implementation project(':esim-common')
+    implementation project(':esim-dao')
+}
+

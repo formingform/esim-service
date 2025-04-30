@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.topos.esim.dao.mapper.EsimOrderMapper">
+
+    <resultMap id="BaseResultMap" type="com.topos.esim.dao.entity.EsimOrder">
+            <id property="id" column="id" />
+            <result property="apiKey" column="api_key" />
+            <result property="nonce" column="nonce" />
+            <result property="fromAccount" column="from_account" />
+            <result property="countryIso" column="country_iso" />
+            <result property="contractOrderId" column="contract_order_id" />
+            <result property="variantCode" column="variant_code" />
+            <result property="supplyPrice" column="supply_price" />
+            <result property="currency" column="currency" />
+            <result property="qty" column="qty" />
+            <result property="amount" column="amount" />
+            <result property="createTxHash" column="create_tx_hash" />
+            <result property="settleTxHash" column="settle_tx_hash" />
+            <result property="refundTxHash" column="refund_tx_hash" />
+            <result property="status" column="status" />
+            <result property="statusDesc" column="status_desc" />
+            <result property="notifyStatus" column="notify_status" />
+            <result property="createTime" column="create_time" />
+            <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,api_key,nonce,from_account,country_iso,
+        contract_order_id,variant_code,supply_price,currency,qty,
+        amount,create_tx_hash,settle_tx_hash,
+        refund_tx_hash,status,status_desc,notify_status,create_time,
+        update_time
+    </sql>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from esim_order
+        where  id = #{id} 
+    </select>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        delete from esim_order
+        where  id = #{id} 
+    </delete>
+    <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.EsimOrder" useGeneratedKeys="true">
+        insert into esim_order
+        ( id,api_key,nonce,from_account,country_iso,
+        contract_order_id,variant_code,supply_price,currency,qty,
+          amount,create_tx_hash,settle_tx_hash,
+        refund_tx_hash,status,status_desc,notify_status,create_time,
+        update_time)
+        values (#{id},#{apiKey},#{nonce},#{fromAccount},#{countryIso},
+        #{contractOrderId},#{variantCode},#{supplyPrice},#{currency},#{qty},
+        #{amount},#{createTxHash},#{settleTxHash},
+        #{refundTxHash},#{status},#{statusDesc},#{notifyStatus},#{createTime},
+        #{updateTime})
+    </insert>
+    <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.EsimOrder" useGeneratedKeys="true">
+        insert into esim_order
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="id != null">id,</if>
+                <if test="apiKey != null">api_key,</if>
+                <if test="nonce != null">nonce,</if>
+                <if test="fromAccount != null">from_account,</if>
+                <if test="countryIso != null">country_iso,</if>
+                <if test="contractOrderId != null">contract_order_id,</if>
+                <if test="variantCode != null">variant_code,</if>
+                <if test="supplyPrice != null">supply_price,</if>
+                <if test="currency != null">currency,</if>
+                <if test="qty != null">qty,</if>
+                <if test="amount != null">amount,</if>
+                <if test="createTxHash != null">create_tx_hash,</if>
+                <if test="settleTxHash != null">settle_tx_hash,</if>
+                <if test="refundTxHash != null">refund_tx_hash,</if>
+                <if test="status != null">status,</if>
+                <if test="statusDesc != null">status_desc,</if>
+                <if test="notifyStatus != null">notify_status,</if>
+                <if test="createTime != null">create_time,</if>
+                <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test="id != null">#{id},</if>
+                <if test="apiKey != null">#{apiKey},</if>
+                <if test="nonce != null">#{nonce},</if>
+                <if test="fromAccount != null">#{fromAccount},</if>
+                <if test="countryIso != null">#{countryIso},</if>
+                <if test="contractOrderId != null">#{contractOrderId},</if>
+                <if test="variantCode != null">#{variantCode},</if>
+                <if test="supplyPrice != null">#{supplyPrice},</if>
+                <if test="currency != null">#{currency},</if>
+                <if test="qty != null">#{qty},</if>
+                <if test="amount != null">#{amount},</if>
+                <if test="createTxHash != null">#{createTxHash},</if>
+                <if test="settleTxHash != null">#{settleTxHash},</if>
+                <if test="refundTxHash != null">#{refundTxHash},</if>
+                <if test="status != null">#{status},</if>
+                <if test="statusDesc != null">#{statusDesc},</if>
+                <if test="notifyStatus != null">#{notifyStatus},</if>
+                <if test="createTime != null">#{createTime},</if>
+                <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+    <update id="updateByPrimaryKeySelective" parameterType="com.topos.esim.dao.entity.EsimOrder">
+        update esim_order
+        <set>
+                <if test="apiKey != null">
+                    api_key = #{apiKey},
+                </if>
+                <if test="nonce != null">
+                    nonce = #{nonce},
+                </if>
+                <if test="fromAccount != null">
+                    from_account = #{fromAccount},
+                </if>
+                <if test="countryIso != null">
+                    country_iso = #{countryIso},
+                </if>
+                <if test="contractOrderId != null">
+                    contract_order_id = #{contractOrderId},
+                </if>
+                <if test="variantCode != null">
+                    variant_code = #{variantCode},
+                </if>
+                <if test="supplyPrice != null">
+                    supply_price = #{supplyPrice},
+                </if>
+                <if test="currency != null">
+                    currency = #{currency},
+                </if>
+                <if test="qty != null">
+                    qty = #{qty},
+                </if>
+                <if test="amount != null">
+                    amount = #{amount},
+                </if>
+                <if test="createTxHash != null">
+                    create_tx_hash = #{createTxHash},
+                </if>
+                <if test="settleTxHash != null">
+                    settle_tx_hash = #{settleTxHash},
+                </if>
+                <if test="refundTxHash != null">
+                    refund_tx_hash = #{refundTxHash},
+                </if>
+                <if test="status != null">
+                    status = #{status},
+                </if>
+                <if test="statusDesc != null">
+                    status_desc = #{statusDesc},
+                </if>
+                <if test="notifyStatus != null">
+                    notify_status = #{notifyStatus},
+                </if>
+                <if test="createTime != null">
+                    create_time = #{createTime},
+                </if>
+                <if test="updateTime != null">
+                    update_time = #{updateTime},
+                </if>
+        </set>
+        where   id = #{id} 
+    </update>
+    <update id="updateByPrimaryKey" parameterType="com.topos.esim.dao.entity.EsimOrder">
+        update esim_order
+        set 
+            api_key =  #{apiKey},
+            nonce =  #{nonce},
+            from_account =  #{fromAccount},
+            country_iso =  #{countryIso},
+            contract_order_id =  #{contractOrderId},
+            variant_code =  #{variantCode},
+            supply_price =  #{supplyPrice},
+            currency =  #{currency},
+            qty =  #{qty},
+            amount =  #{amount},
+            create_tx_hash =  #{createTxHash},
+            settle_tx_hash =  #{settleTxHash},
+            refund_tx_hash =  #{refundTxHash},
+            status =  #{status},
+            status_desc =  #{statusDesc},
+            notify_status =  #{notifyStatus},
+            create_time =  #{createTime},
+            update_time =  #{updateTime}
+        where   id = #{id} 
+    </update>
+
+    <update id="batchUpdate4prepaid">
+        <foreach collection="prepaidList" item="item" index="index" open="" close="" separator=";">
+            update `esim_order`
+            set `status` =  #{item.status}, `contract_order_id` = #{item.contractOrderId}
+            where `id` =  #{item.id}
+        </foreach>
+    </update>
+    <update id="batchUpdate4prepayFail">
+        <foreach collection="prepayFailList" item="item" index="index" open="" close="" separator=";">
+            update `esim_order`
+            set `status` = #{item.status}
+            where `create_tx_hash` =  #{item.createTxHash}
+        </foreach>
+    </update>
+
+    <update id="batchUpdate4completed">
+        <foreach collection="completedList" item="item" index="index" open="" close="" separator=";">
+            update `esim_order`
+            set `status` = #{item.status}, `settle_tx_hash` =  #{item.settleTxHash}
+            where `contract_order_id` =  #{item.contractOrderId}
+        </foreach>
+    </update>
+
+    <update id="batchUpdate4completeFail">
+        <foreach collection="completeFailList" item="item" index="index" open="" close="" separator=";">
+            update `esim_order`
+            set `status` = #{item.status}
+            where `settle_tx_hash` =  #{item.settleTxHash}
+        </foreach>
+    </update>
+
+
+    <update id="batchUpdate4canceled">
+        <foreach collection="canceledList" item="item" index="index" open="" close="" separator=";">
+            update `esim_order`
+            set `status` = #{item.status}, `refund_tx_hash` =  #{item.refundTxHash}
+            where `contract_order_id` =  #{item.contractOrderId}
+        </foreach>
+    </update>
+
+    <update id="batchUpdate4cancelFail">
+        <foreach collection="cancelFailList" item="item" index="index" open="" close="" separator=";">
+            update `esim_order`
+            set `status` = #{item.status}
+            where `refund_tx_hash` =  #{item.refundTxHash}
+        </foreach>
+    </update>
+
+
+    <select id="listByStatus" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from esim_order
+        where  status = #{status}
+        order by id
+    </select>
+    <select id="list4callbackContract" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from esim_order
+        where status = 'RECHARGE_SUCCESS' OR status = 'RECHARGE_FAIL'
+        order by id
+    </select>
+
+    <resultMap id="ResultMapWithCallbackUrl" type="com.topos.esim.dao.entity.EsimOrder" extends="BaseResultMap">
+        <result property="dynamicFields.callbackUrl" column="call_back_url"/>
+    </resultMap>
+
+    <select id="list4notify"  resultMap ="ResultMapWithCallbackUrl">
+        select o.*, c.call_back_url
+        from esim_order o
+        join app_config c on o.api_key = c.api_key and c.call_back_url is not null
+        where o.status IN ('PREPAY_FAIL', 'COMPLETE_FAIL', 'CANCEL_FAIL', 'COMPLETED' 'CANCELED') AND o.notify_status = 0
+        order by o.id
+    </select>
+
+
+    <select id="list4notifyFinishSuccess" resultMap ="ResultMapWithCallbackUrl">
+        select o.*, c.call_back_url
+        from esim_order o
+                 join app_config c on o.api_key = c.api_key and c.call_back_url is not null
+        where (o.status = 'COMPLETED' OR o.status = 'CANCELED') AND o.contract_order_id IN
+        <foreach item="item" collection="finishSuccessContractOrderIdList" open="(" separator="," close=")">#{item}</foreach>
+        order by o.id
+    </select>
+
+    <select id="list4notifyPrepayFail" resultMap ="ResultMapWithCallbackUrl">
+        select o.*, c.call_back_url
+        from esim_order o
+        join app_config c on o.api_key = c.api_key and c.call_back_url is not null
+        where o.create_tx_hash IN
+        <foreach item="item" collection="prepayFailTxHashList" open="(" separator="," close=")">#{item}</foreach>
+        order by o.id
+    </select>
+
+    <select id="list4notifySettleFail" resultMap ="ResultMapWithCallbackUrl">
+        select o.*, c.call_back_url
+        from esim_order o
+        join app_config c on o.api_key = c.api_key and c.call_back_url is not null
+        where o.settle_tx_hash IN
+        <foreach item="item" collection="settleFailTxHashList" open="(" separator="," close=")">#{item}</foreach>
+        order by o.id
+    </select>
+
+    <select id="list4notifyRefundFail" resultMap ="ResultMapWithCallbackUrl">
+        select o.*, c.call_back_url
+        from esim_order o
+        join app_config c on o.api_key = c.api_key and c.call_back_url is not null
+        where o.refund_tx_hash IN
+        <foreach item="item" collection="refundFailTxHashList" open="(" separator="," close=")">#{itemh}</foreach>
+        order by o.id
+    </select>
+
+
+    <update id="batchUpdate4submit">
+        <foreach collection="submittedList" item="item" index="index" open="" close="" separator=";">
+            update `esim_order`
+            set `status` = #{item.status}, currency =  #{item.currency}, amount =  #{item.amount}
+            where `id` =  #{item.id}
+        </foreach>
+    </update>
+
+    <update id="batchUpdate4rechargeResult">
+        <if test="rechargeResultList !=null and rechargeResultList.size()>0">
+            <foreach collection="rechargeResultList" item="item" index="index" open="" close="" separator=";">
+                update `esim_order`
+                set `status` = #{item.status}
+                where `id` =  #{item.id}
+            </foreach>
+        </if>
+    </update>
+    <update id="batchUpdate4callbackContractSuccess">
+        <if test="callbackContractSuccessList !=null and callbackContractSuccessList.size()>0">
+            <foreach collection="callbackContractSuccessList" item="item" index="index" open="" close="" separator=";">
+                update `esim_order`
+                set `status` = #{item.status}
+                where `id` =  #{item.id}
+            </foreach>
+        </if>
+    </update>
+    <update id="batchUpdate4notify">
+        <if test="notifyOrderList !=null and notifyOrderList.size()>0">
+            <foreach collection="notifyOrderList" item="item" index="index" open="" close="" separator=";">
+                update `esim_order`
+                set `notify_status` = 1
+                where `id` =  #{item.id}
+            </foreach>
+        </if>
+    </update>
+    <update id="batchUpdate4callCompleteSuccess">
+        <if test="callCompleteSuccessList !=null and callCompleteSuccessList.size()>0">
+            <foreach collection="callCompleteSuccessList" item="item" index="index" open="" close="" separator=";">
+                update `esim_order`
+                set `status` = #{item.status}, `settle_tx_hash` = #{item.settleTxHash}
+                where `id` =  #{item.id}
+            </foreach>
+        </if>
+    </update>
+
+    <update id="batchUpdate4callCancelSuccess">
+        <if test="callCancelSuccessList !=null and callCancelSuccessList.size()>0">
+            <foreach collection="callCancelSuccessList" item="item" index="index" open="" close="" separator=";">
+                update `esim_order`
+                set `status` = #{item.status}, `refund_tx_hash` = #{item.refundTxHash}
+                where `id` =  #{item.id}
+            </foreach>
+        </if>
+    </update>
+    <update id="updateStatus">
+        update `esim_order`
+        set `status` = #{status}
+        where `id` =  #{id}
+    </update>
+
+
+    <select id="findByNonce" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from esim_order
+        where api_key=#{apiKey} and nonce = #{nonce}
+    </select>
+
+
+</mapper>

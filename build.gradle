@@ -1,0 +1,195 @@
+plugins {
+    id 'idea'
+    id 'java'
+    id 'org.springframework.boot' version '2.7.18' apply false
+    id 'io.spring.dependency-management' version '1.1.5'
+}
+
+group = 'com.topos.esim'
+version = '1.0.0-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+// 所有项目（主项目+子项目）配置
+allprojects {
+    // 指定需要的插件
+    // 指定语言
+    apply plugin: 'java'
+    // 配置项目信息(继承主项目)
+    group group
+    version version
+
+    // 配置字符编码
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+    }
+
+    java {
+        sourceCompatibility = '17'
+        targetCompatibility = '17'
+    }
+
+    // 配置仓库
+    repositories {
+        //阿里
+        maven { url 'https://maven.aliyun.com/repository/public' }
+        maven {
+            url 'https://sdk.platon.network/nexus/repository/maven-releases'
+            credentials {
+                username 'bonuspay-admin'
+                password 'qygp@?\\zh<R6\\P*+'
+            }
+        }
+        //腾讯
+        //maven { url 'https://mirrors.cloud.tencent.com/nexus/repository/maven-public/' }
+        //华为
+        //maven { url 'https://developer.huawei.com/repo/' }
+        mavenCentral()
+        gradlePluginPortal()
+        mavenLocal()
+    }
+
+}
+
+
+// 子项目配置
+subprojects {
+
+    // 子项目插入组件
+    apply plugin: 'idea'
+    apply plugin: 'java'
+
+    //所有子模块都是springboot项目，如不是，不能打包。
+    apply plugin: 'org.springframework.boot'
+    apply plugin: 'io.spring.dependency-management'
+
+    // 子项目引用依赖
+    //所有子模块的-依赖版本管理
+    //dependencyManagement {
+    dependencies {
+        implementation 'org.springframework.boot:spring-boot-starter-web'
+        implementation 'org.springframework.boot:spring-boot-starter-validation'
+        implementation 'org.springframework.boot:spring-boot-starter-webflux'
+
+        //如果用了shiro，就不要引入此spring security，否则会401错误
+        //implementation 'org.springframework.boot:spring-boot-starter-security'
+
+        //implementation 'com.auth0:java-jwt:4.4.0'
+        //implementation 'io.jsonwebtoken:jjwt:0.9.1'
+
+        /*implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
+        runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
+        runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'*/
+
+        implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:2.3.2'
+
+        implementation 'org.projectlombok:lombok'
+        developmentOnly 'org.springframework.boot:spring-boot-devtools'
+        runtimeOnly 'mysql:mysql-connector-java:8.0.33'
+        annotationProcessor 'org.projectlombok:lombok'
+        implementation 'org.springframework.boot:spring-boot-starter'
+        testImplementation 'org.springframework.boot:spring-boot-starter-test'
+        testImplementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter-test:2.3.2'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+        testImplementation platform('org.junit:junit-bom:5.9.1')
+        testImplementation 'org.junit.jupiter:junit-jupiter'
+
+
+        // https://mvnrepository.com/artifact/com.alibaba.fastjson2/fastjson2-extension-spring5
+        //implementation 'com.alibaba.fastjson2:fastjson2-extension-spring5:2.0.52'
+
+        // https://mvnrepository.com/artifact/com.alibaba.fastjson2/fastjson2
+        implementation 'com.alibaba.fastjson2:fastjson2:2.0.52'
+        implementation 'com.alibaba.fastjson2:fastjson2-extension:2.0.52'
+        implementation 'com.alibaba.fastjson2:fastjson2-extension-spring5:2.0.52'
+
+        // https://mvnrepository.com/artifact/org.apache.shiro/shiro-spring-boot-web-starter
+        //implementation 'org.apache.shiro:shiro-spring-boot-web-starter:1.13.0'
+        //implementation 'org.apache.shiro:shiro-spring-boot-web-starter:2.0.1'
+        //implementation 'org.apache.shiro:shiro-jakarta-ee:2.0.1'
+
+        // https://mvnrepository.com/artifact/com.alibaba/druid-spring-boot-starter
+        implementation 'com.alibaba:druid-spring-boot-starter:1.2.23'
+
+
+        // https://mvnrepository.com/artifact/org.springdoc/springdoc-openapi-ui
+        //生成rest api 文档，适用于spring boot 2.x。这个不会在doc文档中，对统一返回对象展示出来
+        //implementation 'org.springdoc:springdoc-openapi-ui:1.8.0'
+
+        //implementation 'io.springfox:springfox-boot-starter:3.0.0'
+
+        // https://mvnrepository.com/artifact/org.apache.commons/commons-lang3
+        implementation 'org.apache.commons:commons-lang3:3.15.0'
+
+
+        // https://mvnrepository.com/artifact/org.web3j/core
+        implementation 'org.web3j:core:4.12.0'
+
+        // https://mvnrepository.com/artifact/org.web3j/crypto
+        //implementation 'org.web3j:crypto:4.12.0'
+        implementation 'cn.hutool:hutool-all:5.7.15'
+        //implementation 'org.springframework.boot:spring-boot-starter-mail'
+        implementation 'com.github.mervick:aes-everywhere-java:1.2.7'
+        /*
+        implementation 'org.tron.trident:abi:0.3.0'
+        implementation 'org.tron.trident:utils:0.3.0'
+        implementation 'org.tron.trident:core:0.3.0'
+        implementation 'com.google.protobuf:protobuf-java:3.11.0'
+        implementation 'commons-codec:commons-codec:1.15'
+        implementation 'io.grpc:grpc-stub:1.44.0'
+        implementation 'io.grpc:grpc-protobuf:1.44.0'
+        implementation 'io.grpc:grpc-okhttp:1.44.0'
+        implementation 'io.grpc:grpc-netty:1.44.0'
+        implementation 'io.grpc:grpc-netty-shaded:1.44.0'
+        implementation 'org.apache.httpcomponents:httpclient:4.5.13'*/
+
+        //testImplementation 'junit:junit:4.12'
+        testImplementation 'commons-io:commons-io:2.8.0'
+
+        // https://mvnrepository.com/artifact/commons-codec/commons-codec
+        implementation 'commons-codec:commons-codec:1.16.1'
+
+
+        // https://mvnrepository.com/artifact/com.github.ulisesbocchio/jasypt-spring-boot-starter
+        implementation 'com.github.ulisesbocchio:jasypt-spring-boot-starter:3.0.5'
+
+        //数字货币
+        //implementation 'org.bitcoinj:bitcoinj-core:0.16.2'
+        // https://mvnrepository.com/artifact/io.github.binance/binance-connector-java
+        //implementation group: 'io.github.binance', name: 'binance-connector-java', version: '3.4.0'
+
+        //EVM ABI Decoder
+        implementation 'net.osslabz:evm-abi-decoder:0.1.0'
+
+        //swagger 3.0
+        implementation 'io.springfox:springfox-boot-starter:3.0.0'
+        //implementation 'io.springfox:springfox-swagger-ui:3.0.0'
+        //implementation 'com.github.xiaoymin:knife4j-spring-boot-starter:3.0.3'
+
+
+        // https://mvnrepository.com/artifact/com.google.guava/guava
+        implementation("com.google.guava:guava:33.4.8-jre")
+    }
+
+    bootJar {
+        enabled = false
+    }
+
+    jar {
+        enabled = true
+    }
+
+    tasks.named('test') {
+        useJUnitPlatform()
+    }
+}

@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.topos.esim.dao.mapper.OrderQrcodeMapper">
+
+    <resultMap id="BaseResultMap" type="com.topos.esim.dao.entity.OrderQrcode">
+            <id property="esimOrderId" column="esim_order_id" />
+            <result property="uid" column="uid" />
+            <result property="planId" column="plan_id" />
+            <result property="qrcodeUrl" column="qrcode_url" />
+            <result property="qrcodeContent" column="qrcode_content" />
+            <result property="apn" column="apn" />
+            <result property="pin" column="pin" />
+            <result property="puk" column="puk" />
+            <result property="validTime" column="valid_time" />
+            <result property="status" column="status" />
+            <result property="createTime" column="create_time" />
+            <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        esim_order_id,uid,plan_id,qrcode_url,qrcode_content,apn,
+        pin,puk,valid_time,status,create_time,
+        update_time
+    </sql>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from order_qrcode
+        where  esim_order_id = #{esimOrderId} 
+    </select>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        delete from order_qrcode
+        where  esim_order_id = #{esimOrderId} 
+    </delete>
+    <insert id="insert" keyColumn="esim_order_id" keyProperty="esimOrderId" parameterType="com.topos.esim.dao.entity.OrderQrcode" useGeneratedKeys="true">
+        insert into order_qrcode
+        ( esim_order_id,uid,plan_id,qrcode_url,qrcode_content,apn,
+        pin,puk,valid_time,status,create_time,
+        update_time)
+        values (#{esimOrderId},#{uid},#{planId},#{qrcodeUrl},#{qrcodeContent},#{apn},
+        #{pin},#{puk},#{validTime},#{status},#{createTime},
+        #{updateTime})
+    </insert>
+    <insert id="insertSelective" keyColumn="esim_order_id" keyProperty="esimOrderId" parameterType="com.topos.esim.dao.entity.OrderQrcode" useGeneratedKeys="true">
+        insert into order_qrcode
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="esimOrderId != null">esim_order_id,</if>
+                <if test="uid != null">uid,</if>
+                <if test="planId != null">plan_id,</if>
+                <if test="qrcodeUrl != null">qrcode_url,</if>
+                <if test="qrcodeContent != null">qrcode_content,</if>
+                <if test="apn != null">apn,</if>
+                <if test="pin != null">pin,</if>
+                <if test="puk != null">puk,</if>
+                <if test="validTime != null">valid_time,</if>
+                <if test="status != null">status,</if>
+                <if test="createTime != null">create_time,</if>
+                <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test="esimOrderId != null">#{esimOrderId},</if>
+                <if test="uid != null">#{uid},</if>
+                <if test="planId != null">#{planId},</if>
+                <if test="qrcodeUrl != null">#{qrcodeUrl},</if>
+                <if test="qrcodeContent != null">#{qrcodeContent},</if>
+                <if test="apn != null">#{apn},</if>
+                <if test="pin != null">#{pin},</if>
+                <if test="puk != null">#{puk},</if>
+                <if test="validTime != null">#{validTime},</if>
+                <if test="status != null">#{status},</if>
+                <if test="createTime != null">#{createTime},</if>
+                <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <insert id="saveOrderQrCode">
+        <if test="orderQrcodeList !=null and orderQrcodeList.size()>0">
+            insert into order_qrcode
+            (esim_order_id,uid,plan_id,qrcode_url,qrcode_content,apn,
+            pin,puk,valid_time,status)
+            values
+            <foreach collection="orderQrcodeList" item="item" separator=",">
+                (#{item.esimOrderId},
+                #{item.uid},
+                #{item.planId},
+                #{item.qrcodeUrl},
+                #{item.qrcodeContent},
+                #{item.apn},
+                #{item.pin},
+                #{item.puk},
+                #{item.validTime},
+                #{item.status})
+            </foreach>
+            ON DUPLICATE KEY UPDATE
+            esim_order_id = VALUES(esim_order_id),
+            uid = VALUES(uid),
+            plan_id = VALUES(plan_id),
+            qrcode_url = VALUES(qrcode_url),
+            qrcode_content = VALUES(qrcode_content),
+            apn = VALUES(apn),
+            pin = VALUES(pin),
+            puk = VALUES(puk),
+            valid_time = VALUES(valid_time),
+            status = VALUES(status)
+        </if>
+    </insert>
+    <update id="updateByPrimaryKeySelective" parameterType="com.topos.esim.dao.entity.OrderQrcode">
+        update order_qrcode
+        <set>
+                <if test="uid != null">
+                    uid = #{uid},
+                </if>
+                <if test="planId != null">
+                    plan_id = #{planId},
+                </if>
+                <if test="qrcodeUrl != null">
+                    qrcode_url = #{qrcodeUrl},
+                </if>
+                <if test="qrcodeContent != null">
+                    qrcode_content = #{qrcodeContent},
+                </if>
+                <if test="apn != null">
+                    apn = #{apn},
+                </if>
+                <if test="pin != null">
+                    pin = #{pin},
+                </if>
+                <if test="puk != null">
+                    puk = #{puk},
+                </if>
+                <if test="validTime != null">
+                    valid_time = #{validTime},
+                </if>
+                <if test="status != null">
+                    status = #{status},
+                </if>
+                <if test="createTime != null">
+                    create_time = #{createTime},
+                </if>
+                <if test="updateTime != null">
+                    update_time = #{updateTime},
+                </if>
+        </set>
+        where   esim_order_id = #{esimOrderId} 
+    </update>
+    <update id="updateByPrimaryKey" parameterType="com.topos.esim.dao.entity.OrderQrcode">
+        update order_qrcode
+        set 
+            uid =  #{uid},
+            plan_id =  #{planId},
+            qrcode_url =  #{qrcodeUrl},
+            qrcode_content =  #{qrcodeContent},
+            apn =  #{apn},
+            pin =  #{pin},
+            puk =  #{puk},
+            valid_time =  #{validTime},
+            status =  #{status},
+            create_time =  #{createTime},
+            update_time =  #{updateTime}
+        where   esim_order_id = #{esimOrderId} 
+    </update>
+</mapper>

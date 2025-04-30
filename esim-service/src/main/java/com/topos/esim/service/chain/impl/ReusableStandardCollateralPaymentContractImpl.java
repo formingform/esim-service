@@ -1,0 +1,318 @@
+package com.topos.esim.service.chain.impl;
+
+import com.topos.esim.common.SysConfig;
+import com.topos.esim.common.config.KmsConfig;
+import com.topos.esim.common.exception.SendTxFailed;
+import com.topos.esim.dao.entity.Network;
+import com.topos.esim.service.WalletTransactionService;
+import com.topos.esim.service.chain.ReusableStandardCollateralPaymentContract;
+import com.topos.esim.service.chain.UnsignedTransaction;
+import com.topos.esim.service.chain.event.ContractOrderCanceled;
+import com.topos.esim.service.chain.event.ContractOrderCompleted;
+import com.topos.esim.service.chain.event.ContractOrderCreated;
+import com.topos.esim.service.chain.util.TransactionHelper;
+import com.topos.esim.service.chain.util.Web3jClient;
+import com.topos.esim.service.chain.wrapper.ReusableStandardCollateralPaymentV1;
+import com.topos.esim.service.kms.KmsResponse;
+import com.topos.esim.service.kms.KmsService;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import org.web3j.abi.EventEncoder;
+import org.web3j.abi.FunctionEncoder;
+import org.web3j.abi.TypeReference;
+import org.web3j.abi.datatypes.*;
+import org.web3j.abi.datatypes.generated.Bytes32;
+import org.web3j.abi.datatypes.generated.Uint256;
+import org.web3j.abi.datatypes.generated.Uint8;
+import org.web3j.crypto.RawTransaction;
+import org.web3j.protocol.core.methods.response.EthSendTransaction;
+import org.web3j.protocol.core.methods.response.TransactionReceipt;
+import org.web3j.utils.Numeric;
+
+import javax.annotation.Resource;
+import java.math.BigInteger;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+@Slf4j
+@Component
+public class ReusableStandardCollateralPaymentContractImpl implements ReusableStandardCollateralPaymentContract {
+
+    @Resource
+    private SysConfig sysConfig;
+
+    @Resource
+    private KmsConfig kmsConfig;
+
+    @Resource
+    private Web3jClient web3jClient;
+
+    @Resource
+    private KmsService kmsService;
+
+
+    @Resource
+    private WalletTransactionService walletTransactionService;
+
+    public static final String CREATED_EVENT_TOPIC = EventEncoder.encode(ReusableStandardCollateralPaymentV1.ORDERCREATED_EVENT);
+
+    public static final String COMPLETED_EVENT_TOPIC = EventEncoder.encode(ReusableStandardCollateralPaymentV1.ORDERCOMPLETED_EVENT);
+
+    public static final String CANCELED_EVENT_TOPIC = EventEncoder.encode(ReusableStandardCollateralPaymentV1.ORDERCANCELED_EVENT);
+
+
+    /**
+     * @param userAddress
+     * @param tokenType
+     * @param amount
+     * @param expire
+     * @param metadata
+     * @param receiveAuthorization
+     * @return 返回合约交易hash
+     *
+     */
+
+    @Override
+    public String create(String userAddress, int tokenType, BigInteger amount, long expire, String metadata, byte[] receiveAuthorization) {
+        //交易发送都使用system wallet
+        String systemKmsKeyId = kmsConfig.getKmsAccount(KmsConfig.KmsAccountNames.system.name()).getKeyId();
+        String systemKmsAddress = kmsConfig.getKmsAccount(KmsConfig.KmsAccountNames.system.name()).getAddress();
+
+
+        Network network = web3jClient.getNetworkMap().get(sysConfig.getChainNetworkId());
+        long chainId = network.getChainId();
+
+        long txNonce = walletTransactionService.getNonce(systemKmsAddress, sysConfig.getChainNetworkId());
+
+
+        UnsignedTransaction unsignedTransaction = this.getCreateUnsignedTransaction(BigInteger.valueOf(txNonce),
+                kmsConfig.getGasPrice(), kmsConfig.getGasLimit(), userAddress, tokenType, amount, expire, metadata, receiveAuthorization, chainId, network.getTopupContract());
+
+        String txHashForSign = unsignedTransaction.getTxHashForSign();
+
+        log.debug("请求KMS签名create交易");
+        KmsResponse kmsResponse = kmsService.signRequest(systemKmsKeyId, txHashForSign);
+
+
+        if (!KmsResponse.Status.SUCCESS.equals(kmsResponse.getStatus())) {
+            log.error("Failed to request KMS, {}.", kmsResponse.getErrMsg());
+            throw new RuntimeException("调用充值合约的create方法，请求KMS签名失败");
+        }
+        //WalletTransaction walletTransaction = getWalletTransaction(issuerNonce, chainId, sysConfig.getMobileTopupPaymentContract(), unsignedTransaction, kmsResponse, kmsConfig.getkucoinPrivateKey().getAddress());
+
+        String signedTransaction = TransactionHelper.getSignedTransaction(unsignedTransaction.getRawTransaction(), chainId, TransactionHelper.getSignatureData(kmsResponse.getSignature()));
+
+        log.info("准备发送已签名的create交易, chainId:{}, 充值合约地址:{}",  chainId, network.getTopupContract());
+
+        //发送交易(交易结果在监听事件中处理)
+        EthSendTransaction ethSendTransaction = null;
+        try {
+            ethSendTransaction = web3jClient.getWeb3j(sysConfig.getChainNetworkId()).ethSendRawTransaction(signedTransaction).sendAsync().get();
+        } catch (Exception e) {
+            log.error("调用充值合约的create方法出错", e);
+            throw new SendTxFailed("调用充值合约的create方法出错");
+        }
+        if (ethSendTransaction.hasError()) {
+            log.error("调用充值合约的create方法出错, txHash:{}, errMessage:{}", ethSendTransaction.getTransactionHash(), ethSendTransaction.getError().getMessage());
+            throw new SendTxFailed("调用充值合约的create方法出错");
+        }
+
+        return ethSendTransaction.getTransactionHash();
+    }
+
+
+    /**
+     * 这个方法有system钱包发起
+     * @param contractOrderId
+     * @param recipient
+     * @param amount
+     */
+    @Override
+    public String complete(String contractOrderId, String recipient, BigInteger amount) {
+        Network network = web3jClient.getNetworkMap().get(sysConfig.getChainNetworkId());
+
+        String systemKmsKeyId = kmsConfig.getKmsAccount(KmsConfig.KmsAccountNames.system.name()).getKeyId();
+        String systemKmsAddress = kmsConfig.getKmsAccount(KmsConfig.KmsAccountNames.system.name()).getAddress();
+
+        long nonce = walletTransactionService.getNonce(systemKmsAddress, sysConfig.getChainNetworkId());
+        long chainId = web3jClient.getNetworkMap().get(sysConfig.getChainNetworkId()).getChainId();
+
+        UnsignedTransaction unsignedTransaction = this.getCompleteUnsignedTransaction(BigInteger.valueOf(nonce),
+                kmsConfig.getGasPrice(), kmsConfig.getGasLimit(), contractOrderId, recipient, amount, chainId, network.getTopupContract());
+
+        String unsignedTxHash = unsignedTransaction.getTxHashForSign();
+
+        KmsResponse kmsResponse = kmsService.signRequest(systemKmsKeyId, unsignedTxHash);
+
+
+        if (!KmsResponse.Status.SUCCESS.equals(kmsResponse.getStatus())) {
+            log.warn("Failed to request KMS, failure reason: {}.", kmsResponse.getErrMsg());
+            throw new RuntimeException("调用充值合约的complete方法，请求KMS签名失败");
+        }
+       String signedTransaction = TransactionHelper.getSignedTransaction(unsignedTransaction.getRawTransaction(), chainId, TransactionHelper.getSignatureData(kmsResponse.getSignature()));
+
+        log.info("准备发送已签名的complete交易, chainId:{}, 充值合约地址:{}",  chainId, network.getTopupContract());
+
+        //发送交易(交易结果在监听事件中处理)
+        EthSendTransaction ethSendTransaction = null;
+        try {
+            ethSendTransaction = web3jClient.getWeb3j(sysConfig.getChainNetworkId()).ethSendRawTransaction(signedTransaction).sendAsync().get();
+        } catch (Exception e) {
+            log.error("调用充值合约的complete方法出错", e);
+            throw new SendTxFailed("调用充值合约的complete方法出错");
+        }
+        if (ethSendTransaction.hasError()) {
+            log.error("调用充值合约的complete方法出错, txHash:{}, errMessage:{}", ethSendTransaction.getTransactionHash(), ethSendTransaction.getError().getMessage());
+            throw new SendTxFailed("调用充值合约的complete方法出错");
+        }
+        return ethSendTransaction.getTransactionHash();
+    }
+
+    /**
+     * 这个方法有system钱包发起
+     * @param contractOrderId
+     */
+    @Override
+    public String cancel(String contractOrderId) {
+        Network network = web3jClient.getNetworkMap().get(sysConfig.getChainNetworkId());
+        String systemKmsKeyId = kmsConfig.getKmsAccount(KmsConfig.KmsAccountNames.system.name()).getKeyId();
+        String systemKmsAddress = kmsConfig.getKmsAccount(KmsConfig.KmsAccountNames.system.name()).getAddress();
+
+
+        long nonce = walletTransactionService.getNonce(systemKmsAddress, sysConfig.getChainNetworkId());
+        long chainId = web3jClient.getNetworkMap().get(sysConfig.getChainNetworkId()).getChainId();
+
+        UnsignedTransaction unsignedTransaction = this.getCancelUnsignedTransaction(BigInteger.valueOf(nonce),
+                kmsConfig.getGasPrice(), kmsConfig.getGasLimit(), contractOrderId, chainId, network.getTopupContract());
+
+        String unsignedTxHash = unsignedTransaction.getTxHashForSign();
+
+        KmsResponse kmsResponse = kmsService.signRequest(systemKmsKeyId, unsignedTxHash);
+
+        if (!KmsResponse.Status.SUCCESS.equals(kmsResponse.getStatus())) {
+            log.warn("Failed to request KMS, failure reason: {}.", kmsResponse.getErrMsg());
+            throw new RuntimeException("调用充值合约的cancel方法，请求KMS签名失败");
+        }
+        String signedTransaction = TransactionHelper.getSignedTransaction(unsignedTransaction.getRawTransaction(), chainId, TransactionHelper.getSignatureData(kmsResponse.getSignature()));
+
+        log.info("准备发送已签名的cancel交易, chainId:{}, 充值合约地址:{}",  chainId, network.getTopupContract());
+
+        //发送交易(交易结果在监听事件中处理)
+        EthSendTransaction ethSendTransaction = null;
+        try {
+            ethSendTransaction = web3jClient.getWeb3j(sysConfig.getChainNetworkId()).ethSendRawTransaction(signedTransaction).sendAsync().get();
+        } catch (Exception e) {
+            log.error("调用充值合约的cancel方法出错", e);
+            throw new SendTxFailed("调用充值合约的cancel方法出错");
+        }
+        if (ethSendTransaction.hasError()) {
+            log.error("调用充值合约的cancel方法出错, txHash:{}, errMessage:{}", ethSendTransaction.getTransactionHash(), ethSendTransaction.getError().getMessage());
+            throw new SendTxFailed("调用充值合约的cancel方法出错");
+        }
+
+        return ethSendTransaction.getTransactionHash();
+    }
+
+    @Override
+    public ContractOrderCreated getContractOrderCreatedEvent(TransactionReceipt transactionReceipt) {
+
+        List<ReusableStandardCollateralPaymentV1.OrderCreatedEventResponse> eventResponseList = ReusableStandardCollateralPaymentV1.getOrderCreatedEvents(transactionReceipt);
+
+        ReusableStandardCollateralPaymentV1.OrderCreatedEventResponse first = eventResponseList.get(0);
+
+        ContractOrderCreated contractOrderCreated = new ContractOrderCreated();
+        contractOrderCreated.setContractOrderId(Numeric.toHexString(first.orderId));
+        contractOrderCreated.setUniqueID(first.uniqueID);
+        contractOrderCreated.setTokenContract(first.token);
+        contractOrderCreated.setFrom(first.from);
+        contractOrderCreated.setAmount(first.amount);
+        contractOrderCreated.setMetadata(first.metadata);
+        contractOrderCreated.setTimestamp(first.timestamp.longValue());
+        return contractOrderCreated;
+
+    }
+
+    @Override
+    public ContractOrderCompleted getContractOrderCompletedEvent(TransactionReceipt transactionReceipt) {
+
+        List<ReusableStandardCollateralPaymentV1.OrderCompletedEventResponse> eventResponseList = ReusableStandardCollateralPaymentV1.getOrderCompletedEvents(transactionReceipt);
+
+        ReusableStandardCollateralPaymentV1.OrderCompletedEventResponse first = eventResponseList.get(0);
+
+        ContractOrderCompleted contractOrderCompleted = new ContractOrderCompleted();
+
+        contractOrderCompleted.setContractOrderId(Numeric.toHexString(first.orderId));
+        contractOrderCompleted.setReceipt(first.recipient);
+        contractOrderCompleted.setCaller(first.caller);
+        contractOrderCompleted.setTimestamp(first.timestamp.longValue());
+
+        return contractOrderCompleted;
+    }
+
+    @Override
+    public ContractOrderCanceled getContractOrderCanceledEvent(TransactionReceipt transactionReceipt) {
+
+        List<ReusableStandardCollateralPaymentV1.OrderCanceledEventResponse> eventResponseList = ReusableStandardCollateralPaymentV1.getOrderCanceledEvents(transactionReceipt);
+
+        ReusableStandardCollateralPaymentV1.OrderCanceledEventResponse first = eventResponseList.get(0);
+        ContractOrderCanceled contractOrderCanceled = new ContractOrderCanceled();
+
+        contractOrderCanceled.setContractOrderId(Numeric.toHexString(first.orderId));
+        contractOrderCanceled.setCaller(first.caller);
+        contractOrderCanceled.setTimestamp(first.timestamp.longValue());
+        return contractOrderCanceled;
+    }
+
+
+    private UnsignedTransaction getCreateUnsignedTransaction(BigInteger nonce, BigInteger gasPrice, BigInteger gasLimit, String userAddress, int tokenType, BigInteger amount, Long expire, String metadata, byte[] receiveAuthorization, Long chainId, String paymentContract) {
+        Function function = new Function(
+                ReusableStandardCollateralPaymentV1.FUNC_CREATE,
+                Arrays.<Type>asList(
+                        new Utf8String(userAddress),
+                        new Uint8(tokenType),
+                        new Uint256(amount),
+                        new Uint256(expire),
+                        new Utf8String(metadata),
+                        new DynamicBytes(receiveAuthorization)),
+                Collections.<TypeReference<?>>emptyList());
+        String data = FunctionEncoder.encode(function);
+
+        RawTransaction rawTransaction =
+                TransactionHelper.createRawTransaction(nonce, gasPrice, gasLimit, paymentContract, BigInteger.ZERO, data);
+        String txHashForSign = TransactionHelper.getTransactionHashForSign(rawTransaction, chainId);
+        return UnsignedTransaction.create(rawTransaction, txHashForSign);
+    }
+
+
+    private UnsignedTransaction getCompleteUnsignedTransaction(BigInteger nonce, BigInteger gasPrice, BigInteger gasLimit, String contractOrderId, String recipient, BigInteger amount, Long chainId, String paymentContract) {
+        Function function = new Function(
+                ReusableStandardCollateralPaymentV1.FUNC_COMPLETE,
+                Arrays.<Type>asList(
+                        new Bytes32(Numeric.hexStringToByteArray(contractOrderId)),
+                        new Address(recipient),
+                        new Uint256(amount)),
+                Collections.<TypeReference<?>>emptyList());
+        String data = FunctionEncoder.encode(function);
+
+        RawTransaction rawTransaction =
+                TransactionHelper.createRawTransaction(nonce, gasPrice, gasLimit, paymentContract, BigInteger.ZERO, data);
+        String txHashForSign = TransactionHelper.getTransactionHashForSign(rawTransaction, chainId);
+        return UnsignedTransaction.create(rawTransaction, txHashForSign);
+    }
+
+    private UnsignedTransaction getCancelUnsignedTransaction(BigInteger nonce, BigInteger gasPrice, BigInteger gasLimit, String contractOrderId, Long chainId, String paymentContract) {
+        Function function = new Function(
+                ReusableStandardCollateralPaymentV1.FUNC_CANCEL,
+                Arrays.<Type>asList(
+                        new Bytes32(Numeric.hexStringToByteArray(contractOrderId))),
+                Collections.<TypeReference<?>>emptyList());
+        String data = FunctionEncoder.encode(function);
+
+        RawTransaction rawTransaction =
+                TransactionHelper.createRawTransaction(nonce, gasPrice, gasLimit, paymentContract, BigInteger.ZERO, data);
+        String txHashForSign = TransactionHelper.getTransactionHashForSign(rawTransaction, chainId);
+        return UnsignedTransaction.create(rawTransaction, txHashForSign);
+    }
+
+}

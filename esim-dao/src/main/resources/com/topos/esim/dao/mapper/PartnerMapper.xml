@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.topos.esim.dao.mapper.PartnerMapper">
+
+    <resultMap id="BaseResultMap" type="com.topos.esim.dao.entity.Partner">
+            <id property="id" column="id" />
+            <result property="name" column="name" />
+            <result property="accessId" column="access_id" />
+            <result property="accessKey" column="access_key" />
+            <result property="accessBaseUrl" column="access_base_url" />
+            <result property="usdtRecipientAddress" column="usdt_recipient_address" />
+            <result property="usdcRecipientAddress" column="usdc_recipient_address" />
+            <result property="callBackUrl" column="call_back_url" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,`name`,access_id,access_key,access_base_url,usdt_recipient_address,
+        usdc_recipient_address,call_back_url
+    </sql>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from partner
+        where  id = #{id} 
+    </select>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        delete from partner
+        where  id = #{id} 
+    </delete>
+    <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.Partner" useGeneratedKeys="true">
+        insert into partner
+        ( id,`name`,access_id,access_key,access_base_url,usdt_recipient_address,
+        usdc_recipient_address,call_back_url)
+        values (#{id},#{name},#{accessId},#{accessKey},#{accessBaseUrl},#{usdtRecipientAddress},
+        #{usdcRecipientAddress},#{callBackUrl})
+    </insert>
+    <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.Partner" useGeneratedKeys="true">
+        insert into partner
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="id != null">id,</if>
+                <if test="name != null">name,</if>
+                <if test="accessId != null">access_id,</if>
+                <if test="accessKey != null">access_key,</if>
+                <if test="accessBaseUrl != null">access_base_url,</if>
+                <if test="usdtRecipientAddress != null">usdt_recipient_address,</if>
+                <if test="usdcRecipientAddress != null">usdc_recipient_address,</if>
+                <if test="callBackUrl != null">call_back_url,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test="id != null">#{id},</if>
+                <if test="name != null">#{name},</if>
+                <if test="accessId != null">#{accessId},</if>
+                <if test="accessKey != null">#{accessKey},</if>
+                <if test="accessBaseUrl != null">#{accessBaseUrl},</if>
+                <if test="usdtRecipientAddress != null">#{usdtRecipientAddress},</if>
+                <if test="usdcRecipientAddress != null">#{usdcRecipientAddress},</if>
+                <if test="callBackUrl != null">#{callBackUrl},</if>
+        </trim>
+    </insert>
+    <update id="updateByPrimaryKeySelective" parameterType="com.topos.esim.dao.entity.Partner">
+        update partner
+        <set>
+                <if test="name != null">
+                    name = #{name},
+                </if>
+                <if test="accessId != null">
+                    access_id = #{accessId},
+                </if>
+                <if test="accessKey != null">
+                    access_key = #{accessKey},
+                </if>
+                <if test="accessBaseUrl != null">
+                    access_base_url = #{accessBaseUrl},
+                </if>
+                <if test="usdtRecipientAddress != null">
+                    usdt_recipient_address = #{usdtRecipientAddress},
+                </if>
+                <if test="usdcRecipientAddress != null">
+                    usdc_recipient_address = #{usdcRecipientAddress},
+                </if>
+                <if test="callBackUrl != null">
+                    call_back_url = #{callBackUrl},
+                </if>
+        </set>
+        where   id = #{id} 
+    </update>
+    <update id="updateByPrimaryKey" parameterType="com.topos.esim.dao.entity.Partner">
+        update partner
+        set 
+            name =  #{name},
+            access_id =  #{accessId},
+            access_key =  #{accessKey},
+            access_base_url =  #{accessBaseUrl},
+            usdt_recipient_address =  #{usdtRecipientAddress},
+            usdc_recipient_address =  #{usdcRecipientAddress},
+            call_back_url =  #{callBackUrl}
+        where   id = #{id} 
+    </update>
+</mapper>
