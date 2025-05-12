@@ -163,7 +163,7 @@ PurchaseVariant
  |quantity| int    |必须|  1                                   |
 
 
-- header signature签名数据：api-key + timestamp + nonce + (variantCode + quantity)... + receiveAuthorization + digestForReceiveAuthorization
+- header signature签名数据：api-key + timestamp + nonce + variantCode1 + quantity1 + variantCode2 + quantity2... + receiveAuthorization + digestForReceiveAuthorization
 
 receiveAuthorization， digestForReceiveAuthorization进一步说明：
 这个请求参数，对于拥有钱包私钥的调用方来说，需要自己准备，按照EIP3009协议的的receiveWithAuthorization(...)方法，准备签名数据。

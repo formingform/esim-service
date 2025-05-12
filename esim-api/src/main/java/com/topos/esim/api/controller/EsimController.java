@@ -98,7 +98,7 @@ public class EsimController extends BaseController {
      * @param request
      * @return
      */
-    @Operation(summary = "充值下单", description = "提交一个充值请求，成功的话将得到一个订单编号。<br/> 待签名数据：api-key + timestamp + nonce + (variantCode + quantity)... + receiveAuthorization + digestForReceiveAuthorization")
+    @Operation(summary = "充值下单", description = "提交一个充值请求，成功的话将得到一个订单编号。<br/> 待签名数据：api-key + timestamp + nonce + variantCode1 + quantity1 + variantCode2 + quantity2... + receiveAuthorization + digestForReceiveAuthorization")
     @PostMapping("/order/create")
     public BaseResp<Long> create(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody CreateOrderRequest request) {
         BaseResp<Long> resp = new BaseResp<>();
