@@ -7,8 +7,7 @@ import lombok.Data;
 public class OrderResult {
     @Schema(title = "订单ID", description = "订单ID", example = "1")
     private long order_id;
-    @Schema(title = "用户电话号码", example = "13900139000")
-    private String user_phone;
+
     @Schema(title = "国家ISO编码", example = "CN")
     private String country_iso;
 

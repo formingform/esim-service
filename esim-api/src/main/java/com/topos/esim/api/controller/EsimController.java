@@ -44,8 +44,8 @@ public class EsimController extends BaseController {
      */
     @Operation(summary = "获取支持的地区和国家", description = "获取支持的地区和国家。<br/>待签名数据：api-key + timestamp + nonce")
     @PostMapping("/getCountry")
-    public BaseResp<List<Area>> getCountry(@ApiIgnore @RequestHeader Map<String, String> headers) {
-        BaseResp<List<Area>> resp = new BaseResp<>();
+    public BaseResp<List<Country>> getCountry(@ApiIgnore @RequestHeader Map<String, String> headers) {
+        BaseResp<List<Country>> resp = new BaseResp<>();
 
         validateHeaders(headers, resp, "");
         if(resp.getCode()!=0){
@@ -53,7 +53,7 @@ public class EsimController extends BaseController {
         }
 
         try{
-            resp.setData(esimService.listAreaAndCountries());
+            resp.setData(esimService.listCountry());
         }catch (Exception e){
             log.error("getCountry error", e);
             resp.setCode(-1);
@@ -157,6 +157,28 @@ public class EsimController extends BaseController {
             }
         }catch(Exception e){
             log.error("getResult error", e);
+            resp.setCode(-1);
+            resp.setMsg(e.getMessage());
+        }
+        return resp;
+    }
+
+
+
+    @Operation(summary = "充值下单", description = "提交一个充值请求，成功的话将得到一个订单编号。<br/> 待签名数据：api-key + timestamp + nonce + (variantCode + quantity)... + receiveAuthorization + digestForReceiveAuthorization")
+    @PostMapping("/order/create")
+    public BaseResp<Long> myOrder(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody CreateOrderRequest request) {
+        BaseResp<Long> resp = new BaseResp<>();
+
+        AppConfig appConfig = validateHeaders(headers, resp, request.getPlainText());
+        if(resp.getCode()!=0){
+            return resp;
+        }
+
+        try{
+            resp.setData(esimService.createOrder(request.getCountry_iso(), request.getVariant_list().get(0), request.getReceive_authorization(), request.getDigest_receive_authorization(), headers, appConfig));
+        }catch(Exception e){
+            log.error("create order error", e);
             resp.setCode(-1);
             resp.setMsg(e.getMessage());
         }

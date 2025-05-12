@@ -25,5 +25,5 @@ public interface CountryMapper {
 
     int updateByPrimaryKey(Country record);
 
-    List<Country> listByAreaId(@Param("areaId") Integer id);
+    List<Country> listAll();
 }

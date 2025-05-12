@@ -8,24 +8,11 @@ USE
     `esim_topup`;
 
 
--- 区域表，这个要先用SQL初始化数据
-DROP TABLE IF EXISTS `area`;
-CREATE TABLE `area`
-(
-    `id`      int          NOT NULL AUTO_INCREMENT COMMENT 'id',
-    `name`    varchar(128) NOT NULL COMMENT '区域名称,欧洲、亚洲、拉美、中东、北美等',
-    `cn_name` varchar(128) NOT NULL COMMENT '国家名称中文',
-    PRIMARY KEY (`id`),
-    UNIQUE KEY (`name`)
-) COMMENT '区域表';
-
-
 -- 国家表，这个要先用SQL初始化数据
 DROP TABLE IF EXISTS `country`;
 CREATE TABLE `country`
 (
     `id`      int          NOT NULL AUTO_INCREMENT COMMENT 'id',
-    `area_id` varchar(128) NOT NULL COMMENT '所在区域id',
     `iso`     varchar(3)   NOT NULL COMMENT '国家的标准缩写',
     `name`    varchar(128) NOT NULL COMMENT '国家名称',
     `cn_name` varchar(128) NOT NULL COMMENT '国家名称中文',

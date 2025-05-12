@@ -22,18 +22,10 @@
     "code": 0,
     "data": [
       {
-        "cnName": "亚洲",
-        "countryList": [
-          {
-            "areaId": "1",
-            "cnName": "中国",
-            "id": 1,
-            "iso": "CN",
-            "name": "China"
-          }
-        ],
         "id": 1,
-        "name": "Asia"
+        "iso": "CN",
+        "name": "China",
+        "cnName": "中国"
       }
     ],
     "msg": ""
@@ -158,10 +150,11 @@
 |属性名称| 属性类型   |是否必须| 示例      |
  |:-----|:-------|:-----|:--------|
 |country_iso| String |必须| KH      |
-|digest_receive_authorization| String |必须| 0x00012 |
-|receive_authorization| String |必须| 0x00012 |
 |variant_code| String |必须| 93c398f7-735d-4b37-8c54-9278292c29a3     |
 |quantity| int    |必须| 1     |
+|digest_receive_authorization| String |必须| 0x00012 |
+|receive_authorization| String |必须| 0x00012 |
+
 
 
 - header signature签名数据：api-key + timestamp + nonce + (variantCode + quantity)... + receiveAuthorization + digestForReceiveAuthorization
@@ -253,15 +246,15 @@ function receiveWithAuthorization(
 {
 	"code": 0,
 	"data": {
+      "order_id": 1,
       "amount": "40.50",
       "country_iso": "CN",
       "create_time": 1735715690000,
       "currency": "USDT",
-      "order_id": 1,
+
       "qrcodeContent": "string",
       "status": "SUCCESS",
-      "tx_hash": "0xc531291e1ac091c82765a84de5609aaa55f6735bc6ba24251e81accd04078e9a",
-      "user_phone": "13900139000"
+      "tx_hash": "0xc531291e1ac091c82765a84de5609aaa55f6735bc6ba24251e81accd04078e9a"
     },
 	"msg": ""
 }

@@ -8,7 +8,6 @@ import com.topos.esim.common.config.KmsConfig;
 import com.topos.esim.common.exception.BizException;
 import com.topos.esim.common.pojo.PurchaseVariant;
 import com.topos.esim.dao.entity.*;
-import com.topos.esim.dao.mapper.AreaMapper;
 import com.topos.esim.dao.mapper.CountryMapper;
 import com.topos.esim.dao.mapper.EsimOrderMapper;
 import com.topos.esim.service.chain.ReusableStandardCollateralPaymentContract;
@@ -43,9 +42,6 @@ import java.util.Optional;
 public class EsimService {
 
     @Resource
-    private AreaMapper areaMapper;
-
-    @Resource
     private CountryMapper countryMapper;
 
     @Resource
@@ -72,16 +68,8 @@ public class EsimService {
     @Resource
     private KmsConfig kmsConfig;
 
-    public List<Area> listAreaAndCountries() {
-
-        List<Area> areaList = areaMapper.listAll();
-        for (Area area : areaList) {
-            List<Country> countryList = countryMapper.listByAreaId(area.getId());
-            area.setCountryList(countryList);
-        }
-
-        return areaList;
-
+    public List<Country> listCountry() {
+        return countryMapper.listAll();
     }
 
 

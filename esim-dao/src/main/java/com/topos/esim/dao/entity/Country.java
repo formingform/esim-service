@@ -16,12 +16,6 @@ public class Country extends BaseDomain {
     private Integer id;
 
     /**
-     * 所在区域id
-     */
-    @Schema(title = "所在区域id", description = "所在区域id", example = "1")
-    private String areaId;
-
-    /**
      * 国家的标准缩写
      */
     @Schema(title = "国家ISO编码", description = "国家ISO编码", example = "CN")
