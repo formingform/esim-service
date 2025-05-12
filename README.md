@@ -52,8 +52,8 @@ JDK version: 17.0+
 
 ### KMS的准备(由运营人员，在KMS的控制台操作)
 esim-topup需要访问KMS服务，因此：
-1. 为topup服务创建一对 AccessKey ID /AccessKey Secret。需配置到esim-toupup的yml配置文件中
-2. 为topup服务创建2对KMS账户，用于esim-topup服务的系统内置账户。需要配置到esim-topup的yml配置文件中（如果是生产环境，只需要一对私钥，不需要配置dev账户）。涉及到的配置项目参考：
+1. 为esim-topup服务创建一对 AccessKey ID /AccessKey Secret。需配置到esim-topup的yml配置文件中
+2. 为esim-topup服务创建2对KMS账户，用于esim-topup服务的系统内置账户。需要配置到esim-topup的yml配置文件中（如果是生产环境，只需要一对私钥，不需要配置dev账户）。涉及到的配置项目参考：
 ```json
 
 # kms配置
@@ -125,7 +125,7 @@ kms:
 3. 进入 hmac-cmd-tool.jar所在目录，执行：java -cp ./hmac-cmd-tool.jar platon.common.HmacCmdTool -K '${api secret}' -M '${request data}'，就得到了请求参数的签名(注意命令行参数K/M的值，需要用单引号，或者双引号包括起来)，把此签名作为CURL命令中的header参数signature的值，如：
  
 ```shell
-curl http://192.168.16.109:40020/topos-topup-service/topup/order/create -XPOST -d '{
+curl http://192.168.16.109:40020/esim-topup-service/esim/order/create -XPOST -d '{
 "country_iso": "CN",
 "variant_list": [{
 "quantity": 1,
@@ -140,7 +140,7 @@ curl http://192.168.16.109:40020/topos-topup-service/topup/order/create -XPOST -
 2. 然后需要知道分配给topWallet的api key / api secret, 对所有请求参数，用docs/hmac-cmd-tool.jar这个小工具，来进行签名，得到请求头中的：signature
    3. 发送交易：
 ```shell
-curl http://192.168.16.109:40020/topos-topup-service/topup/order/create -XPOST -d '{
+curl http://192.168.16.109:40020/esim-topup-service/esim/order/create -XPOST -d '{
 "country_iso": "CN",
 "digest_receive_authorization": "0x00012",
 "receive_authorization": "0x00012",
