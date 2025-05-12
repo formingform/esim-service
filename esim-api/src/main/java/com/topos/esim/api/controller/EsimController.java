@@ -43,7 +43,7 @@ public class EsimController extends BaseController {
      * @param headers 需要加上 @ApiIgnore 声明，这样就不会在DOC文档中展示headers这个参数了。然后在com.topos.esim.api.config.Swagger3Config中，配置每个请求的header需要的参数
      * @return
      */
-    @Operation(summary = "获取支持的地区和国家", description = "获取支持的地区和国家。<br/>待签名数据：api-key + timestamp + nonce")
+    @Operation(summary = "获取支持的国家", description = "获取支持的国家，目前用SQL初始化数据。<br/>待签名数据：api-key + timestamp + nonce")
     @PostMapping("/getCountry")
     public BaseResp<List<Country>> getCountry(@ApiIgnore @RequestHeader Map<String, String> headers) {
         BaseResp<List<Country>> resp = new BaseResp<>();
@@ -71,7 +71,7 @@ public class EsimController extends BaseController {
      * @param request
      * @return
      */
-    @Operation(summary = "获取支持的产品信息", description = "每个产品还包含产品变体，用户下单的是产品变体。<br/>待签名数据：api-key + timestamp + nonce + country_iso")
+    @Operation(summary = "获取支持的产品信息", description = "每个产品还包含产品变体，用户下单的是产品变体。<br/>项目启动时，如果Product表是空的，则会从openAPI获取全量产品和变体数据，作为系统初始化数据。<br/>待签名数据：api-key + timestamp + nonce + country_iso")
     @PostMapping("/getProduct")
     public BaseResp<List<Product>> getProduct(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody GetProductRequest request) {
         BaseResp<List<Product>> resp = new BaseResp<>();
@@ -125,7 +125,7 @@ public class EsimController extends BaseController {
      * @param request
      * @return
      */
-    @Operation(summary = "查询充值订单的结果", description = "查询充值订单的结果。<br/> 待签名数据：api-key + timestamp + nonce + order_id")
+    @Operation(summary = "查询充值订单的结果", description = "查询充值订单的结果,可以支持输入多个订单号<br/> 待签名数据：api-key + timestamp + nonce + order_id1,order_id2,order_id3....")
     @PostMapping("/order/getResult")
     public BaseResp<List<OrderResult>> getResult(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody GetOrderResultRequest request) {
         BaseResp<List<OrderResult>> resp = new BaseResp<>();

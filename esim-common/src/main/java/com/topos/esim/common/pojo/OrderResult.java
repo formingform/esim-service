@@ -26,7 +26,7 @@ public class OrderResult {
     @Schema(title = "充值下单时间", description="毫秒时间戳", example = "1735715690000")
     private long create_time;
 
-    @Schema(title = "二维码内容, 用于生成二维码图片", description="二维码内容, 用于生成二维码图片", example = "")
+    @Schema(title = "二维码内容, 用于生成二维码图片", description="二维码内容, 用于生成二维码图片。只有status=SUCCESS的订单，才会有二维码。", example = "")
     private String qrcodeContent;
 
 
