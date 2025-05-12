@@ -41,7 +41,7 @@ swagger3:
 ## 编译
 JDK version: 17.0+
 
-命令行：./gradlew.bat -x test clean test
+命令行：./gradlew.bat -x test clean build
 
 目标文件：essim-api/build/libs/esim-api.jar
 
