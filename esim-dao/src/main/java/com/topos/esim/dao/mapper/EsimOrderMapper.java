@@ -78,4 +78,6 @@ public interface EsimOrderMapper {
     void batchUpdate4callCancelSuccess(@Param("callCancelSuccessList")List<EsimOrder> callCancelSuccessList);
 
     void updateStatus(@Param("id")long id, @Param("status")EsimOrder.Status status);
+
+    List<EsimOrder> listOrder(@Param("orderIdList")List<Long> orderIdList);
 }

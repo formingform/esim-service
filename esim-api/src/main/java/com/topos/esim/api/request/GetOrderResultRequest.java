@@ -1,18 +1,24 @@
 package com.topos.esim.api.request;
 
+import com.google.common.primitives.Longs;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Data
 public class GetOrderResultRequest {
 
-    @NotNull(message = "order id cannot be null")
-    @Schema(description = "订单ID", example = "1")
-    private Long order_id;
+    @NotEmpty(message = "order id cannot be empty")
+    @Schema(description = "订单ID列表", example = "[1,2,3], 签名数据组成：1+\",\"+2+\",\"+3")
+    private List<Long> order_id;
 
     public String getPlainText(){
-        return String.valueOf(order_id);
+        return order_id.stream().map(String::valueOf).collect(Collectors.joining(","));
+
+        //return String.valueOf(order_id);
     }
 }

@@ -369,5 +369,16 @@
         where api_key=#{apiKey} and nonce = #{nonce}
     </select>
 
+    <select id="listOrder" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from esim_order
+        where id IN
+        <foreach collection="orderIdList" item="id" index="index" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+
+    </select>
+
 
 </mapper>

@@ -32,6 +32,11 @@ public class EsimOrderService {
         return esimOrderMapper.selectByPrimaryKey(orderId);
     }
 
+
+    public List<EsimOrder> listOrder(List<Long> orderIdList) {
+        return esimOrderMapper.listOrder(orderIdList);
+    }
+
     /**
      *
      * @param apiKey

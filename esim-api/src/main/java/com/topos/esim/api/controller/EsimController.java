@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 import springfox.documentation.annotations.ApiIgnore;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -126,8 +127,8 @@ public class EsimController extends BaseController {
      */
     @Operation(summary = "查询充值订单的结果", description = "查询充值订单的结果。<br/> 待签名数据：api-key + timestamp + nonce + order_id")
     @PostMapping("/order/getResult")
-    public BaseResp<OrderResult> getResult(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody GetOrderResultRequest request) {
-        BaseResp<OrderResult> resp = new BaseResp<>();
+    public BaseResp<List<OrderResult>> getResult(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody GetOrderResultRequest request) {
+        BaseResp<List<OrderResult>> resp = new BaseResp<>();
 
         validateHeaders(headers, resp, request.getPlainText());
         if(resp.getCode()!=0){
@@ -136,24 +137,30 @@ public class EsimController extends BaseController {
 
 
         try {
-            EsimOrder esimOrder = esimOrderService.findOrder(request.getOrder_id());
-            if (esimOrder == null) {
+            List<EsimOrder> esimOrderList = esimOrderService.listOrder(request.getOrder_id());
+            if (esimOrderList == null || esimOrderList.isEmpty()) {
                 resp.setCode(-1);
                 resp.setMsg("not found");
             } else {
 
-                OrderResult orderResult = Converter.convert2OrderResult(esimOrder);
+                List<OrderResult> resultList = new ArrayList<>();
 
-                //只有完全成功后，才展示二维码给用户
-                if(esimOrder.getStatus()== EsimOrder.Status.COMPLETED){
-                    OrderQrcode orderQrcode = orderQrcodeMapper.selectByPrimaryKey(esimOrder.getId());
+                for (EsimOrder esimOrder : esimOrderList) {
+                    OrderResult orderResult = Converter.convert2OrderResult(esimOrder);
 
-                    if(orderQrcode!=null){
-                        orderResult.setQrcodeContent(orderQrcode.getQrcodeContent());
+                    //只有完全成功后，才展示二维码给用户
+                    if(esimOrder.getStatus()== EsimOrder.Status.COMPLETED){
+                        OrderQrcode orderQrcode = orderQrcodeMapper.selectByPrimaryKey(esimOrder.getId());
+
+                        if(orderQrcode!=null){
+                            orderResult.setQrcodeContent(orderQrcode.getQrcodeContent());
+                        }
                     }
+                    resultList.add(orderResult);
+
                 }
 
-                resp.setData(orderResult);
+                resp.setData(resultList);
             }
         }catch(Exception e){
             log.error("getResult error", e);

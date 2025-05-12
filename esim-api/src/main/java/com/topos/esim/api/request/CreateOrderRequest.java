@@ -15,7 +15,7 @@ public class CreateOrderRequest {
     private String country_iso;
 
     @NotEmpty(message = "variantList cannot be empty")
-    @Schema(description = "订购的产品变体列表", example = "")
+    @Schema(description = "订购的产品变体列表，签名数据组成：variant_code+quantity", example = "")
     private List<PurchaseVariant> variant_list;
 
     //TopWallet请求时，要准备的receiveAuthorization

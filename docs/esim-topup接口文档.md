@@ -147,14 +147,20 @@
 - 请求路径： /order/create
 - 请求消息： CreateOrderRequest
 
-|属性名称| 属性类型   |是否必须| 示例      |
- |:-----|:-------|:-----|:--------|
-|country_iso| String |必须| KH      |
-|variant_code| String |必须| 93c398f7-735d-4b37-8c54-9278292c29a3     |
-|quantity| int    |必须| 1     |
-|digest_receive_authorization| String |必须| 0x00012 |
-|receive_authorization| String |必须| 0x00012 |
+|属性名称| 属性类型   |是否必须| 示例                                                                |
+ |:-----|:-------|:-----|:------------------------------------------------------------------|
+|country_iso| String |必须| KH                                                                |
+|variant_list| PurchaseVariant |必须| ```[{"variant_code": "93c398f7-735d-4b37-8c54-9278292c29a3", "quantity": 1}]``` |
+|quantity| int    |必须| 1                                                                 |
+|digest_receive_authorization| String |必须| 0x00012                                                           |
+|receive_authorization| String |必须| 0x00012                                                           |
 
+PurchaseVariant
+
+ |属性名称| 属性类型   |是否必须| 示例                                   |
+ |:-----|:-------|:-----|:-------------------------------------|
+ |variant_code| string |必须| 93c398f7-735d-4b37-8c54-9278292c29a3 |   
+ |quantity| int    |必须|  1                                   |
 
 
 - header signature签名数据：api-key + timestamp + nonce + (variantCode + quantity)... + receiveAuthorization + digestForReceiveAuthorization
@@ -207,8 +213,8 @@ function receiveWithAuthorization(
   "receive_authorization": "0x00012",
   "variant_list": [
     {
-      "quantity": 1,
-      "variant_code": "93c398f7-735d-4b37-8c54-9278292c29a3"
+      "variant_code": "93c398f7-735d-4b37-8c54-9278292c29a3",
+      "quantity": 1
     }
   ]
 }
@@ -230,13 +236,13 @@ function receiveWithAuthorization(
 - 请求路径： /order/getResult
 - 请求消息： GetOrderResultRequest
 
-| 属性名称                 | 属性类型 |是否必须| 示例              |
-|:---------------------|:-----|:-----|:----------------|
-| order_id              | LONG |必须| 1234，下单时返回的单号 |
-- 签名数据：api-key + timestamp + nonce + order_id
+| 属性名称                 | 属性类型 |是否必须| 示例                  |
+|:---------------------|:-----|:-----|:--------------------|
+| order_id              | LONG |必须| 订单编号列表：[1234, 1235] |
+- 签名数据：api-key + timestamp + nonce + id1,id2,id3...
   例子：
 ```json
-{"order_id":10}
+{"order_id": [10]}
 ```
 
 
@@ -246,15 +252,17 @@ function receiveWithAuthorization(
 {
 	"code": 0,
 	"data": {
-      "order_id": 1,
-      "amount": "40.50",
-      "country_iso": "CN",
-      "create_time": 1735715690000,
-      "currency": "USDT",
-
-      "qrcodeContent": "string",
-      "status": "SUCCESS",
-      "tx_hash": "0xc531291e1ac091c82765a84de5609aaa55f6735bc6ba24251e81accd04078e9a"
+      [
+          "order_id": 10,
+          "amount": "40.50",
+          "country_iso": "CN",
+          "create_time": 1735715690000,
+          "currency": "USDT",
+    
+          "qrcodeContent": "string",
+          "status": "SUCCESS",
+          "tx_hash": "0xc531291e1ac091c82765a84de5609aaa55f6735bc6ba24251e81accd04078e9a"
+      ]
     },
 	"msg": ""
 }
