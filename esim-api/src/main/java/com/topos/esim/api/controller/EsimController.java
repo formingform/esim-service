@@ -71,7 +71,7 @@ public class EsimController extends BaseController {
      * @param request
      * @return
      */
-    @Operation(summary = "获取支持的产品信息", description = "每个产品还包含产品变体，用户下单的是产品变体。<br/>项目启动时，如果Product表是空的，则会从openAPI获取全量产品和变体数据，作为系统初始化数据。<br/>待签名数据：api-key + timestamp + nonce + country_iso")
+    @Operation(summary = "获取某个国家支持的产品信息", description = "每个产品还包含产品变体，用户下单的是产品变体。<br/>项目启动时，如果Product表是空的，则会从openAPI获取全量产品和变体数据，作为系统初始化数据。<br/>如果输入的国家ISO代码为空，则查询所有的产品。<br/>待签名数据：api-key + timestamp + nonce + country_iso")
     @PostMapping("/getProduct")
     public BaseResp<List<Product>> getProduct(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody GetProductRequest request) {
         BaseResp<List<Product>> resp = new BaseResp<>();

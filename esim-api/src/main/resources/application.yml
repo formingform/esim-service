@@ -139,7 +139,7 @@ system:
     support_esim_product_type:
       - data
       - esim
-    # 目前话费充值合约支持的token_type
+    # 目前话费充值合约支持的token_type， 1:USDT
     token_type: 1
 
     # 充值合约的最终收款人

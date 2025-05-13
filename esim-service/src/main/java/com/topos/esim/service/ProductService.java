@@ -6,6 +6,7 @@ import com.topos.esim.common.SysConfig;
 import com.topos.esim.dao.entity.*;
 import com.topos.esim.dao.mapper.*;
 import com.topos.esim.service.openapi.OpenApiService;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -102,7 +103,12 @@ public class ProductService {
     }
 
     public List<Product> listProductByCountryIso(String countryIso) {
-        List<Product> productList =  productMapper.listByCountryIso(countryIso);
+        List<Product> productList = null;
+        if(StringUtils.isEmpty(countryIso)){
+            productList = productMapper.listAll();
+        }else{
+            productList =  productMapper.listByCountryIso(countryIso);
+        }
         for (Product product : productList) {
             product.setProductAttributes(productAttributeMapper.listByProductCode(product.getProductCode()));
             product.setProductParameters(productParameterMapper.listByProductCode(product.getProductCode()));

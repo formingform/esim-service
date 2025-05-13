@@ -38,9 +38,9 @@
 - 请求路径： /getProduct
 - 请求消息: GetProductRequest
 
-|属性名称|属性类型| 是否必须 | 示例 |
-|:-----|:-----|:-----|:---|
-|country_iso|String| 必须| CN |
+|属性名称|属性类型| 是否必须             | 示例 |
+|:-----|:-----|:-----------------|:---|
+|country_iso|String| 可选，如果不输入，则查询所有产品 | CN |
 
 
 - header signature签名数据：api-key + timestamp + nonce + country_iso

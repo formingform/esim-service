@@ -163,9 +163,16 @@
         where   id = #{id} 
     </update>
 
+    <select id="listAll" resultMap="BaseResultMap">
+        select p.*
+        from product p
+        order by id
+    </select>
+
     <select id="listAllCount" resultType="java.lang.Integer">
         SELECT COUNT(id) FROM product
     </select>
+
     <select id="listByCountryIso" resultMap="BaseResultMap">
         select p.*
         from product p
