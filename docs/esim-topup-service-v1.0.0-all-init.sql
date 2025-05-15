@@ -147,7 +147,7 @@ VALUES ('64df7cba-8a8a-48b5-9751-cdcfe19b3cc5', 'TopWallet', 'c9db44b4-da40-4ad7
 INSERT INTO `esim_topup`.`app_config` (`api_key`, `app_name`, `api_secret`, `prepaid_address`, `call_back_url`)
 VALUES ('c17d38da-359f-4daa-9ed4-cb5ccfe601fb', 'OpenApi', 'f4f27059-329a-47cb-ac5b-ddc485448e36', '', NULL);
 
-# 开发测试时，配置一个testApp 用kms的密钥对，其中密钥地址，配置到prepaidAddress
+# 开发测试时，配置一个dev 用kms的密钥对，其中密钥地址，配置到prepaidAddress
 INSERT INTO `esim_topup`.`app_config` (`api_key`, `app_name`, `api_secret`, `prepaid_address`, `call_back_url`)
-VALUES ('a815c245fdf09bb11fef666bb0c3f55eb5b7d21cbfe1176193e0ef3dd1dc7724', 'testApp', '35e1fa3a92533aa251bf2588b0ead910acbae22a7b3d2d2ce21ed0f82aa62e0a', '0x82b935a78ed0b85949f146be984c48cde3acdd52', NULL);
+VALUES ('a815c245fdf09bb11fef666bb0c3f55eb5b7d21cbfe1176193e0ef3dd1dc7724', 'dev', '35e1fa3a92533aa251bf2588b0ead910acbae22a7b3d2d2ce21ed0f82aa62e0a', '0x82b935a78ed0b85949f146be984c48cde3acdd52', NULL);
 

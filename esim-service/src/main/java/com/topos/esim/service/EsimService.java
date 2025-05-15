@@ -104,7 +104,7 @@ public class EsimService {
             //恢复出用户地址
             userAddress =  EthersUtils.recoverAddress(digestForReceiveAuthorization, receiveAuthorization);
         }else{
-            //开发测试时，配置一个testApp，用kms的密钥对，其中密钥地址，配置到prepaidAddress
+            //开发测试时，配置一个dev，用kms的密钥对，其中密钥地址，配置到prepaidAddress
             userAddress = appConfig.getPrepaidAddress();
         }
 
