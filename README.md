@@ -113,3 +113,89 @@ kms:
 - 执行 ./manage.sh prod start，并按提示输入JASYPT加密密码
 
 
+
+## TopWallet模拟测试
+### 总体步骤
+- 备接口参数（包括header参数）
+  
+1. 按照接口文档中具体接口，组成待摘要的原始数据，比如：${apikey}${nonce}${timestamp}
+
+2. 用docs/sign-tool.jar这个小工具，对接口原始数据用hmac256算法计算摘要，作为header中signature的值
+
+ 
+- 调用接口(以getCountry接口为例)
+```shell
+curl http://192.168.16.109:40020/esim-topup-service/esim/getCountry -XPOST -H "Content-Type:application/json" -H "api-key:0x_api_key" -H "nonce:13" -H "timestamp:1741766198587" -H "signature: 0x7002e8e6fc4b10b2681c0edc29814bae9435bcf196fd8d7de092225160e1c162" 
+
+```
+### 如果测试下单接口，接口数据中需要一个签名，作为授权给esim充值合约调用EIP-3009合约的transferWithAuthorization(...)方法的调用数据
+1. 按时间情况，准备transferWithAuthorization(...)方法中需要的参数
+2. 用docs/sign-tool.jar这个小工具，准备授权数据
+
+- 调用接口(以getCountry接口为例)
+```shell
+curl http://192.168.16.109:40020/esim-topup-service/esim/order/create -XPOST -d '{
+  "country_iso": "CN",
+  "receive_authorization": "0x000000000000000000000000d4ca549fcdd2430c0c93134cd0d7cd8424fa7e05000000000000000000000000954879cc1b0c9731ae1b8305a1a0f9155cfaa69e00000000000000000000000000000000000000000000000000000000058b114000000000000000000000000000000000000000000000000000000196d721e16000000000000000000000000000000000000000000000000000000196d72b0920f7aa0b06d4e2b956512e8eec67e554a60323d38e565b465b2cd85db53668cbb5000000000000000000000000000000000000000000000000000000000000001b10d6d86d7e36b07654b038e3390512c3eeed6987572e9758b940f8cb2cfaddf01d229276e17299c9bbd28f6afd668a644268b0afed6bbc7cf7bbe442c292e9e9",
+  "variant_list": [
+    {
+      "variant_code": "93c398f7-735d-4b37-8c54-9278292c29a3",
+      "quantity": 1
+    }
+  ]
+}'
+
+-H "Content-Type:application/json" -H "api-key:0x_api_key" -H "nonce:13" -H "timestamp:1741766198587" -H "signature: 0x7002e8e6fc4b10b2681c0edc29814bae9435bcf196fd8d7de092225160e1c162" 
+
+```
+
+### 小工具sign-tool使用方法
+
+进入工具所在路径
+
+#### 对消息用hmac256算法计算摘要
+java -cp ./sign-tool.jar platon.common.tools.SignTool hmac256 --key 35e1fa3a92533aa251bf2588b0ead910acbae22a7b3d2d2ce21ed0f82aa62e0a --message test
+
+结果：
+
+7002e8e6fc4b10b2681c0edc29814bae9435bcf196fd8d7de092225160e1c162
+
+其中：
+
+- --key 35e1fa3a92533aa251bf2588b0ead910acbae22a7b3d2d2ce21ed0f82aa62e0a
+
+这个摘要key，一般是指接入方的api-key
+
+- --message test
+
+这个message需要参考接口文档，需要调用哪个接口，就按那个接口的规范，组成待摘要的数据
+
+
+#### 对实现EIP-3009协议的合约的transferWithAuthorization(...)方法，进行签名，以便其他合约用此签名调用EIP-3009的transferWithAuthorization(...)方法
+java -cp ./sign-tool.jar platon.common.tools.SignTool eip3009 --private 93054438409200907033496997450434703692907768010865446243996371515953236378607 --contract 0x954879cC1b0C9731ae1B8305A1a0F9155CFaa69E  --amount 93000000 --validAfter 1747366044000  --validBefore 1747366644000
+
+结果：
+
+0x000000000000000000000000d4ca549fcdd2430c0c93134cd0d7cd8424fa7e05000000000000000000000000954879cc1b0c9731ae1b8305a1a0f9155cfaa69e00000000000000000000000000000000000000000000000000000000058b114000000000000000000000000000000000000000000000000000000196d721e16000000000000000000000000000000000000000000000000000000196d72b09200a0d189f5350f855e71771a6a674af1b88ac2245a2e1df51ee51e960ca88c9ad000000000000000000000000000000000000000000000000000000000000001c774b32ec3adbf704799ed40543ca83cfa8382b38c1cdfa3e1c649fe389e87df31993e421a8ec33f0e77aaec3e666ce652781610075a21f4dbc1ec93c6f796d2b
+
+其中：
+
+- --private 93054438409200907033496997450434703692907768010865446243996371515953236378607
+
+表示此私钥做的授权签名
+
+- --contract 0x954879cC1b0C9731ae1B8305A1a0F9155CFaa69E
+
+表示授权给此合约
+
+- --amount 93000000
+
+表示授权转账数量是：93000000
+
+- --validAfter 1747366044000
+
+表示授权的有效起始时间戳（2025-05-16 11:27:24）
+
+- --validBefore 1747366644000
+
+表示授权的有效结束时间戳（2025-05-16 11:37:24）

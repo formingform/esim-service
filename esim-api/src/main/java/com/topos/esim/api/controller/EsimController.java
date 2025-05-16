@@ -98,7 +98,7 @@ public class EsimController extends BaseController {
      * @param request
      * @return
      */
-    @Operation(summary = "充值下单", description = "提交一个充值请求，成功的话将得到一个订单编号。<br/> 待签名数据：api-key + timestamp + nonce + variantCode1 + quantity1 + variantCode2 + quantity2... + receiveAuthorization + digestForReceiveAuthorization")
+    @Operation(summary = "充值下单", description = "提交一个充值请求，成功的话将得到一个订单编号。<br/> 待签名数据：api-key + timestamp + nonce + variantCode1 + quantity1 + variantCode2 + quantity2... + receiveAuthorization")
     @PostMapping("/order/create")
     public BaseResp<Long> create(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody CreateOrderRequest request) {
         BaseResp<Long> resp = new BaseResp<>();
@@ -109,7 +109,7 @@ public class EsimController extends BaseController {
         }
 
         try{
-            resp.setData(esimService.createOrder(request.getCountry_iso(), request.getVariant_list().get(0), request.getReceive_authorization(), request.getDigest_receive_authorization(), headers, appConfig));
+            resp.setData(esimService.createOrder(request.getCountry_iso(), request.getVariant_list().get(0), request.getReceive_authorization(), headers, appConfig));
         }catch(Exception e){
             log.error("create order error", e);
             resp.setCode(-1);

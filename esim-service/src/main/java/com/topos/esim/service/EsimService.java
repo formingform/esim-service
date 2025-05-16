@@ -19,6 +19,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.web3j.abi.TypeDecoder;
 import org.web3j.abi.datatypes.Address;
 import org.web3j.abi.datatypes.Utf8String;
 import org.web3j.abi.datatypes.generated.Bytes32;
@@ -33,6 +34,7 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -78,7 +80,7 @@ public class EsimService {
     }
 
     @Transactional
-    public Long createOrder(String countryIso, PurchaseVariant purchaseVariant, String receiveAuthorization, String digestForReceiveAuthorization, Map<String, String> headers, AppConfig appConfig) {
+    public Long createOrder(String countryIso, PurchaseVariant purchaseVariant, String receiveAuthorization, Map<String, String> headers, AppConfig appConfig) {
         boolean isFromTopWallet = "TopWallet".equalsIgnoreCase(appConfig.getAppName());
 
         String currency = "USD";
@@ -92,17 +94,12 @@ public class EsimService {
 
         String userAddress = null;
         if (isFromTopWallet) {
-            if (StringUtils.isEmpty(digestForReceiveAuthorization)) {
-                log.error("digest for receive authorization is empty");
-                throw new BizException("digest for receive authorization is empty");
-            }
-
             if (StringUtils.isEmpty(receiveAuthorization)) {
                 log.error("receive authorization is empty");
                 throw new BizException("receive authorization is empty");
             }
-            //恢复出用户地址
-            userAddress =  EthersUtils.recoverAddress(digestForReceiveAuthorization, receiveAuthorization);
+            userAddress = TypeDecoder.decode(receiveAuthorization, Address.class).toString();
+
         }else{
             //开发测试时，配置一个dev，用kms的密钥对，其中密钥地址，配置到prepaidAddress
             userAddress = appConfig.getPrepaidAddress();

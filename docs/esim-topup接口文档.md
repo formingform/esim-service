@@ -152,7 +152,6 @@
 |country_iso| String |必须| KH                                                                |
 |variant_list| PurchaseVariant |必须| ```[{"variant_code": "93c398f7-735d-4b37-8c54-9278292c29a3", "quantity": 1}]``` |
 |quantity| int    |必须| 1                                                                 |
-|digest_receive_authorization| String |必须| 0x00012                                                           |
 |receive_authorization| String |必须| 0x00012                                                           |
 
 PurchaseVariant
@@ -163,10 +162,10 @@ PurchaseVariant
  |quantity| int    |必须|  1                                   |
 
 
-- header signature签名数据：api-key + timestamp + nonce + variantCode1 + quantity1 + variantCode2 + quantity2... + receiveAuthorization + digestForReceiveAuthorization
+- header signature签名数据：api-key + timestamp + nonce + variantCode1 + quantity1 + variantCode2 + quantity2... + receiveAuthorization
 
-receiveAuthorization， digestForReceiveAuthorization进一步说明：
-这个请求参数，对于拥有钱包私钥的调用方来说，需要自己准备，按照EIP3009协议的的receiveWithAuthorization(...)方法，准备签名数据。
+receiveAuthorization进一步说明：
+这个请求参数，对于拥有钱包私钥的调用方来说，需要自己准备，按照EIP3009协议的receiveWithAuthorization(...)方法，准备授权签名数据。
 
 from: 钱包地址
 to: 充值合约地址
@@ -209,7 +208,6 @@ function receiveWithAuthorization(
 ```json
 {
   "country_iso": "CN",
-  "digest_receive_authorization": "0x00012",
   "receive_authorization": "0x00012",
   "variant_list": [
     {

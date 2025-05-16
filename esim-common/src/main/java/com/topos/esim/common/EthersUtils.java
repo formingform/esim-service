@@ -1,5 +1,9 @@
 package com.topos.esim.common;
 
+import org.web3j.abi.TypeDecoder;
+import org.web3j.abi.TypeEncoder;
+import org.web3j.abi.TypeReference;
+import org.web3j.abi.datatypes.Address;
 import org.web3j.crypto.ECDSASignature;
 import org.web3j.crypto.Hash;
 import org.web3j.crypto.Keys;
@@ -57,6 +61,17 @@ public class EthersUtils {
         System.out.println("s:" + Numeric.toHexStringNoPrefix(s));
 
         return new Sign.SignatureData(v, r, s);
+    }
+
+
+
+    public static void main2(String[] args) throws Exception {
+
+       String receiveWithAuthorizationData = "0x000000000000000000000000d4ca549fcdd2430c0c93134cd0d7cd8424fa7e05000000000000000000000000954879cc1b0c9731ae1b8305a1a0f9155cfaa69e00000000000000000000000000000000000000000000000000000000058b114000000000000000000000000000000000000000000000000000000196d721e16000000000000000000000000000000000000000000000000000000196d72b0920f7aa0b06d4e2b956512e8eec67e554a60323d38e565b465b2cd85db53668cbb5000000000000000000000000000000000000000000000000000000000000001b10d6d86d7e36b07654b038e3390512c3eeed6987572e9758b940f8cb2cfaddf01d229276e17299c9bbd28f6afd668a644268b0afed6bbc7cf7bbe442c292e9e9";
+
+       Address userAddress = TypeDecoder.decode(receiveWithAuthorizationData, Address.class);
+       System.out.println("userAddress:" + userAddress.toString());
+
     }
 
 

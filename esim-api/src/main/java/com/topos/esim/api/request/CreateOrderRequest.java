@@ -19,12 +19,8 @@ public class CreateOrderRequest {
     private List<PurchaseVariant> variant_list;
 
     //TopWallet请求时，要准备的receiveAuthorization
-    @Schema(description = "EIP3009的代收签名, 需要TopWallet准备此签名", example = "0x00012")
+    @Schema(description = "调用EIP3009协议合约中的transferWithAuthorization(...)的授权签名, 需要TopWallet准备此签名", example = "0x00012")
     private String receive_authorization;
-
-
-    @Schema(description = "EIP3009的摘要，对此摘要签名，得到receive_authorization", example = "0x00012")
-    private String digest_receive_authorization;
 
 
     public String getPlainText(){
@@ -35,7 +31,6 @@ public class CreateOrderRequest {
 
         return country_iso +
                 variantText +
-                StringUtils.trimToEmpty(receive_authorization) +
-                StringUtils.trimToEmpty(digest_receive_authorization);
+                StringUtils.trimToEmpty(receive_authorization);
     }
 }
