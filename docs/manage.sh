@@ -79,7 +79,7 @@ function start() {
         read -s -p "Please input salt password: " salt
         export JASYPT_ENCRYPTOR_PASSWORD=${salt}
 
-        export JASYPT_ENCRYPTOR_PASSWORD=123456
+        # export JASYPT_ENCRYPTOR_PASSWORD=123456
 
         nohup java ${JAVA_OPTS} -jar -Xmx4G -Xms4G -Xmn2G ${APP_NAME} --spring.profiles.active=${APP_ENV} > /dev/null 2>&1 &
         _echo_green "\n${APP_NAME} start success, PID=$!"
@@ -92,7 +92,8 @@ function stop() {
     _is_exist
 
     if [[ $? -eq "0" ]]; then
-        if [[ ${APP_NAME} =~ browser-agent.*$ ]]; then
+        # 这里其实可以不需要这个
+        if [[ ${APP_NAME} =~ TEST.*$ ]]; then
             sed -i 's/status=.*/status=SHUTDOWN/g' ${STATUS_FILE}
         else
             kill ${PID}
