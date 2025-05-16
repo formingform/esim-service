@@ -26,12 +26,10 @@ public class SysConfig {
     //2   ->   USDC
     private Integer tokenType = 1;
 
-    // 充话费充值合约的最终收款人，
-    // todo: 看业务流程，是否要自动转移到交易所的账户上，如果这样，需要为每个交易所指定不同的最终收款人地址
-    // todo: 那就需要重新设计yml配置文件
+    // 充话费充值合约结算时，token的收款人，
     private String recipient;
 
-    //话费充值交易有效期，单位：秒
+    //话费充值交易有效期，单位：秒。（这个在topWallet接入时，没有作用）
     private Integer expireIn = 3600;
 
     // EIP 3009方法签名

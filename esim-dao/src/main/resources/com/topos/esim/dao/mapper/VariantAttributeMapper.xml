@@ -63,6 +63,7 @@
                 #{item.name},
                 #{item.value})
             </foreach>
+            ON DUPLICATE KEY UPDATE
             `variant_code` = VALUES(`variant_code`),
             `code` = VALUES(`code`),
             `name` = VALUES(`name`),
