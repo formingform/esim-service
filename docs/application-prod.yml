@@ -41,12 +41,6 @@ kms:
         key-id: 2uZdsy0r7Pjxkj0sYqyGEVExUCg
         # 地址
         address: "0xc9e9a0ebc9237b77d52936a66bf95d43acf8bb00"
-        # kucoin 预付费账户
-      - name: dev
-        # KeyId
-        key-id: 2uZdqE0QmXy1PVXDqCLros8yAmz
-        # 地址
-        address: "0x82b935a78ed0b85949f146be984c48cde3acdd52"
 
 # esm-topup充值渠道openapi相关配置
 esim:
