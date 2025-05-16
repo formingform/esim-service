@@ -62,7 +62,7 @@ kms:
     access_key_id: "3a3a239779024ff8bb961962820e5151"
     access_key_secret: "Ki86pRHpdjnjTyoIfQIjCwXLeji9pV0WMfyfNPPNBK8="
     # kms host
-    host: http://10.2.8.108:8080
+    host: http://10.2.8.108:8080F
     # KMS签名接口地址
     sign_path: /api/v1/keys/{key_id}/sign
     account_list:
@@ -79,7 +79,7 @@ kms:
 
 - TopWallet
 
- TopWallet是我们的服务接入方，openApi是为了，dev是本地模拟TopWallet用户来测试esim充值用。
+ TopWallet是我们的服务接入方
  
 
 - openApi
