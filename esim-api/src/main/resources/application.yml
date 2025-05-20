@@ -1,6 +1,4 @@
 spring:
-  profiles:
-    active: dev
   #这个配置解决 sprint boot 2.6+ 整合 swagger 3.0出现的 "this.condition" is null 异常
   # http://localhost:8080/swagger-ui/index.html
   mvc:
