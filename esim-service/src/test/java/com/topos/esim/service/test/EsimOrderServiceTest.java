@@ -1,5 +1,7 @@
 package com.topos.esim.service.test;
 
+import com.alibaba.fastjson2.JSON;
+import com.topos.esim.dao.entity.EsimOrder;
 import com.topos.esim.dao.entity.OrderQrcode;
 import com.topos.esim.service.EsimOrderService;
 import org.junit.jupiter.api.Test;
@@ -8,14 +10,14 @@ import org.springframework.boot.test.context.SpringBootTest;
 import javax.annotation.Resource;
 import java.util.Collections;
 
-@SpringBootTest(classes = TestApplication.class, value = "spring.profiles.active=dev")
+@SpringBootTest(classes = TestApplication.class, value = "spring.profiles.active=test")
 public class EsimOrderServiceTest {
 
     @Resource
     private EsimOrderService esimOrderService;
 
     @Test
-    public void test_getProduct() {
+    public void test_saveOrderQrcoce() {
         esimOrderService.saveOrderQrCode(Collections.singletonList(getOrderQrcode()));
     }
 
@@ -31,6 +33,22 @@ public class EsimOrderServiceTest {
         qrcode.setValidTime(null);
         qrcode.setStatus("no_active");
         return qrcode;
+    }
+
+
+    @Test
+    public void test_getOrder() {
+        EsimOrder esimOrder = esimOrderService.findOrder(71L);
+        System.out.println("esimOrder:" + JSON.toJSONString(esimOrder));
+
+        if(esimOrder.getStatus() == EsimOrder.Status.PREPAY_FAIL){
+            System.out.println("1111:" + EsimOrder.Status.PREPAY_FAIL);
+        }else{
+            System.out.println("2222");
+        }
+
+
+
     }
 
 }

@@ -33,6 +33,10 @@ public class SyncData {
             this.value = value;
         }
 
+        public String toString(){
+            return value;
+        }
+
         public String value() {
             return this.value;
         }

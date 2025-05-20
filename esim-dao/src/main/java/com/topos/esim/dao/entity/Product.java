@@ -38,7 +38,7 @@ public class Product extends BaseDomain {
     /**
      * 产品类别, OTA卡 ota-card, eSim卡 esim-card, OTA套餐 data, eSim套餐 esim, 延长卡的有效期 effective_date
      */
-    @Schema(title = "产品类型", description = "产品类型", example = "esim")
+    @Schema(title = "产品类型", description = "产品类型", example = "ESIM")
     private ProductType productType;
 
     /**
