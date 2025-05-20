@@ -27,8 +27,13 @@ public interface ProductMapper {
 
     void saveBatch(List<Product> productList);
 
-    List<Product> listAll();
+
     int listAllCount();
 
+
+    //List<Product> listAll(@Param("productTypeList")List<String> productTypeList);
+    List<Product> listAll();
+
+    //List<Product> listByCountryIso(@Param("countryIso") String countryIso, @Param("productTypeList")List<String> productTypeList);
     List<Product> listByCountryIso(@Param("countryIso") String countryIso);
 }

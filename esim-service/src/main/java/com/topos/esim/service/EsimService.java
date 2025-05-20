@@ -135,6 +135,8 @@ public class EsimService {
         }
         byte[] domainSeparator = domainSeparatorOptional.get();
 
+        log.debug("domainSeparator: {}", Numeric.toHexString(domainSeparator));
+        log.debug("isFromTopWallet: {}", isFromTopWallet);
 
         if (isFromTopWallet) {
             receiveAuthorizationBytes = Numeric.hexStringToByteArray(receiveAuthorization);

@@ -8,6 +8,7 @@ import com.topos.esim.api.request.SyncData;
 import com.topos.esim.api.response.BaseResp;
 import com.topos.esim.api.response.SyncResponse;
 import com.topos.esim.api.utils.OpenApiConverter;
+import com.topos.esim.common.SysConfig;
 import com.topos.esim.dao.entity.EsimOrder;
 import com.topos.esim.dao.entity.OrderQrcode;
 import com.topos.esim.dao.entity.Product;
@@ -21,6 +22,8 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import springfox.documentation.annotations.ApiIgnore;
 
+import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -29,13 +32,12 @@ import java.util.Map;
 @Slf4j
 public class DataSyncController extends BaseController {
 
+    @Resource
+    private ProductService productService;
 
-    private final ProductService productService;
+    @Resource
+    private SysConfig sysConfig;
 
-    public DataSyncController(ProductService productService) {
-        super();
-        this.productService = productService;
-    }
 
     @Operation(summary = "接受第三方的数据推送", description = "需要给第三方分配并在yml中配置api-key/api-secret, 待签名数据：api-key + timestamp + nonce + action + data")
     @PostMapping("/sync")
@@ -73,8 +75,16 @@ public class DataSyncController extends BaseController {
 
 
     private void handleProductInfo(String data){
-        List<Product> productList = JSON.parseObject(data,  new TypeReference<List<Product>>(){}, JSONReader.Feature.SupportSmartMatch);
-        productService.save(productList);
+        List<String> productTypeList = sysConfig.getSupportEsimProductType();
+        List<Product> supportProductList = new ArrayList<>();
+        List<Product> tempProductList = JSON.parseObject(data,  new TypeReference<List<Product>>(){}, JSONReader.Feature.SupportSmartMatch);
+        for(Product product:tempProductList){
+            if(productTypeList.contains(product.getProductType().getType())){
+                supportProductList.add(product);
+            }
+
+        }
+        productService.save(supportProductList);
     }
 
     private void handleProductPrice(String data){

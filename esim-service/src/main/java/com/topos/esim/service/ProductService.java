@@ -103,6 +103,8 @@ public class ProductService {
     }
 
     public List<Product> listProductByCountryIso(String countryIso) {
+        //List<String> productTypeList = sysConfig.getSupportEsimProductType();
+
         List<Product> productList = null;
         if(StringUtils.isEmpty(countryIso)){
             productList = productMapper.listAll();

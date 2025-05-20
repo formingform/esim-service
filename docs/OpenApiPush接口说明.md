@@ -10,9 +10,6 @@
 | timestamp | long      |必须| 每个请求的时间戳(毫秒），esim-topup将会和服务端系统时间做比较，相差太大（大于5分钟）将认为是非法请求                                                                     |
 | signature | String |必须| 请求的HmacSHA256签名，签名规则如下：<br/>api-key + timestamp + nonce + request_param1 + request_param2...<br/>具体request_param1...参考具体接口说明 |
 
-- 分配给OPEN-API的api-key：c17d38da-359f-4daa-9ed4-cb5ccfe601fb
-
-- 分配给OPEN-API的api-secret：f4f27059-329a-47cb-ac5b-ddc485448e36
 
 ## 接口说明
 
