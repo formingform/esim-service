@@ -1,9 +1,3 @@
-mysql:
-  username: polardbroot
-  password: ENC(clJkpql5DMdKfII32280FFg+/3XEKqKJ)
-  url: jdbc:mysql://al-n9e6z7o3zd1vpbdk4.rwlb.rds.aliyuncs.com:3306/esim_topup?useSSL=false&useServerPrepStmts=true&rewriteBatchedStatements=true&allowMultiQueries=true&useUnicode=true&characterEncoding=UTF-8
-
-
 spring:
   profiles:
     active: dev

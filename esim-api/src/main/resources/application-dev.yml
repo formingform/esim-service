@@ -1,0 +1,111 @@
+#服务器配置
+server:
+  port: 40010
+  tomcat:
+    max-connections: 20000
+    threads:
+      max: 2000
+      min-spare: 800
+  servlet:
+    context-path: /esim-topup-service
+
+# 是否提供API DOC文档访问
+swagger3:
+  enable: true
+
+# 数据库等密码的加密，加密用的缺省密码是：123456
+jasypt:
+  encryptor:
+    password: ${JASYPT_ENCRYPTOR_PASSWORD:123456}
+
+
+mysql:
+  username: polardbroot
+  password: ENC(clJkpql5DMdKfII32280FFg+/3XEKqKJ)
+  url: jdbc:mysql://al-n9e6z7o3zd1vpbdk4.rwlb.rds.aliyuncs.com:3306/esim_topup?useSSL=false&useServerPrepStmts=true&rewriteBatchedStatements=true&allowMultiQueries=true&useUnicode=true&characterEncoding=UTF-8
+
+
+
+# kms配置
+kms:
+  config:
+    access_key_id: "3a3a239779024ff8bb961962820e5151"
+    access_key_secret: "Ki86pRHpdjnjTyoIfQIjCwXLeji9pV0WMfyfNPPNBK8="
+    # kms host
+    host: http://10.2.8.108:8080
+    # KMS签名接口地址
+    sign_path: /api/v1/keys/{key_id}/sign
+    account_list:
+      # esim-topup内置系统账户
+      - name: system
+        # keyId
+        key-id: 2uZdsy0r7Pjxkj0sYqyGEVExUCg
+        # 地址
+        address: "0xc9e9a0ebc9237b77d52936a66bf95d43acf8bb00"
+
+
+# esm-topup充值渠道openapi相关配置
+esim:
+  openapi:
+    #access_base_url
+    access-url:
+      base-url: "http://sg.runnto.com:40768/openapi/v3/"
+    # 访问open-api的 access-id / access-key
+    access-id: "2ac42943-1189-4406-adcd-423bbdce5098"
+    access-key: "7f1d2bfe-5a8d-4560-a639-a479b36b4102"
+    #  restTemplate连接openrecharge的超时设置,单位：秒
+    connect-timeout: 5
+    #  restTemplate读取openrecharge的超时设置,单位：秒
+    read-timeout: 3
+
+# 系统参数配置
+system:
+  config:
+    # OTA_CARD("ota-card"), ESIM_CARD("esim-card"), OTA("data"), ESIM("esim"), EXTEND_CARD_PERIOD("effective_date");
+    support_esim_product_type:
+      - data
+      - esim
+    # 目前话费充值合约支持的token_type， 1:USDT
+    token_type: 1
+
+    # 话费充值合约结算时，token的收款人，
+    recipient: "0xd4ca549fcdd2430c0c93134cd0d7cd8424fa7e05"
+
+    # 话费充值交易有效期，单位：秒。（这个在topWallet接入时，没有作用）
+    expire_in: 3600
+
+    # EIP 3009方法签名，一般不需要修改
+    receive_with_authorization_type_hash: "0xd099cc98ef71107a616c4f0f941f04c322d8e254fe26b3c6668db87aae413de8"
+
+    # 查询交易回执重试次数
+    call_chain_receipt_times: 60
+
+    # 网络ID，是NETWORK表中主键，注意和初始化SQL脚本中一致。一般不用修改
+    chain_network_id: 1
+
+
+#日志配置
+logging:
+  #日志级别
+  level:
+    root: warn
+    org.springframework: warn
+    com.topos.esim: debug
+    com:
+      alibaba:
+        fastjson2: trace
+  file:
+    name: ./logs/esim.log
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} | %-5level | %thread | %logger{50}[%L] | %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} | %-5level | %thread | trace-id[%X{requestId}] | %logger{50}[%L] | %msg%n"
+  logback:
+    rollingpolicy:
+      # 日志文件大小上限，达到该上限后，会自动压缩
+      max-file-size: 200MB
+      # 日志归档的文件名，日志文件达到一定大小之后，自动进行压缩归档
+      file-name-pattern: ./logs/esim-${spring.profiles.active}-%d{yyyy-MM-dd}-%i.log.gz
+      # 日志文件保存的天数
+      max-history: 30
+      # 是否在应用启动时进行归档管理
+      clean-history-on-start: true
