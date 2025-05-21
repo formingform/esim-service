@@ -1,5 +1,7 @@
 package com.topos.esim.api.request;
 
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.annotation.JSONField;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -18,6 +20,7 @@ public class SyncData {
     @Schema(description = "相应的推送数据", example = "[{\"product_code\":\"93c398f7-735d-4b37-8c54-9278292c29a3\",\"price\":9.9,\"currency\":\"CNY\"}]")
     private String data;
 
+    @JSONField(serialize = false)
     public String getPlainText() {
         return action + data;
     }
@@ -46,6 +49,14 @@ public class SyncData {
                     .filter(env -> env.value.equals(url))
                     .findFirst();
         }
+    }
+
+
+    public static void main(String[] args) {
+        SyncData syncData = new SyncData();
+        syncData.action = Action.ORDER_STATUS;
+        syncData.setData("test data");
+        System.out.println(JSON.toJSONString(syncData));
     }
 }
 

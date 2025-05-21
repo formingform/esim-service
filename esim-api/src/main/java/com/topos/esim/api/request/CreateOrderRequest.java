@@ -1,5 +1,6 @@
 package com.topos.esim.api.request;
 
+import com.alibaba.fastjson2.annotation.JSONField;
 import com.topos.esim.common.pojo.PurchaseVariant;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -22,7 +23,7 @@ public class CreateOrderRequest {
     @Schema(description = "调用EIP3009协议合约中的transferWithAuthorization(...)的授权签名, 需要TopWallet准备此签名", example = "0x00012")
     private String receive_authorization;
 
-
+    @JSONField(serialize = false)
     public String getPlainText(){
         StringBuilder variantText = new StringBuilder();
         for (PurchaseVariant variant : variant_list){
