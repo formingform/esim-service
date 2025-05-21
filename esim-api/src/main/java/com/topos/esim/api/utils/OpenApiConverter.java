@@ -17,7 +17,7 @@ public class OpenApiConverter {
         for(com.topos.esim.service.openapi.response.SaleOrder saleOrder : saleOrderList){
             if(saleOrder!=null && saleOrder.getOrder_lines()!=null && saleOrder.getOrder_lines().size()==1) {
                 if (saleOrder.getOrder_lines().get(0) != null){
-                    if ("delivered".equalsIgnoreCase(saleOrder.getOrder_lines().get(0).getStatus()) ) { //成功
+                    if ("delivered".equalsIgnoreCase(saleOrder.getOrder_lines().get(0).getStatus()) || "no_active".equalsIgnoreCase(saleOrder.getOrder_lines().get(0).getStatus())) { //已经发货(有实物卡)/等待激活(无实物卡,已经发货等待用户激活)
                         EsimOrder esimOrder = new EsimOrder();
                         esimOrder.setId(Long.parseLong(saleOrder.getCustomer_order_ref()));
                         esimOrder.setStatus(EsimOrder.Status.RECHARGE_SUCCESS);
