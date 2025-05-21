@@ -101,6 +101,9 @@ public class EsimController extends BaseController {
     @Operation(summary = "充值下单", description = "提交一个充值请求，成功的话将得到一个订单编号。<br/> 待签名数据：api-key + timestamp + nonce + variantCode1 + quantity1 + variantCode2 + quantity2... + receiveAuthorization")
     @PostMapping("/order/create")
     public BaseResp<Long> create(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody CreateOrderRequest request) {
+
+        log.debug("/order/create request:{}", JSON.toJSONString(request));
+
         BaseResp<Long> resp = new BaseResp<>();
 
         AppConfig appConfig = validateHeaders(headers, resp, request.getPlainText());
@@ -128,6 +131,9 @@ public class EsimController extends BaseController {
     @Operation(summary = "查询充值订单的结果", description = "查询充值订单的结果,可以支持输入多个订单号<br/> 待签名数据：api-key + timestamp + nonce + order_id1,order_id2,order_id3....")
     @PostMapping("/order/getResult")
     public BaseResp<List<OrderResult>> getResult(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody GetOrderResultRequest request) {
+
+        log.debug("/order/getResult request:{}", JSON.toJSONString(request));
+
         BaseResp<List<OrderResult>> resp = new BaseResp<>();
 
         validateHeaders(headers, resp, request.getPlainText());
