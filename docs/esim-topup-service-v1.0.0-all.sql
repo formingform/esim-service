@@ -30,7 +30,7 @@ CREATE TABLE `product`
     `product_code`           varchar(128) NOT NULL COMMENT 'example: 93c398f7-735d-4b37-8c54-9278292c29a3',
     `product_type`           varchar(128) NOT NULL COMMENT '产品类别, OTA卡 ota-card, eSim卡 esim-card, OTA套餐 data, eSim套餐 esim, 延长卡的有效期 effective_date',
     `description_sale`       varchar(256) NOT NULL COMMENT '销售说明',
-    `website_description`    varchar(256) NOT NULL COMMENT '产品详情',
+    `website_description`    varchar(1024) NOT NULL COMMENT '产品详情',
     `photos_link`            varchar(256) NOT NULL COMMENT '产品图片下载链接, 会下载一个压缩包',
     `off_shelve`             boolean      NOT NULL default false COMMENT '产品下架, 为true时表示供应商不再售卖此产品',
     `required_uid`           boolean      NOT NULL default false COMMENT '是否需要UID, 表示套餐产品是否需要卡才能用',
