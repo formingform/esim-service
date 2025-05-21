@@ -60,9 +60,9 @@ esim:
 system:
   config:
     # OTA_CARD("ota-card"), ESIM_CARD("esim-card"), OTA("data"), ESIM("esim"), EXTEND_CARD_PERIOD("effective_date");
+    # 目前只支持ESIM产品
     support_esim_product_type:
       - ESIM
-      - EXTEND_CARD_PERIOD
     # 目前话费充值合约支持的token_type， 1:USDT
     token_type: 1
 
