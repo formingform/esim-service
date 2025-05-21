@@ -90,15 +90,29 @@ public class ProductService {
             );
             variantList.addAll(product.getVariants());
         }
-        productMapper.saveBatch(productList);
+        if(!productAttributeList.isEmpty()){
+            productMapper.saveBatch(productList);
+        }
 
-        productAttributeMapper.saveBatch(productAttributeList);
 
-        productParameterMapper.saveBatch(productParameterList);
+        if(!productParameterList.isEmpty()){
+            productAttributeMapper.saveBatch(productAttributeList);
+        }
 
-        variantMapper.saveBatch(variantList);
 
-        variantAttributeMapper.saveBatch(variantAttributeList);
+        if(!variantList.isEmpty()){
+            productParameterMapper.saveBatch(productParameterList);
+        }
+
+
+        if(!variantAttributeList.isEmpty()){
+            variantMapper.saveBatch(variantList);
+        }
+
+
+        if(!productList.isEmpty()){
+            variantAttributeMapper.saveBatch(variantAttributeList);
+        }
 
     }
 
@@ -132,6 +146,9 @@ public class ProductService {
 
 
     public void saveVariantPrice(List<ProductPrice> productPriceList) {
-        variantMapper.saveVariantPrice(productPriceList);
+        if(!productPriceList.isEmpty()){
+            variantMapper.saveVariantPrice(productPriceList);
+        }
+
     }
 }
