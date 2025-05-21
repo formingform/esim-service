@@ -101,7 +101,7 @@ public class EsimService {
             userAddress = TypeDecoder.decode(receiveAuthorization, Address.class).toString();
 
         }else{
-            //开发测试时，配置一个dev，用kms的密钥对，其中密钥地址，配置到prepaidAddress
+            //可以支持交易所的预存话费模式(在app_config中配置一个app)
             userAddress = appConfig.getPrepaidAddress();
         }
 
@@ -141,6 +141,7 @@ public class EsimService {
         if (isFromTopWallet) {
             receiveAuthorizationBytes = Numeric.hexStringToByteArray(receiveAuthorization);
         }else{
+            //可以支持交易所的预存话费模式(在app_config中配置一个app)
             receiveAuthorizationBytes = this.getReceiveAuthorizationForDev(appConfig.getPrepaidAddress(), network.getTopupContract(), tokenAmount, now, expireTime, nonceBytes, domainSeparator);
         }
 
