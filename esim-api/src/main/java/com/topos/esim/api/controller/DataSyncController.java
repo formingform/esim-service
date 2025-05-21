@@ -68,6 +68,7 @@ public class DataSyncController extends BaseController {
             }
 
         }catch(Exception e){
+            log.error("/esim/sync error", e);
             return SyncResponse.fail(e.getMessage());
         }
         return SyncResponse.success();
