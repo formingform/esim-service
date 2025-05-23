@@ -47,7 +47,7 @@ esim:
   openapi:
     #access_base_url
     access-url:
-      base-url: "http://sg.runnto.com:40768/openapi/v3/"
+      base-url: "http://openapi.qiaolinkj.top/openapi/v3/"
     # 访问open-api的 access-id / access-key
     access-id: "2ac42943-1189-4406-adcd-423bbdce5098"
     access-key: "7f1d2bfe-5a8d-4560-a639-a479b36b4102"
@@ -63,6 +63,7 @@ system:
     # 目前只支持ESIM产品
     support_esim_product_type:
       - ESIM
+
     # 目前话费充值合约支持的token_type， 1:USDT
     token_type: 1
 
