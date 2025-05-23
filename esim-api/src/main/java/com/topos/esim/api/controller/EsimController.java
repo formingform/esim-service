@@ -46,6 +46,7 @@ public class EsimController extends BaseController {
     @Operation(summary = "获取支持的国家", description = "获取支持的国家，目前用SQL初始化数据。<br/>待签名数据：api-key + timestamp + nonce")
     @PostMapping("/getCountry")
     public BaseResp<List<Country>> getCountry(@ApiIgnore @RequestHeader Map<String, String> headers) {
+        log.debug("start getCountry");
         BaseResp<List<Country>> resp = new BaseResp<>();
 
         validateHeaders(headers, resp, "");
@@ -74,6 +75,8 @@ public class EsimController extends BaseController {
     @Operation(summary = "获取某个国家支持的产品信息", description = "每个产品还包含产品变体，用户下单的是产品变体。<br/>项目启动时，如果Product表是空的，则会从openAPI获取全量产品和变体数据，作为系统初始化数据。<br/>如果输入的国家ISO代码为空，则查询所有的产品。<br/>待签名数据：api-key + timestamp + nonce + country_iso")
     @PostMapping("/getProduct")
     public BaseResp<List<Product>> getProduct(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody GetProductRequest request) {
+        log.debug("start getProduct");
+
         BaseResp<List<Product>> resp = new BaseResp<>();
         if(request==null){
             request = new GetProductRequest();
@@ -105,7 +108,7 @@ public class EsimController extends BaseController {
     @PostMapping("/order/create")
     public BaseResp<Long> create(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody CreateOrderRequest request) {
 
-        log.debug("/order/create request:{}", JSON.toJSONString(request));
+        log.debug("start order/create:{}", JSON.toJSONString(request));
 
         BaseResp<Long> resp = new BaseResp<>();
 
@@ -135,7 +138,7 @@ public class EsimController extends BaseController {
     @PostMapping("/order/getResult")
     public BaseResp<List<OrderResult>> getResult(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody GetOrderResultRequest request) {
 
-        log.debug("/order/getResult request:{}", JSON.toJSONString(request));
+        log.debug("start order/getResult:{}", JSON.toJSONString(request));
 
         BaseResp<List<OrderResult>> resp = new BaseResp<>();
 
@@ -189,6 +192,9 @@ public class EsimController extends BaseController {
     @Operation(summary = "查询PlatON链上的USDT资产余额", description = "查询PlatON链上的USDT资产余额。<br/> 待签名数据：api-key + timestamp + nonce + address")
     @PostMapping("/getUSDTBalance")
     public BaseResp<String> getUSDTBalance(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody GetBalanceRequest request) {
+
+        log.debug("start getUSDTBalance:{}", JSON.toJSONString(request));
+
         BaseResp<String> resp = new BaseResp<>();
 
         validateHeaders(headers, resp, request.getPlainText());

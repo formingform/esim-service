@@ -44,7 +44,7 @@ public class DataSyncController extends BaseController {
     public SyncResponse sync(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody SyncData request) {
         BaseResp<String> resp = new BaseResp<>();
 
-        log.debug("receive push-data, action: {}, data:{}", request.getAction(), request.getData());
+        log.debug("start sync, action: {}, data:{}", request.getAction(), request.getData());
 
 
         validateHeaders(headers, resp, request.getPlainText());
