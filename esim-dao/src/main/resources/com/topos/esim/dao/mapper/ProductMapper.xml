@@ -176,7 +176,7 @@
     <select id="listByCountryIso" resultMap="BaseResultMap">
         select p.*
         from product p
-        join product_parameter pp on p.product_code = pp.product_code where pp.`code` = 'country_code' and FIND_IN_SET(#{countryIso}, pp.`value`) > 0
+        join product_parameter pp on p.product_code = pp.product_code where pp.`code` = 'country_code' and FIND_IN_SET(#{countryIso}, REPLACE(pp.`value`,";",",")) > 0
     </select>
 
 </mapper>
