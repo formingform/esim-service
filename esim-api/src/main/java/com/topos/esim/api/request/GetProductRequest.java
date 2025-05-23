@@ -3,6 +3,7 @@ package com.topos.esim.api.request;
 import com.alibaba.fastjson2.annotation.JSONField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import org.apache.commons.lang3.StringUtils;
 
 @Data
 public class GetProductRequest {
@@ -11,6 +12,6 @@ public class GetProductRequest {
 
     @JSONField(serialize = false)
     public String getPlainText() {
-        return country_iso;
+        return StringUtils.trimToEmpty(country_iso);
     }
 }
