@@ -75,6 +75,9 @@ public class EsimController extends BaseController {
     @PostMapping("/getProduct")
     public BaseResp<List<Product>> getProduct(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody GetProductRequest request) {
         BaseResp<List<Product>> resp = new BaseResp<>();
+        if(request==null){
+            request = new GetProductRequest();
+        }
         validateHeaders(headers, resp, request.getPlainText());
         if(resp.getCode()!=0){
             return resp;
