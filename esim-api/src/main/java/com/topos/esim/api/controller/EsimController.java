@@ -94,6 +94,7 @@ public class EsimController extends BaseController {
             resp.setCode(-1);
             resp.setMsg(e.getMessage());
         }
+        log.debug("getProduct resp:{}", JSON.toJSONString(resp, RestTemplateConfiguration.filter));
         return resp;
     }
 
@@ -108,7 +109,7 @@ public class EsimController extends BaseController {
     @PostMapping("/order/create")
     public BaseResp<Long> create(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody CreateOrderRequest request) {
 
-        log.debug("start order/create:{}", JSON.toJSONString(request));
+        log.debug("start orderCreate:{}", JSON.toJSONString(request));
 
         BaseResp<Long> resp = new BaseResp<>();
 
@@ -124,6 +125,7 @@ public class EsimController extends BaseController {
             resp.setCode(-1);
             resp.setMsg(e.getMessage());
         }
+        log.debug("orderCreate resp:{}", JSON.toJSONString(resp, RestTemplateConfiguration.filter));
         return resp;
     }
 
@@ -138,7 +140,7 @@ public class EsimController extends BaseController {
     @PostMapping("/order/getResult")
     public BaseResp<List<OrderResult>> getResult(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody GetOrderResultRequest request) {
 
-        log.debug("start order/getResult:{}", JSON.toJSONString(request));
+        log.debug("start getOrderResult:{}", JSON.toJSONString(request));
 
         BaseResp<List<OrderResult>> resp = new BaseResp<>();
 
@@ -179,6 +181,7 @@ public class EsimController extends BaseController {
             resp.setCode(-1);
             resp.setMsg(e.getMessage());
         }
+        log.debug("getOrderResult resp:{}", JSON.toJSONString(resp, RestTemplateConfiguration.filter));
         return resp;
     }
 
@@ -210,6 +213,7 @@ public class EsimController extends BaseController {
             resp.setCode(-1);
             resp.setMsg(e.getMessage());
         }
+        log.debug("getUSDTBalance resp:{}", JSON.toJSONString(resp, RestTemplateConfiguration.filter));
         return resp;
     }
 
