@@ -56,7 +56,7 @@ public class EsimController extends BaseController {
 
         try{
             resp.setData(esimService.listCountry());
-        }catch (Exception e){
+        }catch (Throwable e){
             log.error("getCountry error", e);
             resp.setCode(-1);
             resp.setMsg(e.getMessage());
@@ -89,7 +89,7 @@ public class EsimController extends BaseController {
         try {
             List<Product> productList  = productService.listProductByCountryIso(request.getCountry_iso());
             resp.setData(productList);
-        }catch (Exception e) {
+        }catch (Throwable e) {
             log.error("getProduct error", e);
             resp.setCode(-1);
             resp.setMsg(e.getMessage());
@@ -120,7 +120,7 @@ public class EsimController extends BaseController {
 
         try{
             resp.setData(esimService.createOrder(request.getCountry_iso(), request.getVariant_list().get(0), request.getReceive_authorization(), headers, appConfig));
-        }catch(Exception e){
+        }catch(Throwable e){
             log.error("create order error", e);
             resp.setCode(-1);
             resp.setMsg(e.getMessage());
@@ -176,7 +176,7 @@ public class EsimController extends BaseController {
 
                 resp.setData(resultList);
             }
-        }catch(Exception e){
+        }catch(Throwable e){
             log.error("getResult error", e);
             resp.setCode(-1);
             resp.setMsg(e.getMessage());
@@ -208,7 +208,7 @@ public class EsimController extends BaseController {
         try {
             String balance = esimService.getUSDTBalance(request.getAddress());
             resp.setData(balance);
-        }catch(Exception e){
+        }catch(Throwable e){
             log.error("getUSDTBalance error", e);
             resp.setCode(-1);
             resp.setMsg(e.getMessage());
