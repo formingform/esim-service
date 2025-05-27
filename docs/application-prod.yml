@@ -90,9 +90,6 @@ logging:
     root: warn
     org.springframework: warn
     com.topos.esim: debug
-    com:
-      alibaba:
-        fastjson2: trace
   file:
     name: ./logs/esim.log
   pattern:
