@@ -32,6 +32,7 @@ spring:
       initial-size: 100
       max-active: 200
       min-idle: 20
+      # 从连接池获取连接的最大等待时间,单位ms，默认-1，即会一直等待下去
       max-wait: 60000
       connection-init-sqls: set names utf8mb4
       pool-prepared-statements: true
