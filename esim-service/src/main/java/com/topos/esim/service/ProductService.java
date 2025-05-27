@@ -6,6 +6,7 @@ import com.topos.esim.common.SysConfig;
 import com.topos.esim.dao.entity.*;
 import com.topos.esim.dao.mapper.*;
 import com.topos.esim.service.openapi.OpenApiService;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
+@Slf4j
 public class ProductService {
 
     @Resource
@@ -64,6 +66,7 @@ public class ProductService {
                 pageNo++;
             }
         }
+        log.info("init product data size:{}",totalProductList.size());
         this.save(totalProductList);
     }
 
