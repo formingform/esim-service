@@ -12,14 +12,14 @@ public class ApiAuthorizationUtils {
      * @param nonce     随机数
      * @return 验签
      */
-    public static String generateSignature(String akiKey, String apiSecret, long timestamp, long nonce, String requestPlainText) {
+    public static String generateSignature(String akiKey, String apiSecret, long timestamp, String nonce, String requestPlainText) {
 
         try {
             // 构造待签名的字符串
             String plainText = new StringBuilder()
                     .append(akiKey)
                     .append(String.valueOf(timestamp))
-                    .append(String.valueOf(nonce))
+                    .append(nonce)
                     .append(requestPlainText).toString();
             return HmacUtil.hmac256(apiSecret, plainText);
         } catch (Exception e) {
@@ -31,18 +31,13 @@ public class ApiAuthorizationUtils {
      * 验证客户端签名.
      *
      * @param akiKey           appId
-     * @param apiSecret          secret
+     * @param apiSecret        secret
      * @param timestamp       时间戳
      * @param nonce           随机数
      * @param clientSignature 客户端验签
      * @return 是否验证成功
      */
-    public static Boolean verifySignature(String akiKey, String apiSecret, Long timestamp, String nonce, String requestPlainText, String clientSignature) {
-
-        if (!ApiAuthorizationUtils.isTimestampValid(timestamp)) {
-            return false;
-        }
-
+    public static Boolean verifyHmac256(String akiKey, String apiSecret, Long timestamp, String nonce, String requestPlainText, String clientSignature) {
         try {
             // 构造待签名的字符串
             // 构造待签名的字符串
@@ -71,4 +66,5 @@ public class ApiAuthorizationUtils {
         long timeDiff = Math.abs(currentTime - timestamp);
         return timeDiff <= 5 * 60 * 1000;
     }
+
 }
