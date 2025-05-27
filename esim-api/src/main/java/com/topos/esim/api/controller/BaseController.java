@@ -56,25 +56,21 @@ public abstract class BaseController {
             return null;
         }
 
-        if(!JUnitTestUtils.isRunningTest() && !"dev".equalsIgnoreCase(SpringUtils.getActiveProfile())) {
-            long currentTime = System.currentTimeMillis();
-            long timeDiff = Math.abs(currentTime - timestamp);
-            if (timeDiff > 5 * 60 * 1000) {
-                resp.setCode(-1);
-                resp.setMsg("request timeout");
-                return null;
-            }
+        if (!ApiAuthorizationUtils.isTimestampValid(timestamp)) {
+            resp.setCode(-1);
+            resp.setMsg("timestamp timeout");
+            return null;
         }
 
         AppConfig appConfig = appConfigMapper.selectByApiKey(apiKey);
         if(appConfig==null) {
             resp.setCode(-1);
-            resp.setMsg("invalid api key");
+            resp.setMsg("invalid api-key");
             return null;
         }
 
         if(!JUnitTestUtils.isRunningTest() && !"dev".equalsIgnoreCase(SpringUtils.getActiveProfile())) {
-            if (!ApiAuthorizationUtils.verifySignature(apiKey, appConfig.getApiSecret(), timestamp, nonce, requestPlainText==null?"":requestPlainText, signature)) {
+            if (!ApiAuthorizationUtils.verifyHmac256(apiKey, appConfig.getApiSecret(), timestamp, nonce, requestPlainText==null?"":requestPlainText, signature)) {
                 resp.setCode(-1);
                 resp.setMsg("invalid signature");
                 return null;
@@ -82,6 +78,5 @@ public abstract class BaseController {
         }
 
         return appConfig;
-
     }
 }

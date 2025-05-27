@@ -64,7 +64,7 @@ public class ApiAuthorizationUtils {
     public static boolean isTimestampValid(long timestamp) {
         long currentTime = System.currentTimeMillis();
         long timeDiff = Math.abs(currentTime - timestamp);
-        return timeDiff <= 5 * 60 * 1000;
+        return timeDiff>0 && timeDiff <= 5 * 60 * 1000;
     }
 
 }
