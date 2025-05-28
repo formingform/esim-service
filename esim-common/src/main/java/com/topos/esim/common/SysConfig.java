@@ -26,7 +26,7 @@ public class SysConfig {
     //2   ->   USDC
     private Integer tokenType = 1;
 
-    // 充话费充值合约结算时，token的收款人，
+    // 充话费充值合约结算时，token的收款人，此账户有8hexa提供给充值渠道,后续充值渠道可以通过8hexa体现.
     private String recipient;
 
     //话费充值交易有效期，单位：秒。（这个在topWallet接入时，没有作用）
