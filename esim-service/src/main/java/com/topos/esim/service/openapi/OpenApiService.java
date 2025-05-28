@@ -77,6 +77,7 @@ public class OpenApiService {
     public List<Product> getProductList(String productType, int start, int length) {
         String url = baseUrl + "get_proudct_list";
 
+        log.debug("getProductList url:{}", url);
         GetProductRequest request = new GetProductRequest();
         request.setProduct_type(productType);
         request.setStart(start);

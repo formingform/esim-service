@@ -29,6 +29,11 @@ public class AppConfig extends BaseDomain {
     private String prepaidAddress;
 
     /**
+     * 渠道预付费账户在KMS的key_id
+     */
+    private String kmsKeyId;
+
+    /**
      * 结果回调通知地址，如果没有配置，则不用回调
      */
     private String callBackUrl;

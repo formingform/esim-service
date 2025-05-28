@@ -20,11 +20,12 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-@SpringBootTest(classes = TestApplication.class, value = "spring.profiles.active=dev")
+@SpringBootTest(classes = TestApplication.class, value = "spring.profiles.active=test")
 public class OpenApiServiceTest {
 
     @Resource
     private OpenApiService openApiService;
+
 
 
 

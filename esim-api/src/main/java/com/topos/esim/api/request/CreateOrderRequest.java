@@ -19,8 +19,11 @@ public class CreateOrderRequest {
     @Schema(description = "订购的产品变体列表，签名数据组成：variant_code+quantity", example = "")
     private List<PurchaseVariant> variant_list;
 
+    @Schema(description = "受益人账户地址,用于交易所等渠道的预付费充值场景;如果是TopWallet接入,则为空", example = "0x00012")
+    private String beneficial_account;
+
     //TopWallet请求时，要准备的receiveAuthorization
-    @Schema(description = "调用EIP3009协议合约中的transferWithAuthorization(...)的授权签名, 需要TopWallet准备此签名", example = "0x00012")
+    @Schema(description = "调用EIP3009协议合约中的transferWithAuthorization(...)的授权签名, 需要TopWallet准备此签名;如果是渠道预付费充值,则为空", example = "0x00012")
     private String receive_authorization;
 
     @JSONField(serialize = false)
@@ -30,7 +33,7 @@ public class CreateOrderRequest {
             variantText.append(variant.getPlainText());
         }
 
-        return country_iso +
+        return country_iso + beneficial_account +
                 variantText +
                 StringUtils.trimToEmpty(receive_authorization);
     }

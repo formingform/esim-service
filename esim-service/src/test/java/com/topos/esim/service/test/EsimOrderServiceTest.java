@@ -1,8 +1,11 @@
 package com.topos.esim.service.test;
 
 import com.alibaba.fastjson2.JSON;
+import com.topos.esim.dao.entity.AppConfig;
 import com.topos.esim.dao.entity.EsimOrder;
 import com.topos.esim.dao.entity.OrderQrcode;
+import com.topos.esim.dao.entity.Product;
+import com.topos.esim.dao.mapper.AppConfigMapper;
 import com.topos.esim.service.EsimOrderService;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -15,6 +18,10 @@ public class EsimOrderServiceTest {
 
     @Resource
     private EsimOrderService esimOrderService;
+
+
+    @Resource
+    private AppConfigMapper appConfigMapper;
 
     @Test
     public void test_saveOrderQrcoce() {
@@ -50,5 +57,25 @@ public class EsimOrderServiceTest {
 
 
     }
+
+
+
+
+    @Test
+    public void get_Appconfig() {
+
+        AppConfig appConfig = appConfigMapper.selectByApiKey("adafeiw23423");
+        System.out.println("appConfig:" + JSON.toJSONString(appConfig));
+
+        /*product.setId(null);
+        product.setProductType(ProductType.EXTEND_CARD_PERIOD);
+        product.setProductCode("testcode");
+
+        List<Product> productList = new ArrayList<>();
+        productList.add(product);
+
+        productMapper.saveBatch(productList);*/
+    }
+
 
 }

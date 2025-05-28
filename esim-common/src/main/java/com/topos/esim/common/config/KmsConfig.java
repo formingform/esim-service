@@ -52,7 +52,7 @@ public class KmsConfig {
 
     //名字和配置yml中一致
     public enum KmsAccountNames{
-        system, dev;
+        system;
     }
 
     public  KmsAccount getKmsAccount(String kmsName){

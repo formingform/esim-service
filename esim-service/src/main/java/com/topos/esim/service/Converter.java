@@ -12,6 +12,7 @@ public class Converter {
         OrderResult result = new OrderResult();
         result.setOrder_id(esimOrder.getId());
         result.setCountry_iso(esimOrder.getCountryIso());
+        result.setBeneficial_account(esimOrder.getBeneficialAccount());
         result.setAmount(esimOrder.getAmount().toString());
 
         //展示给用户时，用USDT

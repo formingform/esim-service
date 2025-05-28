@@ -9,6 +9,7 @@
             <result property="apiKey" column="api_key" />
             <result property="nonce" column="nonce" />
             <result property="fromAccount" column="from_account" />
+            <result property="beneficialAccount" column="beneficial_account" />
             <result property="countryIso" column="country_iso" />
             <result property="contractOrderId" column="contract_order_id" />
             <result property="variantCode" column="variant_code" />
@@ -27,7 +28,7 @@
     </resultMap>
 
     <sql id="Base_Column_List">
-        id,api_key,nonce,from_account,country_iso,
+        id,api_key,nonce,from_account,beneficial_account,country_iso,
         contract_order_id,variant_code,supply_price,currency,qty,
         amount,create_tx_hash,settle_tx_hash,
         refund_tx_hash,status,status_desc,notify_status,create_time,
@@ -47,12 +48,12 @@
     </delete>
     <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.EsimOrder" useGeneratedKeys="true">
         insert into esim_order
-        ( id,api_key,nonce,from_account,country_iso,
+        ( id,api_key,nonce,from_account,beneficial_account,country_iso,
         contract_order_id,variant_code,supply_price,currency,qty,
           amount,create_tx_hash,settle_tx_hash,
         refund_tx_hash,status,status_desc,notify_status,create_time,
         update_time)
-        values (#{id},#{apiKey},#{nonce},#{fromAccount},#{countryIso},
+        values (#{id},#{apiKey},#{nonce},#{fromAccount},#{beneficialAccount},#{countryIso},
         #{contractOrderId},#{variantCode},#{supplyPrice},#{currency},#{qty},
         #{amount},#{createTxHash},#{settleTxHash},
         #{refundTxHash},#{status},#{statusDesc},#{notifyStatus},#{createTime},
@@ -65,6 +66,7 @@
                 <if test="apiKey != null">api_key,</if>
                 <if test="nonce != null">nonce,</if>
                 <if test="fromAccount != null">from_account,</if>
+                <if test="beneficialAccount != null">beneficial_account,</if>
                 <if test="countryIso != null">country_iso,</if>
                 <if test="contractOrderId != null">contract_order_id,</if>
                 <if test="variantCode != null">variant_code,</if>
@@ -86,6 +88,7 @@
                 <if test="apiKey != null">#{apiKey},</if>
                 <if test="nonce != null">#{nonce},</if>
                 <if test="fromAccount != null">#{fromAccount},</if>
+                <if test="beneficialAccount != null">#{beneficialAccount},</if>
                 <if test="countryIso != null">#{countryIso},</if>
                 <if test="contractOrderId != null">#{contractOrderId},</if>
                 <if test="variantCode != null">#{variantCode},</if>
@@ -114,6 +117,9 @@
                 </if>
                 <if test="fromAccount != null">
                     from_account = #{fromAccount},
+                </if>
+                <if test="beneficialAccount != null">
+                    beneficial_account = #{beneficialAccount},
                 </if>
                 <if test="countryIso != null">
                     country_iso = #{countryIso},
@@ -169,6 +175,7 @@
             api_key =  #{apiKey},
             nonce =  #{nonce},
             from_account =  #{fromAccount},
+            beneficial_account = #{beneficialAccount},
             country_iso =  #{countryIso},
             contract_order_id =  #{contractOrderId},
             variant_code =  #{variantCode},

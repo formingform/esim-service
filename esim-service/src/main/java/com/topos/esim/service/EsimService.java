@@ -1,6 +1,7 @@
 package com.topos.esim.service;
 
 
+import com.alibaba.fastjson2.JSON;
 import com.topos.esim.common.AbiUtils;
 import com.topos.esim.common.EthersUtils;
 import com.topos.esim.common.SysConfig;
@@ -80,7 +81,7 @@ public class EsimService {
     }
 
     @Transactional
-    public Long createOrder(String countryIso, PurchaseVariant purchaseVariant, String receiveAuthorization, Map<String, String> headers, AppConfig appConfig) {
+    public Long createOrder(String countryIso, String beneficialAccount, PurchaseVariant purchaseVariant, String receiveAuthorization, Map<String, String> headers, AppConfig appConfig) {
         boolean isFromTopWallet = "TopWallet".equalsIgnoreCase(appConfig.getAppName());
 
         String currency = "USD";
@@ -92,21 +93,24 @@ public class EsimService {
         }
         variant.setField("qty", purchaseVariant.getQuantity());
 
-        String userAddress = null;
+        String fromAddress = null;
         if (isFromTopWallet) {
             if (StringUtils.isEmpty(receiveAuthorization)) {
                 log.error("receive authorization is empty");
                 throw new BizException("receive authorization is empty");
             }
-            userAddress = TypeDecoder.decode(receiveAuthorization, Address.class).toString();
-
+            fromAddress = TypeDecoder.decode(receiveAuthorization, Address.class).toString();
+            beneficialAccount = fromAddress;
+            /*if(!fromAddress.equalsIgnoreCase(beneficialAccount)) {
+                log.warn("dest user address is different from original user address");
+            }*/
         }else{
             //可以支持交易所的预存话费模式(在app_config中配置一个app)
-            userAddress = appConfig.getPrepaidAddress();
+            fromAddress = appConfig.getPrepaidAddress();
         }
 
 
-        EsimOrder esimOrder = esimOrderService.createOrder(headers.get("api-key"), headers.get("nonce"), countryIso, userAddress,  variant, currency);
+        EsimOrder esimOrder = esimOrderService.createOrder(headers.get("api-key"), headers.get("nonce"), countryIso, fromAddress, beneficialAccount, variant, currency);
 
         //这个id用来在ReceiveAuthorization中作为nonce
         byte[] nonceBytes = Numeric.hexStringToByteArray(Hash.sha3(Long.toHexString(esimOrder.getId())));
@@ -142,7 +146,7 @@ public class EsimService {
             receiveAuthorizationBytes = Numeric.hexStringToByteArray(receiveAuthorization);
         }else{
             //可以支持交易所的预存话费模式(在app_config中配置一个app)
-            receiveAuthorizationBytes = this.getReceiveAuthorizationForDev(appConfig.getPrepaidAddress(), network.getTopupContract(), tokenAmount, now, expireTime, nonceBytes, domainSeparator);
+            receiveAuthorizationBytes = this.getReceiveAuthorization(appConfig.getKmsKeyId(), appConfig.getPrepaidAddress(), network.getTopupContract(), tokenAmount, now, expireTime, nonceBytes, domainSeparator);
         }
 
 
@@ -153,7 +157,10 @@ public class EsimService {
 
         // 在目前,对合约来说,一个订单,要么成功,要么失败,没有子订单的概念,并且,目前服务也只支持一个变体的订单.
         // 如果以后允许一个订单有多个变体,则需要: 1. 简化esim_order,增加esim_order_line表. 2. 不修改合约,这里多次调用合约;同时修改esim_order,/ 或者修改合约,支持子订单
-        String txHash = reusableStandardCollateralPaymentContract.create(userAddress, sysConfig.getTokenType(), tokenAmount, expireTime, String.valueOf(esimOrder.getId()), receiveAuthorizationBytes);
+        Metadata metadata = new Metadata();
+        metadata.setOrderId(esimOrder.getId());
+        metadata.setBeneficialAccount(beneficialAccount);
+        String txHash = reusableStandardCollateralPaymentContract.create(fromAddress, sysConfig.getTokenType(), tokenAmount, expireTime, JSON.toJSONString(metadata), receiveAuthorizationBytes);
 
         esimOrder.setCreateTxHash(txHash);
         esimOrderService.update(esimOrder);
@@ -173,7 +180,7 @@ public class EsimService {
      * @param domainSeparatorHex    USDT合约的DOMAIN_SEPARATOR()方法返回值
      * @return
      */
-    private byte[] getReceiveAuthorizationForDev(String prepaidAddress, String mobileTopupPaymentContract, BigInteger tokenAmount, long now, long expireTime, byte[] nonceBytes, byte[] domainSeparatorHex) {
+    private byte[] getReceiveAuthorization(String kmsKeyId, String prepaidAddress, String mobileTopupPaymentContract, BigInteger tokenAmount, long now, long expireTime, byte[] nonceBytes, byte[] domainSeparatorHex) {
 
         String abiEncoded =
                 AbiUtils.encode(
@@ -203,11 +210,9 @@ public class EsimService {
         log.debug("step2: abiEncodePacked sha3 hash：{}", packedHash);
         log.debug("step2: abiEncodePacked parameters: sig:{}, domainSeparatorHex：{}",  Numeric.toHexString( new Utf8String("\u0019\u0001").getValue().getBytes(StandardCharsets.UTF_8)), Numeric.toHexString(domainSeparatorHex));
 
+        log.debug("请求KMS签名receiveAuthorization交易, keyID:{}", kmsKeyId);
 
-
-        log.debug("请求KMS签名receiveAuthorization交易, keyID:{}", kmsConfig.getKmsAccount(KmsConfig.KmsAccountNames.dev.name()).getKeyId());
-
-        KmsResponse kmsResponse = kmsService.signRequest(kmsConfig.getKmsAccount(KmsConfig.KmsAccountNames.dev.name()).getKeyId(), packedHash);
+        KmsResponse kmsResponse = kmsService.signRequest(kmsKeyId, packedHash);
 
         if(kmsResponse.getStatus() != KmsResponse.Status.SUCCESS ){
             throw new BizException("KMS sign request error");

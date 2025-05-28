@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 
 /**
  * 充值订单
- * @TableName topup_order
+ * @TableName esim_order
  */
 @Data
 public class EsimOrder extends BaseDomain {
@@ -18,8 +18,10 @@ public class EsimOrder extends BaseDomain {
     private String apiKey;
     @Schema(description="客户端发起请求的唯一值，防止重放。可以是时间戳,随机数，订单号")
     private String nonce;
-    @Schema(description="发起充值的账户地址")
+    @Schema(description="订单扣款的账户地址")
     private String fromAccount;
+    @Schema(description="受益人账户地址")
+    private String beneficialAccount;
     @Schema(description="国家代码")
     private String countryIso;
     @Schema(description="topup合约返回的订单号(bytes32)")

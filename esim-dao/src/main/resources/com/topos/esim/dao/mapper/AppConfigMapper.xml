@@ -9,11 +9,12 @@
             <result property="appName" column="app_name" />
             <result property="apiSecret" column="api_secret" />
             <result property="prepaidAddress" column="prepaid_address" />
+            <result property="kmsKeyId" column="kms_key_id" />
             <result property="callBackUrl" column="call_back_url" />
     </resultMap>
 
     <sql id="Base_Column_List">
-        api_key,app_name,api_secret,prepaid_address,call_back_url
+        api_key,app_name,api_secret,prepaid_address,kms_key_id,call_back_url
     </sql>
 
     <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
@@ -39,6 +40,7 @@
                 <if test="appName != null">app_name,</if>
                 <if test="apiSecret != null">api_secret,</if>
                 <if test="prepaidAddress != null">prepaid_address,</if>
+                <if test="kmsKeyId != null">kms_key_id,</if>
                 <if test="callBackUrl != null">call_back_url,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
@@ -46,6 +48,7 @@
                 <if test="appName != null">#{appName},</if>
                 <if test="apiSecret != null">#{apiSecret},</if>
                 <if test="prepaidAddress != null">#{prepaidAddress},</if>
+                <if test="kmsKeyId != null">#{kmsKeyId},</if>
                 <if test="callBackUrl != null">#{callBackUrl},</if>
         </trim>
     </insert>
@@ -61,6 +64,9 @@
                 <if test="prepaidAddress != null">
                     prepaid_address = #{prepaidAddress},
                 </if>
+                <if test="kmsKeyId != null">
+                    kms_key_id = #{kmsKeyId},
+                </if>
                 <if test="callBackUrl != null">
                     call_back_url = #{callBackUrl},
                 </if>
@@ -73,6 +79,7 @@
             app_name =  #{appName},
             api_secret =  #{apiSecret},
             prepaid_address =  #{prepaidAddress},
+            kms_key_id = #{kmsKeyId},
             call_back_url =  #{callBackUrl}
         where   api_key = #{apiKey} 
     </update>
@@ -82,7 +89,6 @@
         <include refid="Base_Column_List" />
         from app_config
         where  api_key = #{apiKey}
-
     </select>
 
 </mapper>

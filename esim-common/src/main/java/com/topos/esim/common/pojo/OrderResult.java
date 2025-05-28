@@ -11,6 +11,9 @@ public class OrderResult {
     @Schema(title = "国家ISO编码", example = "CN")
     private String country_iso;
 
+    @Schema(description = "受益人账户地址,用于交易所等渠道的预付费充值场景;如果是TopWallet接入,则为空", example = "0x00012")
+    private String beneficial_account;
+
     @Schema(title = "充值总金额", description = "指的是USDT金额", example = "40.50")
     private String amount;
 

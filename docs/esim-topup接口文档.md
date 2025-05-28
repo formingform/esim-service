@@ -147,12 +147,12 @@
 - 请求路径： /order/create
 - 请求消息： CreateOrderRequest
 
-|属性名称| 属性类型   |是否必须| 示例                                                                |
- |:-----|:-------|:-----|:------------------------------------------------------------------|
-|country_iso| String |必须| KH                                                                |
-|variant_list| PurchaseVariant |必须| ```[{"variant_code": "93c398f7-735d-4b37-8c54-9278292c29a3", "quantity": 1}]``` |
-|quantity| int    |必须| 1                                                                 |
-|receive_authorization| String |必须| 0x00012                                                           |
+|属性名称| 属性类型   | 是否必须 | 示例                                                                                  |
+ |:-----|:-------|:-----|:------------------------------------------------------------------------------------|
+|country_iso| String | 必须   | KH                                                                                  |
+|beneficial_account| String | 可选   | 受益人账户地址,用于交易所等渠道的预付费充值场景;如果是TopWallet接入,则为空                                         |
+|variant_list| PurchaseVariant | 必须   | ```[{"variant_code": "93c398f7-735d-4b37-8c54-9278292c29a3", "quantity": 1}]```     |
+|receive_authorization| String | 可选   | 调用EIP3009协议合约中的transferWithAuthorization(...)的授权签名, 需要TopWallet准备此签名;如果是渠道预付费充值,则为空|
 
 PurchaseVariant
 
@@ -162,7 +162,7 @@ PurchaseVariant
  |quantity| int    |必须|  1                                   |
 
 
-- header signature签名数据：api-key + timestamp + nonce + variantCode1 + quantity1 + variantCode2 + quantity2... + receiveAuthorization
+- header signature签名数据：api-key + timestamp + nonce + country_iso + beneficial_account + variantCode1 + quantity1 + variantCode2 + quantity2... + receiveAuthorization
 
 receiveAuthorization进一步说明：
 这个请求参数，对于拥有钱包私钥的调用方来说，需要自己准备，按照EIP3009协议的receiveWithAuthorization(...)方法，准备授权签名数据。
@@ -254,9 +254,9 @@ function receiveWithAuthorization(
           "order_id": 10,
           "amount": "40.50",
           "country_iso": "CN",
+          "beneficial_account": "0x0102",
           "create_time": 1735715690000,
-          "currency": "USDT",
-    
+          "currency": "USDT",    
           "qrcodeContent": "string",
           "status": "SUCCESS",
           "tx_hash": "0xc531291e1ac091c82765a84de5609aaa55f6735bc6ba24251e81accd04078e9a"

@@ -2,12 +2,14 @@ package com.topos.esim.service.chain;
 
 
 import com.alibaba.fastjson2.JSON;
+import com.topos.esim.common.JsonUtils;
 import com.topos.esim.common.SysConfig;
 import com.topos.esim.common.TimeUtils;
 import com.topos.esim.common.config.KmsConfig;
 import com.topos.esim.dao.entity.EsimOrder;
 import com.topos.esim.dao.entity.Network;
 import com.topos.esim.dao.mapper.EsimOrderMapper;
+import com.topos.esim.service.Metadata;
 import com.topos.esim.service.NetworkService;
 import com.topos.esim.service.NotifyService;
 import com.topos.esim.service.chain.event.ContractOrderCanceled;
@@ -158,8 +160,16 @@ public class TxLogProcessService {
 
                             log.debug("监听到链上充值下单的事件, txHash:{}, event:{}", transaction.getHash(), JSON.toJSONString(created));
                             EsimOrder order = new EsimOrder();
-                            Long id = Long.parseLong(created.getMetadata());
-                            order.setId(id);
+
+                            Long orderId;
+                            if(JsonUtils.isValid(created.getMetadata())){
+                                Metadata metadata = JSON.parseObject(created.getMetadata(), Metadata.class);
+                                orderId = metadata.getOrderId();
+                            }else{
+                                orderId = Long.parseLong(created.getMetadata());
+                            }
+
+                            order.setId(orderId);
                             order.setContractOrderId(created.getContractOrderId());
                             order.setStatus(EsimOrder.Status.PREPAID);
                             createdCache.add(order);

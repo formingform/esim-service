@@ -42,17 +42,18 @@ public class EsimOrderService {
      * @param apiKey
      * @param nonce
      * @param countryIso
-     * @param userAddress
+     * @param fromAddress
      * @param variant, 包含动态字段"qty"
      * @param currency
      * @return
      */
     @Transactional
-    public EsimOrder createOrder(String apiKey, String nonce, String countryIso, String userAddress,Variant variant,String currency) {
+    public EsimOrder createOrder(String apiKey, String nonce, String countryIso, String fromAddress, String beneficialAccount, Variant variant,String currency) {
         EsimOrder esimOrder = new EsimOrder();
         esimOrder.setApiKey(apiKey);
         esimOrder.setNonce(nonce);
-        esimOrder.setFromAccount(userAddress);
+        esimOrder.setFromAccount(fromAddress);
+        esimOrder.setBeneficialAccount(beneficialAccount);
         esimOrder.setCountryIso(countryIso);
         esimOrder.setCurrency(currency);
 
