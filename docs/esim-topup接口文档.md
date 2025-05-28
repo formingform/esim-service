@@ -147,14 +147,24 @@
 - 请求路径： /order/create
 - 请求消息： CreateOrderRequest
 
+TopWallet发起的充值
+
 |属性名称| 属性类型   | 是否必须 | 示例                                                                                  |
  |:-----|:-------|:-----|:------------------------------------------------------------------------------------|
 |country_iso| String | 必须   | KH                                                                                  |
-|beneficial_account| String | 可选   | 受益人账户地址,用于交易所等渠道的预付费充值场景;如果是TopWallet接入,则为空                                         |
 |variant_list| PurchaseVariant | 必须   | ```[{"variant_code": "93c398f7-735d-4b37-8c54-9278292c29a3", "quantity": 1}]```     |
-|receive_authorization| String | 可选   | 调用EIP3009协议合约中的transferWithAuthorization(...)的授权签名, 需要TopWallet准备此签名;如果是渠道预付费充值,则为空|
+|receive_authorization| String | 必须   | 调用EIP3009协议合约中的transferWithAuthorization(...)的授权签名, 需要TopWallet准备此签名 |
 
-PurchaseVariant
+预付费方发起的充值
+
+|属性名称| 属性类型   | 是否必须 | 示例                                                                              |
+|:-----|:-------|:-----|:--------------------------------------------------------------------------------|
+|country_iso| String | 必须   | KH                                                                              |
+|beneficial_account| String | 必须   | 最终受益人账户地址,用于交易所等接入方的预付费充值场景                                                     |
+|variant_list| PurchaseVariant | 必须   | ```[{"variant_code": "93c398f7-735d-4b37-8c54-9278292c29a3", "quantity": 1}]``` |
+
+
+PurchaseVariant结构参数说明
 
  |属性名称| 属性类型   |是否必须| 示例                                   |
  |:-----|:-------|:-----|:-------------------------------------|
