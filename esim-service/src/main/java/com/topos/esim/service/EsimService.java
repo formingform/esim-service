@@ -4,6 +4,7 @@ package com.topos.esim.service;
 import com.alibaba.fastjson2.JSON;
 import com.topos.esim.common.AbiUtils;
 import com.topos.esim.common.EthersUtils;
+import com.topos.esim.common.HmacUtil;
 import com.topos.esim.common.SysConfig;
 import com.topos.esim.common.config.KmsConfig;
 import com.topos.esim.common.exception.BizException;
@@ -112,7 +113,8 @@ public class EsimService {
         //这个id用来在ReceiveAuthorization中作为nonce,避免测试时,order表重建后,ID又从1开始,造成重复
         //byte[] nonceBytes = Numeric.hexStringToByteArray(Hash.sha3(Long.toHexString(esimOrder.getId())));
 
-        byte[] nonceBytes = UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8);
+        //不要超过byte32
+        byte[] nonceBytes = Numeric.hexStringToByteArray(Hash.sha3(UUID.randomUUID().toString()));
 
 
         //kms账户地址，就是交易所的预存款地址
