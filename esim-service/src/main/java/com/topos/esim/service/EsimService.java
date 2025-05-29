@@ -35,10 +35,7 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Slf4j
 @Service
@@ -112,8 +109,10 @@ public class EsimService {
 
         EsimOrder esimOrder = esimOrderService.createOrder(headers.get("api-key"), headers.get("nonce"), countryIso, fromAddress, beneficialAccount, variant, currency);
 
-        //这个id用来在ReceiveAuthorization中作为nonce
-        byte[] nonceBytes = Numeric.hexStringToByteArray(Hash.sha3(Long.toHexString(esimOrder.getId())));
+        //这个id用来在ReceiveAuthorization中作为nonce,避免测试时,order表重建后,ID又从1开始,造成重复
+        //byte[] nonceBytes = Numeric.hexStringToByteArray(Hash.sha3(Long.toHexString(esimOrder.getId())));
+
+        byte[] nonceBytes = UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8);
 
 
         //kms账户地址，就是交易所的预存款地址
