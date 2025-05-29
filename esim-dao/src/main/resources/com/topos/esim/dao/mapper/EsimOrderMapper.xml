@@ -265,7 +265,7 @@
     <select id="list4notify"  resultMap ="ResultMapWithCallbackUrl">
         select o.*, c.call_back_url
         from esim_order o
-        join app_config c on o.api_key = c.api_key and c.call_back_url is not null
+        join app_config c on o.api_key = c.api_key and c.call_back_url is not null  and  c.call_back_url !=''
         where o.status IN ('PREPAY_FAIL', 'COMPLETE_FAIL', 'CANCEL_FAIL', 'COMPLETED' 'CANCELED') AND o.notify_status = 0
         order by o.id
     </select>
