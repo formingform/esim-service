@@ -220,7 +220,7 @@
     <update id="batchUpdate4completeFail">
         <foreach collection="completeFailList" item="item" index="index" open="" close="" separator=";">
             update `esim_order`
-            set `status` = #{item.status}, `refund_tx_hash` = #{item.refundTxHash}
+            set `status` = #{item.status}
             where `settle_tx_hash` =  #{item.settleTxHash}
         </foreach>
     </update>

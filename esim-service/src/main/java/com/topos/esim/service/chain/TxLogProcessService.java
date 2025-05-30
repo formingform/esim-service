@@ -86,8 +86,8 @@ public class TxLogProcessService {
     @Autowired
     private TransactionDefinition transactionDefinition;
 
-    @Autowired
-    private EsimOrderMapper esimOrderMapper;
+    /*@Autowired
+    private EsimOrderMapper esimOrderMapper;*/
 
 
     public void process(Integer networkId, EthBlock.Block block) {
@@ -207,7 +207,7 @@ public class TxLogProcessService {
                             EsimOrder order = new EsimOrder();
                             order.setSettleTxHash(transaction.getHash());
 
-                            if(revertReason.indexOf("payment: the order was expired") > 0){
+                            /*if(revertReason.indexOf("payment: the order was expired")> 0){
                                 EsimOrder originOrder  = esimOrderMapper.findBySettleTxHash(transaction.getHash());
                                 if(originOrder == null){
                                     log.error("can't find order by settleTxHash:{}", transaction.getHash());
@@ -220,9 +220,9 @@ public class TxLogProcessService {
                                     log.error("failed to callback esim topup contract while settlement is expired", e);
                                 }
 
-                            }else{
+                            }else{*/
                                 order.setStatus(EsimOrder.Status.COMPLETE_FAIL);
-                            }
+                            //}
                             completeFailCache.add(order);
                         }
                         break;
