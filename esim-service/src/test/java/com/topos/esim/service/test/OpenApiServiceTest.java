@@ -3,6 +3,7 @@ package com.topos.esim.service.test;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.filter.PropertyFilter;
 import com.topos.esim.dao.entity.Product;
+import com.topos.esim.dao.entity.ProductParameter;
 import com.topos.esim.service.openapi.OpenApiService;
 import com.topos.esim.service.openapi.request.CreateEsimOrderRequest;
 import com.topos.esim.service.openapi.request.GetSaleOrderEsimQrcodeRequest;
@@ -52,6 +53,7 @@ public class OpenApiServiceTest {
         int pageNo = 1;
         int totalCount= 0;
         String productType = "esim";
+        int maxWebsiteLength = 0;
         while(true){
             List<Product> productList = openApiService.getProductList(productType, (pageNo-1) * length, length);
 
@@ -73,6 +75,14 @@ public class OpenApiServiceTest {
 
             System.out.println("product size:" + productList.size());
 
+            for(Product product: productList){
+                for(ProductParameter productParameter : product.getProductParameters()){
+                    if(productParameter.getValue().length()>maxWebsiteLength){
+                        maxWebsiteLength = productParameter.getValue().length();
+                    }
+                }
+            }
+
             System.out.println("product:" + JSON.toJSONString(productList, filter));
             pageNo++;
             totalCount = totalCount + productList.size();
@@ -80,6 +90,8 @@ public class OpenApiServiceTest {
                 break;
             }
         }
+
+        System.out.println("maxWebsiteLength:" + maxWebsiteLength);
 
         //product total count:879
 

@@ -220,7 +220,7 @@
     <update id="batchUpdate4completeFail">
         <foreach collection="completeFailList" item="item" index="index" open="" close="" separator=";">
             update `esim_order`
-            set `status` = #{item.status}
+            set `status` = #{item.status}, `refund_tx_hash` = #{item.refundTxHash}
             where `settle_tx_hash` =  #{item.settleTxHash}
         </foreach>
     </update>
@@ -254,7 +254,7 @@
         select
         <include refid="Base_Column_List" />
         from esim_order
-        where status = 'RECHARGE_SUCCESS' OR status = 'RECHARGE_FAIL'
+        where status = 'RECHARGE_SUCCESS' OR status = 'RECHARGE_FAIL' OR status = 'SUBMIT_FAIL'
         order by id
     </select>
 
@@ -385,6 +385,13 @@
             #{id}
         </foreach>
 
+    </select>
+
+    <select id="findBySettleTxHash" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from esim_order
+        where `settle_tx_hash` =  #{settleTxHash}
     </select>
 
 

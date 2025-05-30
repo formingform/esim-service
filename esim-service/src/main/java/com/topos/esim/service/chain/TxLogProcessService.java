@@ -86,6 +86,10 @@ public class TxLogProcessService {
     @Autowired
     private TransactionDefinition transactionDefinition;
 
+    @Autowired
+    private EsimOrderMapper esimOrderMapper;
+
+
     public void process(Integer networkId, EthBlock.Block block) {
 
         long blockNumber = block.getNumber().longValue();
@@ -199,9 +203,26 @@ public class TxLogProcessService {
                         }else{
                             String revertReason = web3jClient.getRevertReason(networkId, transactionReceipt, transaction.getInput());
                             log.error("complete order failed, txHash:{}, reason:{}", transaction.getHash(), revertReason);
+
                             EsimOrder order = new EsimOrder();
                             order.setSettleTxHash(transaction.getHash());
-                            order.setStatus(EsimOrder.Status.COMPLETE_FAIL);
+
+                            if(revertReason.indexOf("payment: the order was expired") > 0){
+                                EsimOrder originOrder  = esimOrderMapper.findBySettleTxHash(transaction.getHash());
+                                if(originOrder == null){
+                                    log.error("can't find order by settleTxHash:{}", transaction.getHash());
+                                }
+                                try {
+                                    String refundTxHash = reusableStandardCollateralPaymentContract.cancel(originOrder.getContractOrderId());
+                                    order.setStatus(EsimOrder.Status.CALL_CANCEL);
+                                    order.setRefundTxHash(refundTxHash);
+                                }catch (Exception e){
+                                    log.error("failed to callback esim topup contract while settlement is expired", e);
+                                }
+
+                            }else{
+                                order.setStatus(EsimOrder.Status.COMPLETE_FAIL);
+                            }
                             completeFailCache.add(order);
                         }
                         break;

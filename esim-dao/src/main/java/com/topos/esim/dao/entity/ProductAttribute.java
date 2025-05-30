@@ -2,6 +2,7 @@ package com.topos.esim.dao.entity;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.TypeReference;
+import com.alibaba.fastjson2.annotation.JSONField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -39,6 +40,7 @@ public class ProductAttribute {
 
 
 
+    @JSONField(serialize = false)
     public List<String> getValueList(){
         return JSON.parseObject(values, new TypeReference<List<String>>(){});
     }

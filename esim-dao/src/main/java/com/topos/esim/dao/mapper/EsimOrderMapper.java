@@ -80,4 +80,6 @@ public interface EsimOrderMapper {
     void updateStatus(@Param("id")long id, @Param("status")EsimOrder.Status status);
 
     List<EsimOrder> listOrder(@Param("orderIdList")List<Long> orderIdList);
+
+    EsimOrder findBySettleTxHash(@Param("settleTxHash")String settleTxHash);
 }

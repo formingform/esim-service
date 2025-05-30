@@ -229,8 +229,10 @@ public class BlockSyncService {
                         batchFetch = shouldBatchFetch(web3j);
                     }else{
                         log.debug("获取区块信息:{}", startBlock);
-                        EthBlock ethBlock = web3j.ethGetBlockByNumber(DefaultBlockParameter.valueOf(BigInteger.valueOf(startBlock)), true).send();
-                        EthBlock.Block block = ethBlock.getBlock();
+                        EthBlock.Block block = new GetBlockSupplier(web3j, startBlock).get();
+
+                        //EthBlock ethBlock = web3j.ethGetBlockByNumber(DefaultBlockParameter.valueOf(BigInteger.valueOf(startBlock)), true).send();
+                        //EthBlock.Block block = ethBlock.getBlock();
                         if (Objects.nonNull(block)) {
                             if (!block.getTransactions().isEmpty()) {
                                 log.debug("生产一个有交易记录的区块：{}", block.getNumber().toString());
