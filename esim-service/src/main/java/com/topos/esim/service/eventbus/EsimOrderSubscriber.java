@@ -2,9 +2,9 @@ package com.topos.esim.service.eventbus;
 
 import com.google.common.eventbus.Subscribe;
 import com.topos.esim.common.eventbus.EventBusListener;
-import com.topos.esim.dao.entity.EsimOrder;
-import com.topos.esim.service.EsimOrderService;
-import com.topos.esim.service.eventbus.event.SubmitSuccessEsimOrder;
+import com.topos.esim.dao.entity.Orders;
+import com.topos.esim.service.OrderService;
+import com.topos.esim.service.eventbus.event.SubmitSuccessOrders;
 import com.topos.esim.service.openapi.OpenApiService;
 import com.topos.esim.service.openapi.request.GetSaleOrderStatusRequest;
 import lombok.extern.slf4j.Slf4j;
@@ -24,7 +24,7 @@ public class EsimOrderSubscriber {
     private OpenApiService openApiService;
 
     @Resource
-    private EsimOrderService esimOrderService;
+    private OrderService orderService;
 
     /**
      * 向openApi下单后，需要等待一定时间，才能得到openApi的处理结果。
@@ -40,7 +40,7 @@ public class EsimOrderSubscriber {
      * @param submitSuccessEsimOrder
      */
     @Subscribe
-    public void processSubmitSuccessEsimOrder(SubmitSuccessEsimOrder submitSuccessEsimOrder) {
+    public void processSubmitSuccessEsimOrder(SubmitSuccessOrders submitSuccessEsimOrder) {
 
         GetSaleOrderStatusRequest request = new GetSaleOrderStatusRequest();
         request.setCustomer_order_ref(Collections.singletonList(String.valueOf(submitSuccessEsimOrder.getId())));
@@ -55,10 +55,10 @@ public class EsimOrderSubscriber {
         if(saleOrder!=null && saleOrder.getOrder_lines()!=null && saleOrder.getOrder_lines().size()==1) {
             if (saleOrder.getOrder_lines().get(0) != null){
                 if ("delivered".equalsIgnoreCase(saleOrder.getOrder_lines().get(0).getStatus()) ) { //成功
-                    esimOrderService.updateStatus(Long.parseLong(saleOrder.getCustomer_order_ref()), EsimOrder.Status.RECHARGE_SUCCESS);
+                    orderService.updateStatus(Long.parseLong(saleOrder.getCustomer_order_ref()), Orders.Status.RECHARGE_SUCCESS);
 
                 } else if ("cancel".equalsIgnoreCase(saleOrder.getOrder_lines().get(0).getStatus())) { //充值失败
-                    esimOrderService.updateStatus(Long.parseLong(saleOrder.getCustomer_order_ref()), EsimOrder.Status.RECHARGE_FAIL);
+                    orderService.updateStatus(Long.parseLong(saleOrder.getCustomer_order_ref()), Orders.Status.RECHARGE_FAIL);
                 }
             }
         }

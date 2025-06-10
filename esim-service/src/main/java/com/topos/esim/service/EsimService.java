@@ -3,15 +3,13 @@ package com.topos.esim.service;
 
 import com.alibaba.fastjson2.JSON;
 import com.topos.esim.common.AbiUtils;
-import com.topos.esim.common.EthersUtils;
-import com.topos.esim.common.HmacUtil;
 import com.topos.esim.common.SysConfig;
 import com.topos.esim.common.config.KmsConfig;
 import com.topos.esim.common.exception.BizException;
 import com.topos.esim.common.pojo.PurchaseVariant;
 import com.topos.esim.dao.entity.*;
 import com.topos.esim.dao.mapper.CountryMapper;
-import com.topos.esim.dao.mapper.EsimOrderMapper;
+import com.topos.esim.dao.mapper.OrdersMapper;
 import com.topos.esim.service.chain.ReusableStandardCollateralPaymentContract;
 import com.topos.esim.service.chain.util.Web3jClient;
 import com.topos.esim.service.kms.KmsResponse;
@@ -46,12 +44,12 @@ public class EsimService {
     private CountryMapper countryMapper;
 
     @Resource
-    private EsimOrderMapper esimOrderMapper;
+    private OrdersMapper ordersMapper;
 
     @Resource
-    private ProductService productService;
+    private OriginProductService originProductService;
     @Autowired
-    private EsimOrderService esimOrderService;
+    private OrderService orderService;
 
 
     @Resource
@@ -74,8 +72,8 @@ public class EsimService {
     }
 
 
-    public EsimOrder findOrderByNonce(String apiKey, String nonce) {
-        return esimOrderMapper.findByNonce(apiKey, nonce);
+    public Orders findOrderByNonce(String apiKey, String nonce) {
+        return ordersMapper.findByNonce(apiKey, nonce);
     }
 
     @Transactional
@@ -85,11 +83,11 @@ public class EsimService {
         String currency = "USD";
         BigDecimal totalAmount = BigDecimal.ZERO;
 
-        Variant variant = productService.findByVariantCode(purchaseVariant.getVariant_code());
-        if (variant == null) {
+        OriginVariant originVariant = originProductService.findByVariantCode(purchaseVariant.getVariant_code());
+        if (originVariant == null) {
             throw new BizException("variant not found, code: " + purchaseVariant.getVariant_code());
         }
-        variant.setField("qty", purchaseVariant.getQuantity());
+        originVariant.setField("qty", purchaseVariant.getQuantity());
 
         String fromAddress = null;
         if (isFromTopWallet) {
@@ -108,7 +106,7 @@ public class EsimService {
         }
 
 
-        EsimOrder esimOrder = esimOrderService.createOrder(headers.get("api-key"), headers.get("nonce"), countryIso, fromAddress, beneficialAccount, variant, currency);
+        Orders orders = orderService.createOrder(headers.get("api-key"), headers.get("nonce"), countryIso, fromAddress, beneficialAccount, originVariant, currency);
 
         //这个id用来在ReceiveAuthorization中作为nonce,避免测试时,order表重建后,ID又从1开始,造成重复
         //byte[] nonceBytes = Numeric.hexStringToByteArray(Hash.sha3(Long.toHexString(esimOrder.getId())));
@@ -124,7 +122,7 @@ public class EsimService {
         long now = System.currentTimeMillis();
         long expireTime = now + sysConfig.getExpireIn() * 1000;
 
-        BigInteger tokenAmount = variant.getSupplyPrice().multiply(new BigDecimal(purchaseVariant.getQuantity())).movePointRight(6).toBigInteger();
+        BigInteger tokenAmount = originVariant.getSupplyPrice().multiply(new BigDecimal(purchaseVariant.getQuantity())).movePointRight(6).toBigInteger();
 
 
         Network network = web3jClient.getNetworkMap().get(sysConfig.getChainNetworkId());
@@ -159,14 +157,15 @@ public class EsimService {
         // 在目前,对合约来说,一个订单,要么成功,要么失败,没有子订单的概念,并且,目前服务也只支持一个变体的订单.
         // 如果以后允许一个订单有多个变体,则需要: 1. 简化esim_order,增加esim_order_line表. 2. 不修改合约,这里多次调用合约;同时修改esim_order,/ 或者修改合约,支持子订单
         Metadata metadata = new Metadata();
-        metadata.setOrderId(esimOrder.getId());
+        metadata.setOrderId(orders.getId());
         metadata.setBeneficialAccount(beneficialAccount);
         String txHash = reusableStandardCollateralPaymentContract.create(fromAddress, sysConfig.getTokenType(), tokenAmount, expireTime, JSON.toJSONString(metadata), receiveAuthorizationBytes);
 
-        esimOrder.setCreateTxHash(txHash);
-        esimOrderService.update(esimOrder);
+        orders.setCreateTxHash(txHash);
+        orderService.update(orders);
 
-        return esimOrder.getId();
+
+        return orders.getId();
     }
 
 

@@ -1,0 +1,25 @@
+package com.topos.esim.dao.mapper;
+
+import com.topos.esim.dao.entity.ProductCountry;
+
+/**
+* @author joey
+* @description 针对表【product_country(商品国家关系表)】的数据库操作Mapper
+* @createDate 2025-06-10 15:14:30
+* @Entity com.topos.esim.dao.entity.ProductCountry
+*/
+public interface ProductCountryMapper {
+
+    int deleteByPrimaryKey(Long id);
+
+    int insert(ProductCountry record);
+
+    int insertSelective(ProductCountry record);
+
+    ProductCountry selectByPrimaryKey(Long id);
+
+    int updateByPrimaryKeySelective(ProductCountry record);
+
+    int updateByPrimaryKey(ProductCountry record);
+
+}

@@ -4,12 +4,10 @@ import com.topos.esim.api.response.BaseResp;
 import com.topos.esim.api.utils.ApiAuthorizationUtils;
 import com.topos.esim.common.JUnitTestUtils;
 import com.topos.esim.common.SpringUtils;
-import com.topos.esim.dao.entity.AppConfig;
-import com.topos.esim.dao.entity.EsimOrder;
-import com.topos.esim.dao.mapper.AppConfigMapper;
-import com.topos.esim.service.EsimOrderService;
+import com.topos.esim.dao.entity.Orders;
+import com.topos.esim.service.OrderService;
 import com.topos.esim.service.EsimService;
-import com.topos.esim.service.ProductService;
+import com.topos.esim.service.OriginProductService;
 
 import javax.annotation.Resource;
 import java.util.Map;
@@ -19,13 +17,13 @@ public abstract class BaseController {
     protected EsimService esimService;
 
     @Resource
-    protected ProductService productService;
+    protected OriginProductService originProductService;
 
     @Resource
     protected AppConfigMapper appConfigMapper;
 
     @Resource
-    protected EsimOrderService esimOrderService;
+    protected OrderService orderService;
 
     protected <T> AppConfig validateHeaders(Map<String, String> headers, BaseResp<T> resp, String requestPlainText ){
         String apiKey =  headers.get("api-key");
@@ -49,8 +47,8 @@ public abstract class BaseController {
             return null;
         }
 
-        EsimOrder esimOrder = esimService.findOrderByNonce(apiKey, nonce);
-        if(esimOrder!=null) {
+        Orders orders = esimService.findOrderByNonce(apiKey, nonce);
+        if(orders !=null) {
             resp.setCode(-1);
             resp.setMsg("request nonce exists");
             return null;

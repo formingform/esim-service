@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.topos.esim.dao.mapper.OriginProductParameterMapper">
+
+    <resultMap id="BaseResultMap" type="com.topos.esim.dao.entity.OriginProductParameter">
+            <id property="productCode" column="product_code" />
+            <id property="code" column="code" />
+            <result property="name" column="name" />
+            <result property="value" column="value" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        product_code,code,`name`,`value`
+    </sql>
+
+    <select id="selectByPrimaryKey" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from product_parameter
+        where  product_code = #{productCode} AND code = #{code}
+    </select>
+    <select id="listByProductCode" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from product_parameter
+        where  product_code = #{productCode}
+    </select>
+
+    <delete id="deleteByPrimaryKey" >
+        delete from product_parameter
+        where  product_code = #{productCode} AND code = #{code}
+    </delete>
+    <insert id="insert">
+        insert into product_parameter
+        ( product_code,code,`name`,`value`)
+        values (#{productCode},#{code},#{name},#{value})
+    </insert>
+    <insert id="insertSelective">
+        insert into product_parameter
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="productCode != null">product_code,</if>
+                <if test="code != null">code,</if>
+                <if test="name != null">`name`,</if>
+                <if test="value != null">`value`,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test="productCode != null">#{productCode},</if>
+                <if test="code != null">#{code},</if>
+                <if test="name != null">#{name},</if>
+                <if test="value != null">#{value},</if>
+        </trim>
+    </insert>
+    <insert id="saveBatch" >
+        <if test="list !=null and list.size()>0">
+            insert into product_parameter
+            ( product_code,code,`name`,`value`)
+            values
+            <foreach collection="list" item="item" separator=",">
+                (#{item.productCode},
+                #{item.code},
+                #{item.name},
+                #{item.value})
+            </foreach>
+            ON DUPLICATE KEY UPDATE
+            `product_code` = VALUES(`product_code`),
+            code = VALUES(code),
+            `name` = VALUES(`name`),
+            `value` = VALUES(`value`)
+        </if>
+    </insert>
+    <update id="updateByPrimaryKeySelective" parameterType="com.topos.esim.dao.entity.OriginProductParameter">
+        update product_parameter
+        <set>
+                <if test="name != null">
+                    `name` = #{name},
+                </if>
+                <if test="value != null">
+                    `value` = #{value},
+                </if>
+        </set>
+        where   product_code = #{productCode} AND code = #{code} 
+    </update>
+    <update id="updateByPrimaryKey" parameterType="com.topos.esim.dao.entity.OriginProductParameter">
+        update product_parameter
+        set 
+            `name` =  #{name},
+            `value` =  #{value}
+        where   product_code = #{productCode} AND code = #{code} 
+    </update>
+</mapper>

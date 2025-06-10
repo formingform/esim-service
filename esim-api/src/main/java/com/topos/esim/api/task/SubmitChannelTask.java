@@ -1,8 +1,8 @@
 package com.topos.esim.api.task;
 
 import com.topos.esim.common.exception.BizException;
-import com.topos.esim.dao.entity.EsimOrder;
-import com.topos.esim.service.EsimOrderService;
+import com.topos.esim.dao.entity.Orders;
+import com.topos.esim.service.OrderService;
 import com.topos.esim.service.openapi.OpenApiService;
 import com.topos.esim.service.openapi.request.CreateEsimOrderRequest;
 import com.topos.esim.service.openapi.request.OrderLine;
@@ -19,7 +19,7 @@ import java.util.List;
 @Component
 public class SubmitChannelTask {
     @Resource
-    private EsimOrderService esimOrderService;
+    private OrderService orderService;
 
     @Resource
     private OpenApiService openApiService;
@@ -28,40 +28,42 @@ public class SubmitChannelTask {
     public void submitChannel() {
 
         log.debug("开始SubmitChannelTask");
-        List<EsimOrder> esimOrderList = esimOrderService.listByStatus(EsimOrder.Status.PREPAID);
+        List<Orders> ordersList = orderService.listByStatus(Orders.Status.PREPAID, Orders.Status.SUBMIT_FAIL);
 
-        log.debug("一共有：{}订单需要提交到充值服务", esimOrderList.size());
-        if(esimOrderList.isEmpty()) {
+        log.debug("一共有：{}订单需要提交到充值服务", ordersList.size());
+        if(ordersList.isEmpty()) {
             return;
         }
 
-        List<EsimOrder> submitList = new ArrayList<>();
+        List<Orders> submitList = new ArrayList<>();
 
-        for(EsimOrder esimOrder : esimOrderList){
+        for(Orders orders : ordersList){
             try {
 
                 CreateEsimOrderRequest request = new CreateEsimOrderRequest();
-                request.setCustomer_order_ref(String.valueOf(esimOrder.getId()));
+                request.setCustomer_order_ref(String.valueOf(orders.getId()));
                 request.setPayment_method("prepaid");
 
                 OrderLine orderLine = new OrderLine();
-                orderLine.setCustomer_order_line_ref(String.valueOf(esimOrder.getId()));
-                orderLine.setProduct_code(esimOrder.getVariantCode());
-                orderLine.setProduct_uom_qty(esimOrder.getQty());
+                orderLine.setCustomer_order_line_ref(String.valueOf(orders.getId()));
+                orderLine.setProduct_code(orders.getVariantCode());
+                orderLine.setProduct_uom_qty(orders.getQty());
 
                 request.setOrder_lines(Collections.singletonList(orderLine));
 
 
                 CreatePurchaseOrderResponse response = openApiService.createPurchaseOrder(request);
 
-                esimOrder.setCurrency(response.getCurrency());
-                esimOrder.setAmount(response.getAmount_total());
-                esimOrder.setStatus(EsimOrder.Status.SUBMIT_SUCCESS);
+                orders.setCurrency(response.getCurrency());
+                orders.setAmount(response.getAmount_total());
+                orders.setStatus(Orders.Status.SUBMIT_SUCCESS);
 
-                submitList.add(esimOrder);
+                //todo; 增加order_qrcode表记录，状态是generating
+
+                submitList.add(orders);
             }catch (BizException e){
-                esimOrder.setStatus(EsimOrder.Status.SUBMIT_FAIL);
-                submitList.add(esimOrder);
+                orders.setStatus(Orders.Status.SUBMIT_FAIL);
+                submitList.add(orders);
             }catch (Exception e){
 
                 log.error("call open openapi(create_purchase_order) failed", e);
@@ -69,7 +71,7 @@ public class SubmitChannelTask {
         }
 
         if(!submitList.isEmpty()){
-            esimOrderService.batchUpdate4submit(submitList);
+            orderService.batchUpdate4submit(submitList);
         }
 
     }

@@ -134,16 +134,16 @@ public class RSAUtils {
     }
 
 
-//    public static void main(String[] args) throws Exception {
-//        PrivateKey privateKey = RSAUtils.loadPrivateKey( FileUtils.getFileInputStream("D:\\gitlab.platon.network\\topos\\earn-service\\earn-api\\src\\main\\resources\\merchant_private_key.pem"));
-//        PublicKey publicKey = RSAUtils.loadPublicKeyFromPemFile( FileUtils.getFileInputStream("D:\\gitlab.platon.network\\topos\\earn-service\\earn-api\\src\\main\\resources\\merchant_public_key.pem"));
-//
-//
-//        String content = "hi,man...";
-//        String signature = RSAUtils.sign(content, privateKey);
-//        boolean rs = RSAUtils.checkSign(content, signature, publicKey);
-//        System.out.println("content = " + content);
-//        System.out.println("signature = " + signature);
-//        System.out.println("rs = " + rs);
-//    }
+/*    public static void main(String[] args) throws Exception {
+        PrivateKey privateKey = RSAUtils.loadPrivateKey( FileUtils.getFileInputStream("D:\\gitlab.platon.network\\topos\\earn-service\\earn-api\\src\\main\\resources\\merchant_private_key.pem"));
+        PublicKey publicKey = RSAUtils.loadPublicKeyFromPemFile( FileUtils.getFileInputStream("D:\\gitlab.platon.network\\topos\\earn-service\\earn-api\\src\\main\\resources\\merchant_public_key.pem"));
+
+
+        String content = "hi,man...";
+        String signature = RSAUtils.sign(content, privateKey);
+        boolean rs = RSAUtils.checkSign(content, signature, publicKey);
+        System.out.println("content = " + content);
+        System.out.println("signature = " + signature);
+        System.out.println("rs = " + rs);
+    }*/
 }

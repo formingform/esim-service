@@ -2,8 +2,8 @@ package com.topos.esim.service.test;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.filter.PropertyFilter;
-import com.topos.esim.dao.entity.Product;
-import com.topos.esim.dao.entity.ProductParameter;
+import com.topos.esim.dao.entity.OriginProduct;
+import com.topos.esim.dao.entity.OriginProductParameter;
 import com.topos.esim.service.openapi.OpenApiService;
 import com.topos.esim.service.openapi.request.CreateEsimOrderRequest;
 import com.topos.esim.service.openapi.request.GetSaleOrderEsimQrcodeRequest;
@@ -55,7 +55,7 @@ public class OpenApiServiceTest {
         String productType = "esim";
         int maxWebsiteLength = 0;
         while(true){
-            List<Product> productList = openApiService.getProductList(productType, (pageNo-1) * length, length);
+            List<OriginProduct> originProductList = openApiService.getProductList(productType, (pageNo-1) * length, length);
 
             PropertyFilter filter = (source, key, value) -> {
                 if (value == null) {
@@ -73,20 +73,20 @@ public class OpenApiServiceTest {
                 return true;
             };
 
-            System.out.println("product size:" + productList.size());
+            System.out.println("product size:" + originProductList.size());
 
-            for(Product product: productList){
-                for(ProductParameter productParameter : product.getProductParameters()){
-                    if(productParameter.getValue().length()>maxWebsiteLength){
-                        maxWebsiteLength = productParameter.getValue().length();
+            for(OriginProduct originProduct : originProductList){
+                for(OriginProductParameter originProductParameter : originProduct.getOriginProductParameters()){
+                    if(originProductParameter.getValue().length()>maxWebsiteLength){
+                        maxWebsiteLength = originProductParameter.getValue().length();
                     }
                 }
             }
 
-            System.out.println("product:" + JSON.toJSONString(productList, filter));
+            System.out.println("product:" + JSON.toJSONString(originProductList, filter));
             pageNo++;
-            totalCount = totalCount + productList.size();
-            if(productList.size()<length){
+            totalCount = totalCount + originProductList.size();
+            if(originProductList.size()<length){
                 break;
             }
         }

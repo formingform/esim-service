@@ -1,14 +1,11 @@
 package com.topos.esim.dao.mapper;
 
 import com.topos.esim.dao.entity.OrderQrcode;
-import org.apache.ibatis.annotations.Param;
-
-import java.util.List;
 
 /**
 * @author joey
-* @description 针对表【order_qrcode(购买的套餐的激活二维码)】的数据库操作Mapper
-* @createDate 2025-04-29 16:08:32
+* @description 针对表【order_qrcode(订单的ESIM卡的激活二维码)】的数据库操作Mapper
+* @createDate 2025-06-10 15:14:31
 * @Entity com.topos.esim.dao.entity.OrderQrcode
 */
 public interface OrderQrcodeMapper {
@@ -25,5 +22,4 @@ public interface OrderQrcodeMapper {
 
     int updateByPrimaryKey(OrderQrcode record);
 
-    void saveOrderQrCode(@Param("orderQrcodeList") List<OrderQrcode> orderQrcodeList);
 }

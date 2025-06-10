@@ -6,8 +6,8 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONReader;
 import com.alibaba.fastjson2.TypeReference;
 import com.topos.esim.common.exception.BizException;
-import com.topos.esim.dao.entity.Product;
-import com.topos.esim.dao.entity.ProductPrice;
+import com.topos.esim.dao.entity.OriginProduct;
+import com.topos.esim.dao.entity.OriginVariantPrice;
 import com.topos.esim.service.openapi.request.*;
 import com.topos.esim.service.openapi.response.CreatePurchaseOrderResponse;
 import com.topos.esim.service.openapi.response.DataResponse;
@@ -74,24 +74,25 @@ public class OpenApiService {
 
 
 
-    public List<Product> getProductList(String productType, int start, int length) {
+    public List<OriginProduct> getProductList(String productType, int start, int length) {
         String url = baseUrl + "get_proudct_list";
 
         log.debug("getProductList url:{}", url);
-        GetProductRequest request = new GetProductRequest();
+        GetOriginProductRequest request = new GetOriginProductRequest();
         request.setProduct_type(productType);
         request.setStart(start);
         request.setLength(length);
 
-        HttpEntity<GetProductRequest> httpEntity = new HttpEntity<GetProductRequest>(request, buildHttpHeaders(request, accessId, accessKey));
+        HttpEntity<GetOriginProductRequest> httpEntity = new HttpEntity<GetOriginProductRequest>(request, buildHttpHeaders(request, accessId, accessKey));
 
         ResponseEntity<String> response = restTemplate.postForEntity(url, httpEntity, String.class);
-        log.debug("getProductList response: {}", response);
+
         RedundantResponse redundantCommonResponse = JSON.parseObject(response.getBody(), RedundantResponse.class, JSONReader.Feature.SupportSmartMatch);
 
         assert redundantCommonResponse != null;
         if("ok".equalsIgnoreCase(redundantCommonResponse.getStatus())){
-            DataResponse<List<Product>> commonResponse = JSON.parseObject(redundantCommonResponse.getResult(), new TypeReference<DataResponse<List<Product>>>(){}, JSONReader.Feature.SupportSmartMatch);
+            log.debug("getProductList result: {}", redundantCommonResponse.getResult());
+            DataResponse<List<OriginProduct>> commonResponse = JSON.parseObject(redundantCommonResponse.getResult(), new TypeReference<DataResponse<List<OriginProduct>>>(){}, JSONReader.Feature.SupportSmartMatch);
             assert commonResponse != null;
             if("ok".equalsIgnoreCase(commonResponse.getStatus())){
                 return  commonResponse.getData();
@@ -103,15 +104,15 @@ public class OpenApiService {
         }
     }
 
-    public List<ProductPrice> getProductPrice(String productCode) {
+    public List<OriginVariantPrice> getProductPrice(String productCode) {
         String url = baseUrl + "get_proudct_price";
 
-        GetProductPriceRequest request = new GetProductPriceRequest();
+        GetOriginVariantPriceRequest request = new GetOriginVariantPriceRequest();
         request.setProduct_code(productCode);
         request.setStart(1);
         request.setLength(50);
 
-        HttpEntity<GetProductPriceRequest> httpEntity = new HttpEntity<GetProductPriceRequest>(request, buildHttpHeaders(request, accessId, accessKey));
+        HttpEntity<GetOriginVariantPriceRequest> httpEntity = new HttpEntity<GetOriginVariantPriceRequest>(request, buildHttpHeaders(request, accessId, accessKey));
 
         ResponseEntity<String> response = restTemplate.postForEntity(url, httpEntity, String.class);
         log.debug("getProductPrice response: {}", response);
@@ -120,7 +121,7 @@ public class OpenApiService {
 
         assert redundantResponse != null;
         if("ok".equalsIgnoreCase(redundantResponse.getStatus())){
-            DataResponse<List<ProductPrice>> dataResponse = JSON.parseObject(redundantResponse.getResult(), new TypeReference<DataResponse<List<ProductPrice>>>(){}, JSONReader.Feature.SupportSmartMatch);
+            DataResponse<List<OriginVariantPrice>> dataResponse = JSON.parseObject(redundantResponse.getResult(), new TypeReference<DataResponse<List<OriginVariantPrice>>>(){}, JSONReader.Feature.SupportSmartMatch);
             assert dataResponse != null;
             if("ok".equalsIgnoreCase(dataResponse.getStatus())){
                 return  dataResponse.getData();

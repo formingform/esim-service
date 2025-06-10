@@ -43,10 +43,10 @@ public class EsimController extends BaseController {
      * @param headers 需要加上 @ApiIgnore 声明，这样就不会在DOC文档中展示headers这个参数了。然后在com.topos.esim.api.config.Swagger3Config中，配置每个请求的header需要的参数
      * @return
      */
-    @Operation(summary = "获取支持的国家", description = "获取支持的国家，目前用SQL初始化数据。<br/>待签名数据：api-key + timestamp + nonce")
-    @PostMapping("/getCountry")
-    public BaseResp<List<Country>> getCountry(@ApiIgnore @RequestHeader Map<String, String> headers) {
-        log.debug("start getCountry");
+    @Operation(summary = "获取支持的国家", description = "只需列出目前上架商品的支持的国家。<br/>待签名数据：api-key + timestamp + nonce")
+    @PostMapping("/listCountry")
+    public BaseResp<List<Country>> listCountry(@ApiIgnore @RequestHeader Map<String, String> headers, @RequestBody String reqJson) {
+        log.debug("start listCountry");
         BaseResp<List<Country>> resp = new BaseResp<>();
 
         validateHeaders(headers, resp, "");
@@ -74,10 +74,10 @@ public class EsimController extends BaseController {
      */
     @Operation(summary = "获取某个国家支持的产品信息", description = "每个产品还包含产品变体，用户下单的是产品变体。<br/>项目启动时，如果Product表是空的，则会从openAPI获取全量产品和变体数据，作为系统初始化数据。<br/>如果输入的国家ISO代码为空，则查询所有的产品。<br/>待签名数据：api-key + timestamp + nonce + country_iso")
     @PostMapping("/getProduct")
-    public BaseResp<List<Product>> getProduct(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody GetProductRequest request) {
+    public BaseResp<List<OriginProduct>> getProduct(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody GetProductRequest request) {
         log.debug("start getProduct");
 
-        BaseResp<List<Product>> resp = new BaseResp<>();
+        BaseResp<List<OriginProduct>> resp = new BaseResp<>();
         if(request==null){
             request = new GetProductRequest();
         }
@@ -87,8 +87,8 @@ public class EsimController extends BaseController {
         }
 
         try {
-            List<Product> productList  = productService.listProductByCountryIso(request.getCountry_iso());
-            resp.setData(productList);
+            List<OriginProduct> originProductList = originProductService.listProductByCountryIso(request.getCountry_iso());
+            resp.setData(originProductList);
         }catch (Throwable e) {
             log.error("getProduct error", e);
             resp.setCode(-1);
@@ -111,6 +111,10 @@ public class EsimController extends BaseController {
 
         log.debug("start orderCreate:{}", JSON.toJSONString(request));
 
+        //- //下单接口中增加一个币种参数，USDT/USDC
+        //
+        //  //解析代码中先做from余额是否足够，以及授权金额是否和price一致。
+        //
         BaseResp<Long> resp = new BaseResp<>();
 
         AppConfig appConfig = validateHeaders(headers, resp, request.getPlainText());
@@ -151,20 +155,20 @@ public class EsimController extends BaseController {
 
 
         try {
-            List<EsimOrder> esimOrderList = esimOrderService.listOrder(request.getOrder_id());
-            if (esimOrderList == null || esimOrderList.isEmpty()) {
+            List<Orders> ordersList = orderService.listOrder(request.getOrder_id());
+            if (ordersList == null || ordersList.isEmpty()) {
                 resp.setCode(-1);
                 resp.setMsg("not found");
             } else {
 
                 List<OrderResult> resultList = new ArrayList<>();
 
-                for (EsimOrder esimOrder : esimOrderList) {
-                    OrderResult orderResult = Converter.convert2OrderResult(esimOrder);
+                for (Orders orders : ordersList) {
+                    OrderResult orderResult = Converter.convert2OrderResult(orders);
 
                     //只有完全成功后，才展示二维码给用户
-                    if(esimOrder.getStatus()== EsimOrder.Status.COMPLETED){
-                        OrderQrcode orderQrcode = orderQrcodeMapper.selectByPrimaryKey(esimOrder.getId());
+                    if(orders.getStatus()== Orders.Status.COMPLETED){
+                        OrderQrcode orderQrcode = orderQrcodeMapper.selectByPrimaryKey(orders.getId());
 
                         if(orderQrcode!=null){
                             orderResult.setQrcodeContent(orderQrcode.getQrcodeContent());

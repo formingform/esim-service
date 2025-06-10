@@ -104,8 +104,8 @@ kms:
 
 
 ## 部署
-- 执行 docs/esim-topup-service-v1.0.0-all.sql
-- 执行 docs/esim-topup-service-v1.0.0-all-init.sql
+- 执行 docs/esim-topup-service-v1.0.2-all.sql
+- 执行 docs/esim-topup-service-v1.0.2-all-init.sql
 - copy发布目录的 docs/manage.sh到esim-topup服务部署目录
 - copy发布目录的 esim-api.jar到esim-topup服务部署目录
 - copy发布目录的 applicaton.yml到esim-topup服务部署目录的子目录config/application-prod.yml

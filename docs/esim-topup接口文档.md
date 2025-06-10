@@ -1,292 +1,617 @@
+## ESIM充值服务接口文档
 
-## 接入说明
-所有请求都必须是POST请求，http-header必须有如下参数：
+| 版本    | 日期         | 说明    |
+|:------|:---------- |:------|
+| 1.0.0 | 2025-06-06 | 初始版本 |
 
-| header参数  | 属性类型      | 是否必须 | 示例                                                                                                                                             |
-|:----------|:----------|:-----|:-----------------------------------------------------------------------------------------------------------------------------------------------|
-| api-key   | String    | 必须   | 每个接入的api-key                                                                                                                                   |
-| nonce     | String      | 必须   | 每个接入方的每次请求的nonce需要唯一，可以是时间戳，订单号，UUID等                                                                                                          |
-| timestamp | long      |必须| 每个请求的时间戳(毫秒），esim-topup将会和服务端系统时间做比较，相差太大（大于5分钟）将认为是非法请求                                                                                       |
-| signature | String |必须| 请求的HmacSHA256签名，签名规则如下：<br/>api-key + timestamp + nonce + request_param1 + request_param2...<br/>具体request_param参数,参考具体接口说明.注意:如果某些参数是空,则用空串连接 |
+## 接入准备
+1. 商户准备一对RAS私密钥，私钥需商户自己保存，把公钥提交给esim-topup服务，用于商户对请求JSON数据的签名和esim-topup服务的验签。
+2. esim-topup服务准备一对RAS密钥，私钥esim-topup服务保存，把公钥提交给商户，用于esim-topup服务对响应JSON数据的签名和商户的验签。
+
+## 接口总体要求
+
+- 接口只接受通过POST方法提交的JSON参数，请求的HTTP-header必须有如下几个参数：
+
+| header参数     | 属性类型   | 是否必须 | 示例                                                           |
+|:-------------|:------ |:---- |:-------------------------------------------------------------|
+| Content-Type | String | 必须   | application/json;charset=UTF-8                               |
+| merchant-id  | String | 必须   | 商户id                                                         |
+| timestamp    | long   | 必须   | 每个请求的UNIX时间戳(毫秒），esim-topup将会和服务端系统时间做比较，相差太大（大于5分钟）将认为是非法请求 |
+| signature    | String | 必须   | 商户对请求JSON数据包的签名（算法：SHA256withRSA）                            |
+
+计算signature的示例：
+
+```java
+  import java.nio.charset.StandardCharsets;
+
+String privateKey = "rsa-private-key";
+
+String requestJson =
+        "{\n" +
+                "  \"pageNo\": 1,\n" +
+                "  \"pageSize\": 20\n" +
+                "}";
+String signature = Base64Utils.encode(RSAUtils.SHA256withRSA(privateKey, requestJson.getBytes(StandardCharsets.UTF_8)));
+```
 
 
-## 接口说明
+- 接口响应都是JSON数据，响应的HTTP-header有如下几个参数：
 
-### 查询支持的国家代码
-- 请求路径: /getCountry
-- 请求消息：N/A
-- header signature签名数据：api-key + timestamp + nonce
-- 响应消息：
+| header参数     | 属性类型   | 是否必须 | 示例                                        |
+|:------------ |:------ |:---- |:------------------------------------------|
+| Content-Type | String | 必须   | application/json;charset=UTF-8            |
+| merchant-code  | String | 必须   | 商户id                                      |
+| signature       | String | 必须   | esim-topup对响应JSON数据包的签名（算法：SHA256withRSA） |
+
+计算signature的示例：
+```java
+  String privateKey = "rsa-private-key";
+        
+  String responseJson = 
+          "{\n" +
+          "    \"code\": 0,\n" +
+          "    \"msg\": \"\",\n" +
+          "    \"data\": {\n" +
+          "        \"total\": 2,\n" +
+          "        \"pageNo\": 1,\n" +
+          "        \"pageSize\": 20,\n" +
+          "        \"rows\": [\n" +
+          "            {\n" +
+          "                \"countryCode\": \"CN\",\n" +
+          "                \"countryName\": \"China\"\n" +
+          "            },\n" +
+          "            {\n" +
+          "                \"countryCode\": \"SG\",\n" +
+          "                \"countryName\": \"Singapore\"\n" +
+          "            }\n" +
+          "        ]\n" +
+          "    }\n" +
+          "}";
+   String signature = Base64Utils.encode(RSAUtils.SHA256withRSA(privateKey, responseJson.getBytes(StandardCharsets.UTF_8)));
+```
+
+
+### 查询支持的国家信息列表
+
+- 请求路径: /esim/listCountry
+
+- 请求参数：
+  
+  | 属性名称     | 属性类型 | 是否必须 | 说明                      |
+  |:-------- |:---- |:---- |:------------------------|
+  | pageNo   | int  | 必须   | 页码(从1开始)。example：1      |
+  | pageSize | int  | 必须   | 每页大小(最大1000)。example：20 |
+
+- 请求参数示例：
+  
+  ```json
+  {
+    "pageNo": 1, 
+    "pageSize": 20
+  }
+  ```
+
+- 响应参数
+
+| 属性名称 | 属性类型   | 是否必须 | 说明                             |
+|:---- |:------ |:---- |:-------------------------------|
+| code | int    | 必须   | 0：成功；其他：异常                     |
+| msg  | string | 必须   | code=0时，msg=""；code=其他时，表示异常信息 |
+| data | Paging | 可选   | code=0时，返回的分页JSON对象            |
+
+Paging
+
+| 属性名称  | 属性类型      | 是否必须 | 说明                         |
+|:----- |:--------- |:---- |:---------------------------|
+| total | int       | 必须   | 记录总数                       |
+| pageNo | int       | 必须   | 页码                         |
+| pageSize | int       | 必须   | 每页大小                       |
+| rows  | Country[] | 必须   | total=0时，返回空数组，返回的国家JSON对象 |
+
+Country
+
+| 属性名称        | 属性类型   | 是否必须 | 说明             |
+|:----------- |:------ |:---- |:---------------|
+| countryCode | string | 必须   | 国家代码，ISO标准2位代码 |
+| countryName | string | 必须   | 国家名称           |
+
+响应示例：
+
 ```json
 {
-    "code": 0,
-    "data": [
+  "code": 0,
+  "msg": "",
+  "data": {
+    "total": 2,
+    "pageNo": 1, 
+    "pageSize": 20, 
+    "rows": [
       {
-        "id": 1,
-        "iso": "CN",
-        "name": "China",
-        "cnName": "中国"
-      }
-    ],
-    "msg": ""
-}
-```
-
-
-
-### 查询充值套餐
-- 请求路径： /getProduct
-- 请求消息: GetProductRequest
-
-|属性名称|属性类型| 是否必须             | 示例 |
-|:-----|:-----|:-----------------|:---|
-|country_iso|String| 可选，如果不输入，则查询所有产品 | CN |
-
-
-- header signature签名数据：api-key + timestamp + nonce + country_iso
-
-示例：
-```json
-{"country_iso":"CN"}
-```
-- 响应消息:
-```json
-{
-    "code": 0,
-    "data": [
+        "countryCode": "CN",
+        "countryName": "China"
+      },
       {
-        "accessoryDataProduct": "['xxx', 'xxx']",
-        "accessoryDataProductList": [
-          "string"
-        ],
-        "createTime": "2025-04-30T07:28:01.073Z",
-        "descriptionSale": "string",
-        "dynamicFields": {},
-        "id": 1,
-        "name": "Pelita 1000MB总量型测试套餐1",
-        "offShelve": true,
-        "photosLink": "http://cloud.simmesh.com/s/7QMpkgng2iMaN9E/download",
-        "productAttributes": [
-          {
-            "code": "billing_period",
-            "name": "计费周期",
-            "productCode": "93c398f7-735d-4b37-8c54-9278292c29a3",
-            "valueList": [
-              "string"
-            ],
-            "values": "[1,2,3]"
-          }
-        ],
-        "productCode": "93c398f7-735d-4b37-8c54-9278292c29a3",
-        "productParameters": [
-          {
-            "code": "string",
-            "dynamicFields": {},
-            "name": "string",
-            "productCode": "string",
-            "value": "string"
-          }
-        ],
-        "productType": "esim",
-        "requiredUid": true,
-        "updateTime": "2025-04-30T07:28:01.073Z",
-        "variants": [
-          {
-            "createTime": "2025-04-30T07:28:01.073Z",
-            "currency": "CNY",
-            "dynamicFields": {},
-            "id": 1,
-            "productCode": "93c398f7-735d-4b37-8c54-9278292c29a3",
-            "supplyPrice": 9.9,
-            "updateTime": "2025-04-30T07:28:01.073Z",
-            "variantAttributes": [
-              {
-                "code": "billing_period",
-                "name": "计费周期",
-                "value": "30",
-                "variantCode": "93c398f7-735d-4b37-8c54-9278292c29a3"
-              }
-            ],
-            "variantCode": "93c398f7-735d-4b37-8c54-9278292c29a3",
-            "variantName": "Americas 10 countries-3G/4G-3GB, 128kbps+eSIM Carrier of 90 days"
-          }
-        ],
-        "websiteDescription": "*本产品不限流量，每日高速流量1GB，之后降速为128kbps <br>*支持热点分享 <br>*本产品覆盖的国家地区及网络运营商如下：<br>中国运营商为China Mobile，网络为4G/5G，APN：plus.4g 身份验证类型：CHAPss, APN类型：ai,sms233；"
+        "countryCode": "SG",
+        "countryName": "Singapore"
       }
-    ],
-    "msg": ""
+    ]
+  }
 }
 ```
 
-### 查询USDT余额
-- 请求路径： /getUSDTBalance
-- 请求消息： GetUSDTBalanceRequest
+### 查询单个商品信息
 
- | 属性名称               |属性类型| 是否必须 | 示例        |
- |:-------------------|:-----|:-----|:----------|
- | address |String| 必须| 0x012.... |
+- 请求路径： /esim/findProduct
+- 请求参数：
 
-- header signature签名数据：api-key + timestamp + nonce + address
 
-示例：
-```json
-{"address":"0x01"}
-```
+| 属性名称        | 属性类型   | 是否必须 | 示例                       |
+|:------------|:------ |:-----|:-------------------------|
+| productCode | string | 必须   | 商品编码                  |
 
-- 响应消息:
-```json
-{
+
+- 请求参数示例：
+
+  ```json
+  {
+    "productCode": "93c398f7-735d-4b37-8c54-9278292c29a3"
+  }
+  ```
+
+
+- 响应参数
+
+| 属性名称 | 属性类型    | 是否必须 | 说明                             |
+|:---- |:--------|:---- |:-------------------------------|
+| code | int     | 必须   | 0：成功；其他：异常                     |
+| msg  | string     | 必须   | code=0时，msg=""；code=其他时，表示异常信息 |
+| data | Product | 可选   | code=0时，返回的产品JSON对象            |
+
+Product
+
+| 属性名称               | 属性类型               | 是否必须 | 说明                 |
+|:------------------ |:------------------ |:---- |:-------------------|
+| productCode        | string             | 必须   | 商品编码               |
+| productName        | string             | 必须   | 商品名称               |
+| currency           | string             | 必须   | 币种，目前支持：USDC       |
+| retailPrice        | number             | 必须   | 价格                 |
+| dataSize           | int                | 必须   | 流量，单位：MB           |
+| planType           | string             | 必须   | 套餐类型，Total / Daily |
+| throttledSpeed     | string             | 必须   | 流量用完后的限速           |
+| supportedCountries | SupportedCountry[] | 必须   | 产品支持的国家JSON对象      |
+
+SupportedCountry
+
+| 属性名称           | 属性类型    | 是否必须 | 说明                     |
+|:-------------- |:------- |:---- |:-----------------------|
+| countryCode    | string  | 必须   | 国家代码，ISO标准2位代码         |
+| countryName    | string  | 必须   | 国家名称                   |
+| provider       | string  | 必须   | 国家名称                   |
+| network        | string  | 必须   | 国家名称                   |
+| hotspotSharing | boolean | 必须   | 是否支持热点分享, true / false |
+| apn            | string  | 必须   | APN                    |
+
+
+- 响应示例:
+
+  ```json
+  {
+  
     "code": 0,
-    "data": "694.30000",
-    "msg": ""
-}
-```
-其中，data: "694.30000"，就是USDT余额，精确到小数点6位
-
-### 下单充值
-- 请求路径： /order/create
-- 请求消息： CreateOrderRequest
-
-TopWallet发起的充值
-
-|属性名称| 属性类型   | 是否必须 | 示例                                                                                  |
- |:-----|:-------|:-----|:------------------------------------------------------------------------------------|
-|country_iso| String | 必须   | KH                                                                                  |
-|variant_list| PurchaseVariant | 必须   | ```[{"variant_code": "93c398f7-735d-4b37-8c54-9278292c29a3", "quantity": 1}]```     |
-|receive_authorization| String | 必须   | 调用EIP3009协议合约中的transferWithAuthorization(...)的授权签名, 需要TopWallet准备此签名 |
-
-预付费方发起的充值
-
-|属性名称| 属性类型   | 是否必须 | 示例                                                                              |
-|:-----|:-------|:-----|:--------------------------------------------------------------------------------|
-|country_iso| String | 必须   | KH                                                                              |
-|beneficial_account| String | 必须   | 最终受益人账户地址,用于交易所等接入方的预付费充值场景                                                     |
-|variant_list| PurchaseVariant | 必须   | ```[{"variant_code": "93c398f7-735d-4b37-8c54-9278292c29a3", "quantity": 1}]``` |
-
-
-PurchaseVariant结构参数说明
-
- |属性名称| 属性类型   |是否必须| 示例                                   |
- |:-----|:-------|:-----|:-------------------------------------|
- |variant_code| string |必须| 93c398f7-735d-4b37-8c54-9278292c29a3 |   
- |quantity| int    |必须|  1                                   |
-
-
-- header signature签名数据：api-key + timestamp + nonce + country_iso + beneficial_account + variantCode1 + quantity1 + variantCode2 + quantity2... + receiveAuthorization
-
-receiveAuthorization进一步说明：
-这个请求参数，对于拥有钱包私钥的调用方来说，需要自己准备，按照EIP3009协议的receiveWithAuthorization(...)方法，准备授权签名数据。
-
-from: 钱包地址
-to: 充值合约地址
-validAfter / validBefore，有效时间戳（单位要和链上时间戳单位相同：PlatON是毫秒）
-nonce：对from来说，必须是唯一的，调用方可以维护一个钱包地址为基础的自增ID，或者UUID
-v,r,s: ECDSA签名后的V, R, S
-
-参考合约方法receiveWithAuthorization():
-```json
-/**
- * @notice Receive a transfer with a signed authorization from the payer
- * @dev This has an additional check to ensure that the payee's address matches
- * the caller of this function to prevent front-running attacks. (See security
- * considerations)
- * @param from          Payer's address (Authorizer)
- * @param to            Payee's address
- * @param value         Amount to be transferred
- * @param validAfter    The time after which this is valid (unix time)
- * @param validBefore   The time before which this is valid (unix time)
- * @param nonce         Unique nonce
- * @param v             v of the signature
- * @param r             r of the signature
- * @param s             s of the signature
- */
-function receiveWithAuthorization(
-    address from,
-    address to,
-    uint256 value,
-    uint256 validAfter,
-    uint256 validBefore,
-    bytes32 nonce,
-    uint8 v,
-    bytes32 r,
-    bytes32 s
-) external;
-```
-
-
-示例：
-```json
-{
-  "country_iso": "CN",
-  "receive_authorization": "0x00012",
-  "variant_list": [
-    {
-      "variant_code": "93c398f7-735d-4b37-8c54-9278292c29a3",
-      "quantity": 1
-    }
-  ]
-}
-```
-
-
-- 响应消息:
-```json
-{
-    "code": 0,
-    "data": 1234,
-    "msg": ""
-}
-```
-其中，data: 1234是esim-topup的订单号
-
-
-### 查询充值结果
-- 请求路径： /order/getResult
-- 请求消息： GetOrderResultRequest
-
-| 属性名称                 | 属性类型 |是否必须| 示例                  |
-|:---------------------|:-----|:-----|:--------------------|
-| order_id              | LONG |必须| 订单编号列表：[1234, 1235] |
-- 签名数据：api-key + timestamp + nonce + id1,id2,id3...
-  例子：
-```json
-{"order_id": [10]}
-```
-
-
-
-- 响应消息：
-```json
-{
-	"code": 0,
-	"data": {
+    "msg": "",
+    "data": {
+      "productCode": "93c398f7-735d-4b37-8c54-9278292c29a3",
+      "productName": "欧洲 15天  5G",
+      "currency": "USDC",
+      "retailPrice": 12.99,
+      "dataSize": 10240,
+      "days": 10,
+      "planType": "Total",
+      "throttledSpeed": "128kbps",
+      "supportedCountries": 
       [
-          "order_id": 10,
-          "amount": "40.50",
-          "country_iso": "CN",
-          "beneficial_account": "0x0102",
-          "create_time": 1735715690000,
-          "currency": "USDT",    
-          "qrcodeContent": "string",
-          "status": "SUCCESS",
-          "tx_hash": "0xc531291e1ac091c82765a84de5609aaa55f6735bc6ba24251e81accd04078e9a"
+        {
+          "countryCode": "CN",
+          "countryName": "China",
+          "provider": "ChinaMobile",
+          "network": "3G/4G/5G",
+          "hotspotSharing": true,
+          "apn": "internet"
+        },
+        {
+          "countryCode": "SG",
+          "countryName": "Singapore",
+          "provider": "SIMBA",
+          "network": "4G/5G",
+          "hotspotSharing": true,
+          "apn": "mobile.three.com.hk"
+        }
       ]
-    },
-	"msg": ""
-}
-```
-其中， status取值：
-- ON_PROCESSING:充值中
-- FAILED_ON_PREPAY:失败（预扣款失败）
-- FAILED_AND_REFUND_REQUIRED:失败（退款失败）这种情况需重新退款
-- FAILED:失败（退款成功）
-- SUCCESS_AND_SETTLE_REQUIRED:成功（结算失败）这种情况需重新结算
-- SUCCESS:成功（结算成功）
+    }
+  }
+  ```
+  
 
-其中， 只有当status=SUCCESS时,qrcodeContent才有值
+### 查询上架商品列表
 
-### 充值结果回调接口
-接入方，除了主动轮询订单结果，还可以启动一个服务供esim-topup回调，通知的数据接口参考：order/getResult接口。
-如果是有回调接口，则告知esim-topup，做必要的配置。
+- 请求路径： /esim/listProduct
+- 请求参数：
 
+| 属性名称        | 属性类型   | 是否必须                | 示例                        |
+|:----------- |:------ |:------------------- |:--------------------------|
+| countryCode | string | 可选，如果不输入，则查询所有的上架产品 | 国家代码，ISO标准2位代码            |
+| pageNo      | int    | 必须                  | 页码(从1开始)。example：1        |
+| pageSize    | int    | 必须                  | 每页大小(最大1000)。 example：20 |
 
+- 请求参数示例：
+  
+  ```json
+  {
+    "countryCode": "CN", 
+    "pageNo": 1, 
+    "pageSize":  20
+  }
+  ```
+
+- 响应参数
+
+| 属性名称 | 属性类型   | 是否必须 | 说明                             |
+|:---- |:------ |:---- |:-------------------------------|
+| code | int    | 必须   | 0：成功；其他：异常                     |
+| msg  | string    | 必须   | code=0时，msg=""；code=其他时，表示异常信息 |
+| data | Paging | 可选   | code=0时，返回的分页JSON对象            |
+
+Paging
+
+| 属性名称  | 属性类型      | 是否必须 | 说明          |
+|:----- |:--------- |:---- |:----------- |
+| total | int       | 必须   | 记录总数        |
+| pageNo | int       | 必须   | 页码                         |
+| pageSize | int       | 必须   | 每页大小                       |
+| rows  | Product[] | 必须   | 返回的商品JSON对象 |
+
+Product
+
+| 属性名称               | 属性类型               | 是否必须 | 说明                 |
+|:------------------ |:------------------ |:---- |:-------------------|
+| productCode        | string             | 必须   | 商品编码               |
+| productName        | string             | 必须   | 商品名称               |
+| currency           | string             | 必须   | 币种，目前支持：USDC       |
+| retailPrice        | number             | 必须   | 价格                 |
+| dataSize           | int                | 必须   | 流量，单位：MB           |
+| planType           | string             | 必须   | 套餐类型，Total / Daily |
+| throttledSpeed     | string             | 必须   | 流量用完后的限速           |
+| supportedCountries | SupportedCountry[] | 必须   | 产品支持的国家JSON对象      |
+
+SupportedCountry
+
+| 属性名称           | 属性类型    | 是否必须 | 说明                     |
+|:-------------- |:------- |:---- |:-----------------------|
+| countryCode    | string  | 必须   | 国家代码，ISO标准2位代码         |
+| countryName    | string  | 必须   | 国家名称                   |
+| provider       | string  | 必须   | 运营商名称                  |
+| network        | string  | 必须   | 网络，如："4G/5G"           |
+| hotspotSharing | boolean | 必须   | 是否支持热点分享， true / false |
+| apn            | string  | 必须   | APN                    |
+
+- 响应示例:
+  
+  ```json
+  {
+  
+  "code": 0,
+  "msg": "",
+  "data": {
+    "total": 1,
+    "pageNo": 1, 
+    "pageSize": 20, 
+    "rows": [
+      {
+        "productCode": "93c398f7-735d-4b37-8c54-9278292c29a3",
+        "productName": "欧洲 15天  5G",
+        "currency": "USDC",
+        "retailPrice": 12.99,
+        "dataSize": 10240,
+        "days": 10,
+        "planType": "Total",
+        "throttledSpeed": "128kbps",
+        "supportedCountries": 
+        [
+          {
+            "countryCode": "CN",
+            "countryName": "China",
+            "provider": "ChinaMobile",
+            "network": "3G/4G/5G",
+            "hotspotSharing": true,
+            "apn": "internet"
+          },
+          {
+            "countryCode": "SG",
+            "countryName": "Singapore",
+            "provider": "SIMBA",
+            "network": "4G/5G",
+            "hotspotSharing": true,
+            "apn": "mobile.three.com.hk"
+          }
+        ]
+      }
+    ]
+  }
+  }
+  ```
+
+### 下单
+
+- 请求路径： /esim/order/create
+- 请求参数： 
+
+| 属性名称                 | 属性类型   | 是否必须 | 说明                                                                                                                                             |
+|:---------------------|:------ |:---- |:-----------------------------------------------------------------------------------------------------------------------------------------------|
+| merchantOrderRef          | string | 必须   | 商户的订单编号，每个商户的每个订单必须唯一                                                                                                                          |
+| payCurrency          | string | 必须   | 支付币种(大小写敏感），目前支持：USDC                                                                                                                          |
+| payType              | string | 必须   | 支付方式(大小写敏感），目前支持：PREPAY（预付费）/ EIP3009（钱包模式）                                                                                                    |
+| productCode          | string | 必须   | 商品编码                                                                                                                                           |
+| receiveAuthorization | string | 可选   | 当payType=EIP3009，必须。是由app端生成的，用于充值合约调用token合约（支持EIP3009协议）的transferWithAuthorization(...)方法时的input data， 是0x开头的hex字符串<br/>当payType=Prepay时，为空。 |
+| callBackUrl          |string| 可选| 订单状态的回调地址                                                                                                                                      |
+
+  
+  
+  请求参数示例：
+  
+  ```json
+  {
+    "merchantOrderRef": "merchantOrderId_001",
+    "payCurrency": "USDC",
+    "payType": "PREPAY",
+    "productCode": "93c398f7-735d-4b37-8c54-9278292c29a3",
+    "callBackUrl": "http://host:port/receiveOrderStatus"
+  }
+  ```
+
+- 响应参数
+
+| 属性名称 | 属性类型         | 是否必须 | 说明                             |
+|:---- |:------------ |:---- |:------------------------------ |
+| code | int          | 必须   | 0：成功；其他：异常                     |
+| msg  | string          | 必须   | code=0时，msg=""；code=其他时，表示异常信息 |
+| data | CreatedOrder | 可选   | code=0时，返回的创建的订单JSON对象         |
+
+CreatedOrder
+
+| 属性名称           | 属性类型   | 是否必须 | 说明                    |
+|:---------------|:------ |:---- |:----------------------|
+| merchantOrderRef    | string | 必须   | 商户的订单编号              |
+| retailPrice    | number | 必须   | 商品单价                  |
+| retailCurrency | string | 必须   | 商品定价的token类型：USDC |
+
+- 响应示例：
+  
+  ```json
+  {
+    "code": 0,
+    "msg": "",
+    "data": {
+      "merchantOrderRef": "merchantOrderRef_001",
+      "retailPrice": 123.99,
+      "retailCurrency": "USDC"
+    }
+  }
+  ```
+
+### 查询订单状态
+
+- 请求路径： /esim/order/getStatus
+- 请求参数：
+
+| 属性名称        | 属性类型   | 是否必须 | 示例       |
+|:----------- |:------ |:---- |:-------- |
+| merchantOrderRef | string | 必须   | 商户的订单编号 |
+
+- 请求参数示例：
+  
+  ```json
+  {
+    "merchantOrderRef": "merchantOrderRef_001"
+  }
+  ```
+
+- 响应参数：
+
+| 属性名称 | 属性类型        | 是否必须 | 说明                             |
+|:---- |:----------- |:---- |:------------------------------ |
+| code | int         | 必须   | 0：成功；其他：异常                     |
+| msg  | string         | 必须   | code=0时，msg=""；code=其他时，表示异常信息 |
+| data | OrderStatus | 可选   | code=0时，订单状态JSON对象             |
+
+OrderStatus
+
+| 属性名称         | 属性类型   | 是否必须 | 说明                                                                                                                                                                                                                                                  |
+|:-------------|:------ |:---- |:----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| merchantOrderRef  | string | 必须   | 商户的订单编号                                                                                                                                                                                                                                            |
+| status       | string | 必须   | 订单状态：<br/>PROCESSING:处理中<br/>PREPAY_SUCCESS: 处理中<br/>PREPAY_FAIL：支付失败（订单失败，订单结束)<br/>CALL_CANCEL： 退款中<br/>CANCEL_FAIL：退款失败(继续尝试退款)<br/>CANCELED： 退款成功（订单失败，订单结束)<br/>CALL_COMPLETE：结算中<br/>COMPLETE_FAIL：结算失败(继续尝试结算)<br/>COMPLETED：结算成功（订单成功，订单结束） |
+| description  | string | 可选   | 描述...                                                                                                                                                                                                                                  |
+| createTime   | string | 可选   | 订单创建时间（0时区）                                                                                                                                                                                                                                         |
+| finishTime   | string | 可选   | 订单结束时间（0时区），当status = PREPAY_FAIL / COMPLETED / CANCELED 时订单结束，才有此值                                                                                                                                                                                 |
+| createTxHash | string | 可选   | 链上转账交易hash                                                                                                                                                                                                                                          |
+| refundTxHash | string | 可选   | 链上退款交易hash                                                                                                                                                                                                                                          |
+| qrcode       | QrCode | 可选   | status=SUCCESS时， 订单中ESIM卡的二维码JSON对象                                                                                                                                                                                                                 |
+
+QrCode
+
+| 属性名称          | 属性类型   | 是否必须 | 说明                                                                                |
+|:------------- |:------ |:---- |:----------------------------------------------------------------------------------|
+| qrcodeContent | string | 必须   | esim卡激活信息，如：LPA:1$SECSMSMINIAPP.EASTCOMPEACE.COM$5C330855515E4E71912FCBBA7ECFF852 |
+| validTime     | string | 必须   | 激活信息的有效期（0时区）如："2025-04-13 16:42:01"                                              |
+
+- 响应示例：
+  
+  ```json
+  {
+    "code": 0,
+    "msg": "",
+    "data": {
+      "merchantOrderRef": "merchantOrderRef_001",
+      "status": "SUCCESS",
+      "description": "xxx",
+      "createTxHash": "0xc531291e1ac091c82765a84de5609aaa55f6735bc6ba24251e81accd04078e9a",
+      "qrcode": {
+        "qrcodeContent": "LPA:1$SECSMSMINIAPP.EASTCOMPEACE.COM$5C330855515E4E71912FCBBA7ECFF852",
+        "validTime": "2025-04-13 16:42:01"
+      } 
+    }
+  }
+  ```
+
+### 查询套餐状态
+
+- 请求路径： /esim/order/getPlanStatus
+- 请求参数：
+
+| 属性名称        | 属性类型   | 是否必须 | 示例       |
+|:----------- |:------ |:---- |:-------- |
+| merchantOrderRef | string | 必须   | 商户的订单编号 |
+
+- 请求参数示例：
+  
+  ```json
+  {
+    "merchantOrderRef": "merchantOrderRef_001"
+  }
+  ```
+
+- 响应参数：
+
+| 属性名称 | 属性类型       | 是否必须 | 说明                             |
+|:---- |:---------- |:---- |:------------------------------ |
+| code | int        | 必须   | 0：成功；其他：异常                     |
+| msg  | string        | 必须   | code=0时，msg=""；code=其他时，表示异常信息 |
+| data | PlanStatus | 可选   | code=0时，返回的套餐状态JSON对象          |
+
+PlanStatus
+
+| 属性名称         | 属性类型   | 是否必须 | 说明                                                                                    |
+|:------------ |:------ |:---- |:--------------------------------------------------------------------------------------|
+| merchantOrderRef  | string | 必须   | 商户的订单编号                                                                               |
+| planState    | string | 必须   | 套餐状态: waiting-待就绪， no_active-待激活， actived-已激活， stoped-已关闭                             |
+| activeTime   | string | 必须   | 激活时间（0时区）, example: 2024-08-01 12:00:00                                               |
+| expiryTime   | string | 必须   | 关闭时间（0时区）. 如果套餐还未关闭, 此字段值为预计关闭时间， 如果套餐已经关闭， 此字段值为实际关闭时间， example: 2024-08-31 12:00:00 |
+| dataSize     | string | 必须   | 总流量(MB)，example: 1024                                                                 |
+| usedSize     | string | 必须   | 已用流量                                                                                  |
+| leftoverSize | string | 必须   | 剩余流量                                                                                  |
+
+- 响应示例：
+  
+  ```json
+  {
+    "code": 0,
+    "msg": "",
+    "data": {
+      "merchantOrderRef": "merchantOrderRef_0021",
+      "planState": "actived",
+      "activeTime": "2024-08-01 12:00:00 ",
+      "expiryTime": "2024-08-31 12:00:00",
+      "dataSize": "10240",
+      "usedSize": "0.00",
+      "leftoverSize": "10240"
+    }
+  }
+  ```
+
+### 查询预付费余额
+
+- 请求路径： /getBalance
+- 请求参数： 
+
+| 属性名称     | 属性类型   | 是否必须 | 示例           |
+|:-------- |:------ |:---- |:-------------|
+| currency | string | 必须   | 币种，目前支持：USDC |
+
+- 请求参数示例：
+  
+  ```json
+  {
+    "currency": "USDC"
+  }
+  ```
+
+- 响应参数：
+
+| 属性名称 | 属性类型    | 是否必须 | 说明                             |
+|:---- |:------- |:---- |:------------------------------ |
+| code | int     | 必须   | 0：成功；其他：异常                     |
+| msg  | string     | 必须   | code=0时，msg=""；code=其他时，表示异常信息 |
+| data | Balance | 可选   | code=0时，返回的余额JSON对象            |
+
+Balance
+
+| 属性名称    | 属性类型   | 是否必须 | 说明  |
+|:------- |:------ |:---- |:--- |
+| balance | string | 必须   | 余额  |
+
+- 响应示例:
+  
+  ```json
+  {
+    "code": 0,
+    "msg": "",
+    "data": {
+      "balance": "421.3000000"
+    }
+  }
+  ```
+
+### 订单状态变更回调接口
+
+商户，除了可以主动轮询订单的结果，还可以在下单请求参数中，填写callBackUrl，以便esim-topup回调
+
+- 请求路径： 商户下单请求中填写的callBackUrl
+- 回调请求参数：
+
+| 属性名称         | 属性类型   | 是否必须 | 说明                                                                                                                                                                                                                                                  |
+|:-------------|:------ |:---- |:----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| merchantOrderRef  | string | 必须   | 商户的订单编号                                                                                                                                                                                                                                            |
+| status       | string | 必须   | 订单状态：<br/>PROCESSING:处理中<br/>PREPAY_SUCCESS: 处理中<br/>PREPAY_FAIL：支付失败（订单失败，订单结束)<br/>CALL_CANCEL： 退款中<br/>CANCEL_FAIL：退款失败(继续尝试退款)<br/>CANCELED： 退款成功（订单失败，订单结束)<br/>CALL_COMPLETE：结算中<br/>COMPLETE_FAIL：结算失败(继续尝试结算)<br/>COMPLETED：结算成功（订单成功，订单结束） |
+| description  | string | 可选   | 描述...                                                                                                                                                                                                                                               |
+| createTime   | string | 可选   | 订单创建时间（0时区）                                                                                                                                                                                                                                         |
+| finishTime   | string | 可选   | 订单结束时间（0时区），当status = PREPAY_FAIL / COMPLETED / CANCELED 时订单结束，才有此值                                                                                                                                                                                 |
+| createTxHash | string | 可选   | 链上转账交易hash                                                                                                                                                                                                                                          |
+| refundTxHash | string | 可选   | 链上退款交易hash                                                                                                                                                                                                                                          |
+| qrcode       | QrCode | 可选   | status=SUCCESS时， 订单中ESIM卡的二维码JSON对象                                                                                                                                                                                                                 |
+
+QrCode
+
+| 属性名称          | 属性类型   | 是否必须 | 说明                                                                                |
+|:------------- |:------ |:---- |:----------------------------------------------------------------------------------|
+| qrcodeContent | string | 必须   | esim卡激活信息，如：LPA:1$SECSMSMINIAPP.EASTCOMPEACE.COM$5C330855515E4E71912FCBBA7ECFF852 |
+| validTime     | string | 必须   | 激活信息的有效期（0时区），如："2025-04-13 16:42:01"                                             |
+
+- 请求参数示例：
+
+  ```json
+  {
+    "merchantOrderRef": "merchantOrderRef_0021",
+    "status": "SUCCESS",
+    "description": "xxx",
+    "createTxHash": "0xc531291e1ac091c82765a84de5609aaa55f6735bc6ba24251e81accd04078e9a",
+    "qrcode": {
+      "qrcodeContent": "LPA:1$SECSMSMINIAPP.EASTCOMPEACE.COM$5C330855515E4E71912FCBBA7ECFF852",
+      "validTime": "2025-04-13 16:42:01"
+    }
+  }
+  ```
+
+- 响应参数：
+
+| 属性名称 | 属性类型   | 是否必须 | 说明                             |
+|:---- |:-------|:---- |:------------------------------ |
+| code | int    | 必须   | 0：成功；其他：异常                     |
+| msg  | string | 必须   | code=0时，msg=""；code=其他时，表示异常信息 |
+
+- 响应示例:
+
+  ```json
+  {
+    "code": 0,
+    "msg": ""
+  }
+  ```

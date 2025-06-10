@@ -1,8 +1,8 @@
 package com.topos.esim.api.task;
 
 import com.topos.esim.common.SysConfig;
-import com.topos.esim.dao.entity.EsimOrder;
-import com.topos.esim.service.EsimOrderService;
+import com.topos.esim.dao.entity.Orders;
+import com.topos.esim.service.OrderService;
 import com.topos.esim.service.chain.ReusableStandardCollateralPaymentContract;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -17,7 +17,7 @@ import java.util.List;
 @Component
 public class CallbackContractTask {
     @Resource
-    private EsimOrderService esimOrderService;
+    private OrderService orderService;
 
     @Resource
     private ReusableStandardCollateralPaymentContract reusableStandardCollateralPaymentContract;
@@ -29,28 +29,28 @@ public class CallbackContractTask {
     public void callComplete() {
 
         log.debug("开始CallbackContractTask");
-        List<EsimOrder> esimOrderList = esimOrderService.list4callbackContract();
+        List<Orders> ordersList = orderService.list4callbackContract();
 
-        log.debug("一共有：{}充值结果需要回调充值合约", esimOrderList.size());
-        if(esimOrderList.isEmpty()) {
+        log.debug("一共有：{}充值结果需要回调充值合约", ordersList.size());
+        if(ordersList.isEmpty()) {
             return;
         }
 
-        List<EsimOrder> callCompleteSuccessList = new ArrayList<EsimOrder>();
-        List<EsimOrder> callCancelSuccessList = new ArrayList<EsimOrder>();
-        for(EsimOrder esimOrder : esimOrderList){
+        List<Orders> callCompleteSuccessList = new ArrayList<Orders>();
+        List<Orders> callCancelSuccessList = new ArrayList<Orders>();
+        for(Orders orders : ordersList){
             try {
-                if (EsimOrder.Status.RECHARGE_SUCCESS == esimOrder.getStatus()) {
-                    BigInteger tokenAmount = esimOrder.getAmount().movePointRight(6).toBigInteger();
-                    String txHash = reusableStandardCollateralPaymentContract.complete(esimOrder.getContractOrderId(), sysConfig.getRecipient(), tokenAmount);
-                    esimOrder.setStatus(EsimOrder.Status.CALL_COMPLETE);
-                    esimOrder.setSettleTxHash(txHash);
-                    callCompleteSuccessList.add(esimOrder);
+                if (Orders.Status.RECHARGE_SUCCESS == orders.getStatus()) {
+                    BigInteger tokenAmount = orders.getAmount().movePointRight(6).toBigInteger();
+                    String txHash = reusableStandardCollateralPaymentContract.complete(orders.getContractOrderId(), sysConfig.getRecipient(), tokenAmount);
+                    orders.setStatus(Orders.Status.CALL_COMPLETE);
+                    orders.setSettleTxHash(txHash);
+                    callCompleteSuccessList.add(orders);
                 } else {
-                    String txHash = reusableStandardCollateralPaymentContract.cancel(esimOrder.getContractOrderId());
-                    esimOrder.setStatus(EsimOrder.Status.CALL_CANCEL);
-                    esimOrder.setRefundTxHash(txHash);
-                    callCancelSuccessList.add(esimOrder);
+                    String txHash = reusableStandardCollateralPaymentContract.cancel(orders.getContractOrderId());
+                    orders.setStatus(Orders.Status.CALL_CANCEL);
+                    orders.setRefundTxHash(txHash);
+                    callCancelSuccessList.add(orders);
                 }
             }catch (Exception e){
                 log.error("failed to callback esim topup contract", e);
@@ -58,10 +58,10 @@ public class CallbackContractTask {
         }
 
         if(!callCompleteSuccessList.isEmpty()){
-            esimOrderService.batchUpdate4callCompleteSuccess(callCompleteSuccessList);
+            orderService.batchUpdate4callCompleteSuccess(callCompleteSuccessList);
         }
         if(!callCancelSuccessList.isEmpty()){
-            esimOrderService.batchUpdate4callCancelSuccess(callCancelSuccessList);
+            orderService.batchUpdate4callCancelSuccess(callCancelSuccessList);
         }
     }
 }

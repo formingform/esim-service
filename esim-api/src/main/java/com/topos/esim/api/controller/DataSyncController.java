@@ -9,11 +9,11 @@ import com.topos.esim.api.response.BaseResp;
 import com.topos.esim.api.response.SyncResponse;
 import com.topos.esim.api.utils.OpenApiConverter;
 import com.topos.esim.common.SysConfig;
-import com.topos.esim.dao.entity.EsimOrder;
+import com.topos.esim.dao.entity.Orders;
 import com.topos.esim.dao.entity.OrderQrcode;
-import com.topos.esim.dao.entity.Product;
-import com.topos.esim.dao.entity.ProductPrice;
-import com.topos.esim.service.ProductService;
+import com.topos.esim.dao.entity.OriginProduct;
+import com.topos.esim.dao.entity.OriginVariantPrice;
+import com.topos.esim.service.OriginProductService;
 import com.topos.esim.service.openapi.response.SaleOrder;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
@@ -33,7 +33,7 @@ import java.util.Map;
 public class DataSyncController extends BaseController {
 
     @Resource
-    private ProductService productService;
+    private OriginProductService originProductService;
 
     @Resource
     private SysConfig sysConfig;
@@ -77,28 +77,49 @@ public class DataSyncController extends BaseController {
 
     private void handleProductInfo(String data){
         List<String> productTypeList = sysConfig.getSupportEsimProductType();
-        List<Product> supportProductList = new ArrayList<>();
-        List<Product> tempProductList = JSON.parseObject(data,  new TypeReference<List<Product>>(){}, JSONReader.Feature.SupportSmartMatch);
-        for(Product product:tempProductList){
-            if(productTypeList.contains(product.getProductType().getType())){
-                supportProductList.add(product);
+        List<OriginProduct> supportOriginProductList = new ArrayList<>();
+        List<OriginProduct> tempOriginProductList = JSON.parseObject(data,  new TypeReference<List<OriginProduct>>(){}, JSONReader.Feature.SupportSmartMatch);
+        for(OriginProduct originProduct : tempOriginProductList){
+            if(productTypeList.contains(originProduct.getProductType().getType())){
+                supportOriginProductList.add(originProduct);
             }
 
         }
-        productService.save(supportProductList);
+        originProductService.save(supportOriginProductList);
     }
 
     private void handleProductPrice(String data){
-        List<ProductPrice> productPriceList = JSON.parseObject(data,  new TypeReference<List<ProductPrice>>(){}, JSONReader.Feature.SupportSmartMatch);
-        productService.saveVariantPrice(productPriceList);
+        List<OriginVariantPrice> originVariantPriceList = JSON.parseObject(data,  new TypeReference<List<OriginVariantPrice>>(){}, JSONReader.Feature.SupportSmartMatch);
+        originProductService.saveVariantPrice(originVariantPriceList);
+        String a =
+
+                "{\n" +
+                        "    \"code\": 0,\n" +
+                        "    \"msg\": \"\",\n" +
+                        "    \"data\": {\n" +
+                        "        \"total\": 2,\n" +
+                        "        \"pageNo\": 1,\n" +
+                        "        \"pageSize\": 20,\n" +
+                        "        \"rows\": [\n" +
+                        "            {\n" +
+                        "                \"countryCode\": \"CN\",\n" +
+                        "                \"countryName\": \"China\"\n" +
+                        "            },\n" +
+                        "            {\n" +
+                        "                \"countryCode\": \"SG\",\n" +
+                        "                \"countryName\": \"Singapore\"\n" +
+                        "            }\n" +
+                        "        ]\n" +
+                        "    }\n" +
+                        "}";
     }
 
     private void handleOrderStatus(String data){
 
         List<SaleOrder> saleOrderList = JSON.parseObject(data,  new TypeReference<List<SaleOrder>>(){}, JSONReader.Feature.SupportSmartMatch);
 
-        Pair<List<EsimOrder>, List<OrderQrcode>> pair =  OpenApiConverter.convertSaleOrder(saleOrderList);
-        List<EsimOrder> updateOrderList = pair.getLeft();
+        Pair<List<Orders>, List<OrderQrcode>> pair =  OpenApiConverter.convertSaleOrder(saleOrderList);
+        List<Orders> updateOrderList = pair.getLeft();
         List<OrderQrcode> orderQrcodeList = pair.getRight();
         /*
         List<EsimOrder> updateOrderList = new ArrayList<EsimOrder>();
@@ -126,7 +147,7 @@ public class DataSyncController extends BaseController {
                 }
             }
         }*/
-        esimOrderService.batchUpdate4rechargeResult(updateOrderList, orderQrcodeList);
+        orderService.batchUpdate4rechargeResult(updateOrderList, orderQrcodeList);
     }
 
    /* private OrderQrcode getOrderQrcode(long esimOrderId, Map<String, String> data) {

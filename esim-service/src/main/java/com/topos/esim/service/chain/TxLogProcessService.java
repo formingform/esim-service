@@ -6,9 +6,9 @@ import com.topos.esim.common.JsonUtils;
 import com.topos.esim.common.SysConfig;
 import com.topos.esim.common.TimeUtils;
 import com.topos.esim.common.config.KmsConfig;
-import com.topos.esim.dao.entity.EsimOrder;
+import com.topos.esim.dao.entity.Orders;
 import com.topos.esim.dao.entity.Network;
-import com.topos.esim.dao.mapper.EsimOrderMapper;
+import com.topos.esim.dao.mapper.OrdersMapper;
 import com.topos.esim.service.Metadata;
 import com.topos.esim.service.NetworkService;
 import com.topos.esim.service.NotifyService;
@@ -53,7 +53,7 @@ public class TxLogProcessService {
     private ReusableStandardCollateralPaymentContract reusableStandardCollateralPaymentContract;
 
     @Resource
-    private EsimOrderMapper simOrderMapper;
+    private OrdersMapper simOrderMapper;
 
     @Resource
     NetworkService networkService;
@@ -67,12 +67,12 @@ public class TxLogProcessService {
     private AbiDecoder abiDecoder;
 
 
-    private final List<EsimOrder> createdCache = new ArrayList<>();
-    private final List<EsimOrder> createFailCache = new ArrayList<>();
-    private final List<EsimOrder> completedCache = new ArrayList<>();
-    private final List<EsimOrder> completeFailCache = new ArrayList<>();
-    private final List<EsimOrder> canceledCache = new ArrayList<>();
-    private final List<EsimOrder> cancelFailCache = new ArrayList<>();
+    private final List<Orders> createdCache = new ArrayList<>();
+    private final List<Orders> createFailCache = new ArrayList<>();
+    private final List<Orders> completedCache = new ArrayList<>();
+    private final List<Orders> completeFailCache = new ArrayList<>();
+    private final List<Orders> canceledCache = new ArrayList<>();
+    private final List<Orders> cancelFailCache = new ArrayList<>();
 
     private final static String createMethod = "0x57013c33";
     private final static String settleMethod = "0xfae8c029";
@@ -163,7 +163,7 @@ public class TxLogProcessService {
                             ContractOrderCreated created = reusableStandardCollateralPaymentContract.getContractOrderCreatedEvent(transactionReceipt);
 
                             log.debug("监听到链上充值下单的事件, txHash:{}, event:{}", transaction.getHash(), JSON.toJSONString(created));
-                            EsimOrder order = new EsimOrder();
+                            Orders order = new Orders();
 
                             Long orderId;
                             if(JsonUtils.isValid(created.getMetadata())){
@@ -175,15 +175,15 @@ public class TxLogProcessService {
 
                             order.setId(orderId);
                             order.setContractOrderId(created.getContractOrderId());
-                            order.setStatus(EsimOrder.Status.PREPAID);
+                            order.setStatus(Orders.Status.PREPAID);
                             createdCache.add(order);
 
                         }else{
                             String revertReason = web3jClient.getRevertReason(networkId, transactionReceipt, transaction.getInput());
                             log.error("create order failed, txHash:{}, reason:{}", transaction.getHash(), revertReason);
-                            EsimOrder order = new EsimOrder();
+                            Orders order = new Orders();
                             order.setCreateTxHash(transaction.getHash());
-                            order.setStatus(EsimOrder.Status.PREPAY_FAIL);
+                            order.setStatus(Orders.Status.PREPAY_FAIL);
                             createFailCache.add(order);
                         }
                         break;
@@ -194,17 +194,17 @@ public class TxLogProcessService {
                             ContractOrderCompleted event = reusableStandardCollateralPaymentContract.getContractOrderCompletedEvent(transactionReceipt);
 
                             log.debug("监听到链上结算事件, txHash:{}, event:{}", transaction.getHash(), JSON.toJSONString(event));
-                            EsimOrder order = new EsimOrder();
+                            Orders order = new Orders();
                             order.setContractOrderId(event.getContractOrderId());
                             order.setSettleTxHash(transaction.getHash());
-                            order.setStatus(EsimOrder.Status.COMPLETED);
+                            order.setStatus(Orders.Status.COMPLETED);
                             completedCache.add(order);
 
                         }else{
                             String revertReason = web3jClient.getRevertReason(networkId, transactionReceipt, transaction.getInput());
                             log.error("complete order failed, txHash:{}, reason:{}", transaction.getHash(), revertReason);
 
-                            EsimOrder order = new EsimOrder();
+                            Orders order = new Orders();
                             order.setSettleTxHash(transaction.getHash());
 
                             /*if(revertReason.indexOf("payment: the order was expired")> 0){
@@ -221,7 +221,7 @@ public class TxLogProcessService {
                                 }
 
                             }else{*/
-                                order.setStatus(EsimOrder.Status.COMPLETE_FAIL);
+                                order.setStatus(Orders.Status.COMPLETE_FAIL);
                             //}
                             completeFailCache.add(order);
                         }
@@ -231,17 +231,17 @@ public class TxLogProcessService {
                         if (transactionReceipt.isStatusOK()) {
                             ContractOrderCanceled event = reusableStandardCollateralPaymentContract.getContractOrderCanceledEvent(transactionReceipt);
                             log.debug("监听到链上退款事件, txHash:{}, event:{}", transaction.getHash(), JSON.toJSONString(event));
-                            EsimOrder order = new EsimOrder();
+                            Orders order = new Orders();
                             order.setContractOrderId(event.getContractOrderId());
                             order.setRefundTxHash(transaction.getHash());
-                            order.setStatus(EsimOrder.Status.CANCELED);
+                            order.setStatus(Orders.Status.CANCELED);
                             canceledCache.add(order);
                         }else{
                             String revertReason = web3jClient.getRevertReason(networkId, transactionReceipt, transaction.getInput());
                             log.error("cancel order failed, txHash:{}, reason:{}", transaction.getHash(), revertReason);
-                            EsimOrder order = new EsimOrder();
+                            Orders order = new Orders();
                             order.setRefundTxHash(transaction.getHash());
-                            order.setStatus(EsimOrder.Status.CANCEL_FAIL);
+                            order.setStatus(Orders.Status.CANCEL_FAIL);
                             cancelFailCache.add(order);
                         }
                         break;
@@ -260,12 +260,12 @@ public class TxLogProcessService {
             dbCommit(networkId, blockTime);
 
             // 通知:
-            List<String> finishSuccessContractOrderIdList = new ArrayList<>(completedCache.stream().map(EsimOrder::getContractOrderId).toList());
-            finishSuccessContractOrderIdList.addAll(canceledCache.stream().map(EsimOrder::getContractOrderId).toList());
+            List<String> finishSuccessContractOrderIdList = new ArrayList<>(completedCache.stream().map(Orders::getContractOrderId).toList());
+            finishSuccessContractOrderIdList.addAll(canceledCache.stream().map(Orders::getContractOrderId).toList());
 
-            List<String> prepayFailTxHashList = new ArrayList<>(createFailCache.stream().map(EsimOrder::getCreateTxHash).toList());
-            List<String> settleFailTxHashList = new ArrayList<>(completeFailCache.stream().map(EsimOrder::getSettleTxHash).toList());
-            List<String> refundFailTxHashList = new ArrayList<>(cancelFailCache.stream().map(EsimOrder::getRefundTxHash).toList());
+            List<String> prepayFailTxHashList = new ArrayList<>(createFailCache.stream().map(Orders::getCreateTxHash).toList());
+            List<String> settleFailTxHashList = new ArrayList<>(completeFailCache.stream().map(Orders::getSettleTxHash).toList());
+            List<String> refundFailTxHashList = new ArrayList<>(cancelFailCache.stream().map(Orders::getRefundTxHash).toList());
             notifyService.notifyCaller(finishSuccessContractOrderIdList, prepayFailTxHashList, settleFailTxHashList, refundFailTxHashList);
 
 

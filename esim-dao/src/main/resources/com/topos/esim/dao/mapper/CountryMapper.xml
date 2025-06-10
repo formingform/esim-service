@@ -6,13 +6,13 @@
 
     <resultMap id="BaseResultMap" type="com.topos.esim.dao.entity.Country">
             <id property="id" column="id" />
-            <result property="iso" column="iso" />
-            <result property="name" column="name" />
-            <result property="cnName" column="cn_name" />
+            <result property="countryCode" column="country_code" />
+            <result property="countryName" column="country_name" />
+            <result property="alias" column="alias" />
     </resultMap>
 
     <sql id="Base_Column_List">
-        id, iso,`name`,cn_name
+        id,country_code,country_name,alias
     </sql>
 
     <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
@@ -22,48 +22,41 @@
         where  id = #{id} 
     </select>
 
-    <select id="listAll" resultMap="BaseResultMap">
-        select
-        <include refid="Base_Column_List" />
-        from country
-        order by `name`
-    </select>
-
     <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
         delete from country
         where  id = #{id} 
     </delete>
     <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.Country" useGeneratedKeys="true">
         insert into country
-        ( id,iso,`name`,cn_name)
-        values (#{id},#{iso},#{name},#{cnName})
+        ( id,country_code,country_name,alias)
+        values (#{id},#{countryCode},#{countryName},#{alias})
     </insert>
     <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.Country" useGeneratedKeys="true">
         insert into country
         <trim prefix="(" suffix=")" suffixOverrides=",">
                 <if test="id != null">id,</if>
-                <if test="iso != null">iso,</if>
-                <if test="name != null">`name`,</if>
-                <if test="cnName != null">cn_name,</if>
+                <if test="countryCode != null">country_code,</if>
+                <if test="countryName != null">country_name,</if>
+                <if test="alias != null">alias,</if>
         </trim>
         <trim prefix="values (" suffix=")" suffixOverrides=",">
                 <if test="id != null">#{id},</if>
-                <if test="iso != null">#{iso},</if>
-                <if test="name != null">#{name},</if>
-                <if test="cnName != null">#{cnName},</if>
+                <if test="countryCode != null">#{countryCode},</if>
+                <if test="countryName != null">#{countryName},</if>
+                <if test="alias != null">#{alias},</if>
         </trim>
     </insert>
     <update id="updateByPrimaryKeySelective" parameterType="com.topos.esim.dao.entity.Country">
         update country
         <set>
-                <if test="iso != null">
-                    iso = #{iso},
+                <if test="countryCode != null">
+                    country_code = #{countryCode},
                 </if>
-                <if test="name != null">
-                    `name` = #{name},
+                <if test="countryName != null">
+                    country_name = #{countryName},
                 </if>
-                <if test="cnName != null">
-                    cn_name = #{cnName},
+                <if test="alias != null">
+                    alias = #{alias},
                 </if>
         </set>
         where   id = #{id} 
@@ -71,9 +64,9 @@
     <update id="updateByPrimaryKey" parameterType="com.topos.esim.dao.entity.Country">
         update country
         set 
-            iso =  #{iso},
-            `name` =  #{name},
-            cn_name =  #{cnName}
+            country_code =  #{countryCode},
+            country_name =  #{countryName},
+            alias =  #{alias}
         where   id = #{id} 
     </update>
 </mapper>

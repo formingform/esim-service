@@ -2,7 +2,7 @@ package com.topos.esim.api;
 
 import com.topos.esim.common.JUnitTestUtils;
 import com.topos.esim.service.NotifyService;
-import com.topos.esim.service.ProductService;
+import com.topos.esim.service.OriginProductService;
 import com.topos.esim.service.SysManager;
 import com.topos.esim.service.chain.BlockSyncService;
 import lombok.extern.slf4j.Slf4j;
@@ -38,7 +38,7 @@ public class EsimServiceApplication implements ApplicationRunner {
     private BlockSyncService blockSyncService;
 
     @Resource
-    private ProductService productService;
+    private OriginProductService originProductService;
 
     @Resource
     private NotifyService notifyService;
@@ -66,7 +66,7 @@ public class EsimServiceApplication implements ApplicationRunner {
         sysManager.initChainModel();
 
         // 初始化链相关服务
-        productService.initData();
+        originProductService.initData();
         //初始化同步区块
         if (JUnitTestUtils.isRunningTest()) {
             return;

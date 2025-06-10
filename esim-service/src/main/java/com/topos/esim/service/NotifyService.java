@@ -2,8 +2,8 @@ package com.topos.esim.service;
 
 import com.alibaba.fastjson2.JSON;
 import com.topos.esim.common.pojo.OrderResult;
-import com.topos.esim.dao.entity.EsimOrder;
-import com.topos.esim.dao.mapper.EsimOrderMapper;
+import com.topos.esim.dao.entity.Orders;
+import com.topos.esim.dao.mapper.OrdersMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -20,7 +20,7 @@ import java.util.List;
 @Component
 public class NotifyService {
     @Resource
-    private EsimOrderMapper esimOrderMapper;
+    private OrdersMapper ordersMapper;
 
 
     @Resource
@@ -29,8 +29,8 @@ public class NotifyService {
     //需要配置spring.task.execution.pool
     @Async
     public void notifyCaller(){
-        List<EsimOrder> tobeNotfidyList = esimOrderMapper.list4notify();
-        this.doNotify(tobeNotfidyList);
+        /*List<Orders> tobeNotfidyList = ordersMapper.list4notify();
+        this.doNotify(tobeNotfidyList);*/
     }
 
 
@@ -41,37 +41,37 @@ public class NotifyService {
            return;
         }
 
-        List<EsimOrder> tobeNotfidyList = new ArrayList<>();
+        /*List<Orders> tobeNotfidyList = new ArrayList<>();
 
         if(!finishSuccessContractOrderIdList.isEmpty()) {
-            tobeNotfidyList.addAll(esimOrderMapper.list4notifyFinishSuccess(finishSuccessContractOrderIdList));
+            tobeNotfidyList.addAll(ordersMapper.list4notifyFinishSuccess(finishSuccessContractOrderIdList));
         }
 
         if(!prepayFailTxHashList.isEmpty()) {
-            tobeNotfidyList.addAll(esimOrderMapper.list4notifyPrepayFail(prepayFailTxHashList));
+            tobeNotfidyList.addAll(ordersMapper.list4notifyPrepayFail(prepayFailTxHashList));
         }
 
 
         if(!settleFailTxHashList.isEmpty()) {
-            tobeNotfidyList.addAll(esimOrderMapper.list4notifySettleFail(settleFailTxHashList));
+            tobeNotfidyList.addAll(ordersMapper.list4notifySettleFail(settleFailTxHashList));
         }
 
         if(!refundFailTxHashList.isEmpty()) {
-            tobeNotfidyList.addAll(esimOrderMapper.list4notifyRefundFail(refundFailTxHashList));
+            tobeNotfidyList.addAll(ordersMapper.list4notifyRefundFail(refundFailTxHashList));
         }
-
-        this.doNotify(tobeNotfidyList);
+*/
+        //this.doNotify(tobeNotfidyList);
     }
 
 
-    private void doNotify(List<EsimOrder> tobeNotfidyList){
+    private void doNotify(List<Orders> tobeNotfidyList){
         if(!tobeNotfidyList.isEmpty()) {
             log.debug("共有：{}记录需要通知回调", tobeNotfidyList.size());
             // 设置请求头
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
 
-            List<EsimOrder> notifiedList = new ArrayList<>();
+            List<Orders> notifiedList = new ArrayList<>();
 
             tobeNotfidyList.parallelStream().forEach(order -> {
                 OrderResult result = Converter.convert2OrderResult(order);
@@ -87,9 +87,9 @@ public class NotifyService {
                 }
             });
 
-            if(!notifiedList.isEmpty() ) {
-                esimOrderMapper.batchUpdate4notify(notifiedList);
-            }
+            /*if(!notifiedList.isEmpty() ) {
+                ordersMapper.batchUpdate4notify(notifiedList);
+            }*/
         }
     }
 

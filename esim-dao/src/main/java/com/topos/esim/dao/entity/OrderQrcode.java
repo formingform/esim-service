@@ -1,75 +1,38 @@
 package com.topos.esim.dao.entity;
 
-import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.LocalDateTime;
 import lombok.Data;
 
-import java.time.LocalDateTime;
-
 /**
- * 购买的套餐的激活二维码
+ * 订单的ESIM卡的激活二维码
  * @TableName order_qrcode
  */
 @Data
 public class OrderQrcode extends BaseDomain {
     /**
-     * esim_order.id
+     * ID
      */
-    @Schema(description="订单ID")
-    private Long esimOrderId;
+    private Integer id;
 
     /**
-     * 卡uid
+     * orders.id
      */
-    @Schema(description="uid")
-    private String uid;
-
-    /**
-     * 套餐编号
-     */
-    @Schema(description="planId")
-    private String planId;
+    private Integer orderId;
 
     /**
      * 一个包含所有二维码的页面
      */
-    @Schema(description="一个包含所有二维码的页面")
     private String qrcodeUrl;
 
     /**
      * 二维码内容, 用于生成二维码图片
      */
-    @Schema(description="二维码内容, 用于生成二维码图片")
     private String qrcodeContent;
 
     /**
-     * 
+     * 有效时间(0时区)，套餐二维码生成后，需要在此时间内激活。example: 2025-04-13 16:42:01
      */
-    @Schema(description="apn")
-    private String apn;
-
-    /**
-     * 
-     */
-    @Schema(description="pin")
-    private String pin;
-
-    /**
-     * 
-     */
-    @Schema(description="puk")
-    private String puk;
-
-    /**
-     * example: 2025-04-13 16:42:01
-     */
-    @Schema(description="有效时间，example: 2025-04-13 16:42:01")
-    private String validTime;
-
-    /**
-     * 套餐状态: waiting-待就绪, 表示套餐还未进入可激活状态; no_active-待激活, 表示套餐已进入可激活状态; actived-已激活; stoped-已关闭; succeed-交易成功
-     */
-    @Schema(description="套餐状态: waiting-待就绪, 表示套餐还未进入可激活状态; no_active-待激活, 表示套餐已进入可激活状态; actived-已激活; stoped-已关闭; succeed-交易成功")
-    private String status;
+    private LocalDateTime validTime;
 
     /**
      * 创建时间

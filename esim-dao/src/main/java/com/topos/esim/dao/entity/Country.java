@@ -1,6 +1,5 @@
 package com.topos.esim.dao.entity;
 
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
@@ -12,25 +11,20 @@ public class Country extends BaseDomain {
     /**
      * id
      */
-    @Schema(title = "国家id", description = "国家id", example = "1")
     private Integer id;
 
     /**
-     * 国家的标准缩写
+     * 国家的2位标准ISO缩写
      */
-    @Schema(title = "国家ISO编码", description = "国家ISO编码", example = "CN")
-    private String iso;
+    private String countryCode;
 
     /**
      * 国家名称
      */
-    @Schema(title = "国家名称", description = "国家名称", example = "China")
-    private String name;
+    private String countryName;
 
     /**
-     * 国家名称中文
+     * 国家别称,多个别称用,隔开,不需区分大小写。产品name中的国家名称和产品属性中的国家不一致，解析网络信息用。比如Spain,Espana;Republic of Lithuania,Lithuania
      */
-
-    @Schema(title = "国家名称（中文）", description = "国家名称（中文）", example = "中国")
-    private String cnName;
+    private String alias;
 }

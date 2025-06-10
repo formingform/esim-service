@@ -1,0 +1,25 @@
+package com.topos.esim.dao.mapper;
+
+import com.topos.esim.dao.entity.MerchantProduct;
+
+/**
+* @author joey
+* @description 针对表【merchant_product(商户的上架商品表，确定每个商户能售卖的商品；加入product_type，是为了以后方便扩展其他类型商品)】的数据库操作Mapper
+* @createDate 2025-06-10 15:14:30
+* @Entity com.topos.esim.dao.entity.MerchantProduct
+*/
+public interface MerchantProductMapper {
+
+    int deleteByPrimaryKey(Long id);
+
+    int insert(MerchantProduct record);
+
+    int insertSelective(MerchantProduct record);
+
+    MerchantProduct selectByPrimaryKey(Long id);
+
+    int updateByPrimaryKeySelective(MerchantProduct record);
+
+    int updateByPrimaryKey(MerchantProduct record);
+
+}
