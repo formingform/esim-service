@@ -17,8 +17,8 @@ public class NetworkService {
     @Resource
     private NetworkMapper networkMapper;
 
-    public List<Network> findAllCompatibilityEth() {
-        return networkMapper.findAllCompatibilityEth();
+    public List<Network> listAll() {
+        return networkMapper.listAll();
     }
 
     public void updateSyncBlockNumber(Integer id, long dbBlock, long chainBlock) {

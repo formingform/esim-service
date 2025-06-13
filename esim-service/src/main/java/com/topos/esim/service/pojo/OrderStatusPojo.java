@@ -1,0 +1,80 @@
+package com.topos.esim.service.pojo;
+
+import com.topos.esim.dao.entity.Orders;
+import com.topos.esim.dao.entity.OrdersResultNotify;
+import com.topos.esim.dao.entity.RichOrders;
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+@Data
+public class OrderStatusPojo {
+
+    @Schema(description = "商户的订单编号")
+    private String merchantOrderRef;
+
+    @Schema(description = "订单状态")
+    private OrdersResultNotify.NotifyStatus status;
+
+    @Schema(description = "订单状态描述")
+    private String description;
+
+    @Schema(description = "订单创建时间（0时区）")
+    private String createTime;
+
+    @Schema(description = "订单结束时间（0时区）")
+    private String finishTime;
+
+    @Schema(description = "链上转账交易hash")
+    private String createTxHash;
+
+    @Schema(description = "如果订单失败，链上退款交易hash")
+    private String refundTxHash;
+
+    @Schema(description = "如果订单成功，订单中ESIM卡的二维码JSON对象")
+    private QrCodePojo QrCode;
+
+
+    public static OrderStatusPojo convertFromDynamicFields(RichOrders richOrderEntity) {
+        if(richOrderEntity == null) {
+            return null;
+        }
+
+        OrderStatusPojo pojo = new OrderStatusPojo();
+        pojo.setMerchantOrderRef(richOrderEntity.getMerchantOrderRef());
+        //pojo.setStatus(convertStatus(orderEntity.getStatus()));
+        pojo.setStatus(OrdersResultNotify.NotifyStatus.valueOf(richOrderEntity.getLatestStatus()));
+
+        pojo.setDescription(richOrderEntity.getStatusDesc());
+        pojo.setCreateTime(richOrderEntity.getCreateTime().toString());
+        if(pojo.getStatus() == OrdersResultNotify.NotifyStatus.SUCCESS ||  pojo.getStatus() == OrdersResultNotify.NotifyStatus.FAILED_REFUNDED || pojo.getStatus() == OrdersResultNotify.NotifyStatus.FAILED_PAY_FAILED) {
+            pojo.setFinishTime(richOrderEntity.getUpdateTime().toString());
+        }
+        pojo.setCreateTxHash(richOrderEntity.getCreateTxHash());
+        pojo.setRefundTxHash(richOrderEntity.getRefundTxHash());
+
+        pojo.setQrCode(QrCodePojo.convert(richOrderEntity.getQrcodeContent(), richOrderEntity.getQrcodeValidTime()));
+        return pojo;
+
+    }
+
+    public static OrderStatusPojo convert(Orders orderEntity, com.topos.esim.dao.entity.OrderQrcode orderQrcodeEntity) {
+        if(orderEntity == null) {
+            return null;
+        }
+
+        OrderStatusPojo pojo = new OrderStatusPojo();
+        pojo.setMerchantOrderRef(orderEntity.getMerchantOrderRef());
+        pojo.setStatus(OrdersResultNotify.convertStatus(orderEntity.getStatus()));
+        pojo.setDescription(orderEntity.getStatusDesc());
+        pojo.setCreateTime(orderEntity.getCreateTime().toString());
+        if(pojo.getStatus() == OrdersResultNotify.NotifyStatus.SUCCESS ||  pojo.getStatus() == OrdersResultNotify.NotifyStatus.FAILED_REFUNDED || pojo.getStatus() == OrdersResultNotify.NotifyStatus.FAILED_PAY_FAILED) {
+            pojo.setFinishTime(orderEntity.getUpdateTime().toString());
+        }
+        pojo.setCreateTxHash(orderEntity.getCreateTxHash());
+        pojo.setRefundTxHash(orderEntity.getRefundTxHash());
+        pojo.setQrCode(QrCodePojo.convert(orderQrcodeEntity));
+        return pojo;
+
+    }
+
+}

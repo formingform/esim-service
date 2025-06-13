@@ -40,6 +40,11 @@ public class Network extends BaseDomain {
     private Long syncBlockNumber;
 
     /**
+     * 充值合约地址
+     */
+    private String topupContract;
+
+    /**
      * 创建时间
      */
     private LocalDateTime createTime;

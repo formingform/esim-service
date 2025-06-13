@@ -1,6 +1,9 @@
 package com.topos.esim.dao.mapper;
 
 import com.topos.esim.dao.entity.OrderQrcode;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
 * @author joey
@@ -22,4 +25,7 @@ public interface OrderQrcodeMapper {
 
     int updateByPrimaryKey(OrderQrcode record);
 
+    OrderQrcode findOrderQrcodeByOrderId(@Param("orderId") Long orderId);
+
+    void saveOrderQrCode(@Param("orderQrcodeList") List<OrderQrcode> orderQrcodeList);
 }

@@ -17,7 +17,7 @@ public class OriginVariant extends BaseDomain {
      * id
      */
     @Schema(title = "记录id", description = "", example = "1")
-    private Integer id;
+    private Long id;
 
     /**
      * productCode

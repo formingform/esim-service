@@ -1,6 +1,10 @@
 package com.topos.esim.dao.mapper;
 
+import com.topos.esim.dao.entity.Country;
 import com.topos.esim.dao.entity.ProductCountry;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
 * @author joey
@@ -22,4 +26,7 @@ public interface ProductCountryMapper {
 
     int updateByPrimaryKey(ProductCountry record);
 
+    List<ProductCountry> listProductCountryByProductId(@Param("productId") Long productId);
+
+    List<Country> listCountryByMerchantId(String merchantId);
 }

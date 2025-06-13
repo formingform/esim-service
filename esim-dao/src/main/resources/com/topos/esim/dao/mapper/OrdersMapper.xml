@@ -24,6 +24,7 @@
             <result property="status" column="status" />
             <result property="statusDesc" column="status_desc" />
             <result property="finishTime" column="finish_time" />
+            <result property="callbackUrl" column="callback_url" />
             <result property="createTime" column="create_time" />
             <result property="updateTime" column="update_time" />
     </resultMap>
@@ -32,7 +33,8 @@
         id,merchant_id,merchant_order_ref,from_account,product_id,product_type,
         currency,retail_price,qty,retail_amount,supply_price,
         supply_amount,contract_order_id,create_tx_hash,settle_tx_hash,refund_tx_hash,
-        status,status_desc,finish_time,create_time,update_time
+        status,status_desc,finish_time,callback_url,create_time,
+        update_time
     </sql>
 
     <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
@@ -40,6 +42,60 @@
         <include refid="Base_Column_List" />
         from orders
         where  id = #{id} 
+    </select>
+
+    <select id="findOrderByMerchantIdAndMerchantOrderRef" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from orders
+        where  merchant_id = #{merchantId} and merchant_order_ref = #{merchantOrderRef}
+    </select>
+    <select id="listByStatus" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from orders
+        WHERE status IN
+        <foreach collection="array" item="status" index="index" open="(" close=")" separator=",">
+            #{status}
+        </foreach>
+
+    </select>
+
+
+    <resultMap id="ResultMapForRichOrders" type="com.topos.esim.dao.entity.RichOrders" extends="BaseResultMap">
+        <result property="qrcodeContent" column="qrcode_content"/>
+        <result property="qrcodeValidTime" column="valid_time"/>
+        <result property="latestStatus" column="latest_status"/>
+        <result property="maxNotifyId" column="max_notify_id"/>
+    </resultMap>
+
+    <select id="listRichOrderWithQrCodeAndLatestStatusToNotify" resultMap="ResultMapForRichOrders">
+        select o.*, oq.qrcode_content, oq.valid_time, m.latest_status, m.max_notify_id
+        from orders o
+        left join order_qrcode oq on o.id
+        join (
+            select max(id) as max_notify_id, order_id, `status` as latest_status
+            from orders_result_notify orn
+            where notify_result = 0
+            GROUP BY order_id
+            order by max_notify_id
+        ) m on o.id = m.order_id
+        order by m.max_notify_id
+    </select>
+
+    <select id="findRichOrderWithQrCodeAndLatestStatus" resultMap="ResultMapForRichOrders">
+        select o.*, oq.qrcode_content, oq.valid_time, m.latest_status, m.max_notify_id
+        from orders o
+                 left join order_qrcode oq on o.id
+                 join (
+            select max(id) as max_notify_id, order_id, `status` as latest_status
+            from orders_result_notify orn
+            where notify_result = 0
+            GROUP BY order_id
+            order by max_notify_id
+        ) m on o.id = m.order_id
+        where o.merchant_id = #{merchantId} and o.merchant_order_ref = #{merchantOrderRef}
+        order by m.max_notify_id
     </select>
 
     <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
@@ -51,11 +107,13 @@
         ( id,merchant_id,merchant_order_ref,from_account,product_id,product_type,
         currency,retail_price,qty,retail_amount,supply_price,
         supply_amount,contract_order_id,create_tx_hash,settle_tx_hash,refund_tx_hash,
-        status,status_desc,finish_time,create_time,update_time)
+        status,status_desc,finish_time,callback_url,create_time,
+        update_time)
         values (#{id},#{merchantId},#{merchantOrderRef},#{fromAccount},#{productId},#{productType},
         #{currency},#{retailPrice},#{qty},#{retailAmount},#{supplyPrice},
         #{supplyAmount},#{contractOrderId},#{createTxHash},#{settleTxHash},#{refundTxHash},
-        #{status},#{statusDesc},#{finishTime},#{createTime},#{updateTime})
+        #{status},#{statusDesc},#{finishTime},#{callbackUrl},#{createTime},
+        #{updateTime})
     </insert>
     <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.Orders" useGeneratedKeys="true">
         insert into orders
@@ -79,6 +137,7 @@
                 <if test="status != null">status,</if>
                 <if test="statusDesc != null">status_desc,</if>
                 <if test="finishTime != null">finish_time,</if>
+                <if test="callbackUrl != null">callback_url,</if>
                 <if test="createTime != null">create_time,</if>
                 <if test="updateTime != null">update_time,</if>
         </trim>
@@ -102,6 +161,7 @@
                 <if test="status != null">#{status},</if>
                 <if test="statusDesc != null">#{statusDesc},</if>
                 <if test="finishTime != null">#{finishTime},</if>
+                <if test="callbackUrl != null">#{callbackUrl},</if>
                 <if test="createTime != null">#{createTime},</if>
                 <if test="updateTime != null">#{updateTime},</if>
         </trim>
@@ -163,6 +223,9 @@
                 <if test="finishTime != null">
                     finish_time = #{finishTime},
                 </if>
+                <if test="callbackUrl != null">
+                    callback_url = #{callbackUrl},
+                </if>
                 <if test="createTime != null">
                     create_time = #{createTime},
                 </if>
@@ -193,8 +256,93 @@
             status =  #{status},
             status_desc =  #{statusDesc},
             finish_time =  #{finishTime},
+            callback_url =  #{callbackUrl},
             create_time =  #{createTime},
             update_time =  #{updateTime}
         where   id = #{id} 
+    </update>
+    <update id="batchUpdate4rechargeResult">
+        <if test="rechargeResultList !=null and rechargeResultList.size()>0">
+            <foreach collection="rechargeResultList" item="item" index="index" open="" close="" separator=";">
+                update `orders`
+                set `status` = #{item.status}
+                where `id` =  #{item.id}
+            </foreach>
+        </if>
+    </update>
+
+
+    <update id="batchUpdate4prepaySuccess">
+        <foreach collection="prepaySuccessList" item="item" index="index" open="" close="" separator=";">
+            update `orders`
+            set `status` =  #{item.status}, `contract_order_id` = #{item.contractOrderId}
+            where `id` =  #{item.id}
+        </foreach>
+    </update>
+    <update id="batchUpdate4prepayFail">
+        <foreach collection="prepayFailList" item="item" index="index" open="" close="" separator=";">
+            update `orders`
+            set `status` = #{item.status}
+            where `create_tx_hash` =  #{item.createTxHash}
+        </foreach>
+    </update>
+
+    <update id="batchUpdate4completed">
+        <foreach collection="completedList" item="item" index="index" open="" close="" separator=";">
+            update `orders`
+            set `status` = #{item.status}, `settle_tx_hash` =  #{item.settleTxHash}
+            where `contract_order_id` =  #{item.contractOrderId}
+        </foreach>
+    </update>
+
+    <update id="batchUpdate4completeFail">
+        <foreach collection="completeFailList" item="item" index="index" open="" close="" separator=";">
+            update `orders`
+            set `status` = #{item.status}
+            where `settle_tx_hash` =  #{item.settleTxHash}
+        </foreach>
+    </update>
+
+
+    <update id="batchUpdate4canceled">
+        <foreach collection="canceledList" item="item" index="index" open="" close="" separator=";">
+            update `orders`
+            set `status` = #{item.status}, `refund_tx_hash` =  #{item.refundTxHash}
+            where `contract_order_id` =  #{item.contractOrderId}
+        </foreach>
+    </update>
+
+    <update id="batchUpdate4cancelFail">
+        <foreach collection="cancelFailList" item="item" index="index" open="" close="" separator=";">
+            update `orders`
+            set `status` = #{item.status}
+            where `refund_tx_hash` =  #{item.refundTxHash}
+        </foreach>
+    </update>
+    <update id="batchUpdate4callCompleteSuccess">
+        <if test="callCompleteSuccessList !=null and callCompleteSuccessList.size()>0">
+            <foreach collection="callCompleteSuccessList" item="item" index="index" open="" close="" separator=";">
+                update `orders`
+                set `status` = #{item.status}, `settle_tx_hash` = #{item.settleTxHash}
+                where `id` =  #{item.id}
+            </foreach>
+        </if>
+    </update>
+
+    <update id="batchUpdate4callCancelSuccess">
+        <if test="callCancelSuccessList !=null and callCancelSuccessList.size()>0">
+            <foreach collection="callCancelSuccessList" item="item" index="index" open="" close="" separator=";">
+                update `orders`
+                set `status` = #{item.status}, `refund_tx_hash` = #{item.refundTxHash}
+                where `id` =  #{item.id}
+            </foreach>
+        </if>
+    </update>
+    <update id="batchUpdate4submit">
+        <foreach collection="submittedList" item="item" index="index" open="" close="" separator=";">
+            update `orders`
+            set `status` = #{item.status},  supply_amount =  #{item.supplyAmount}
+            where `id` =  #{item.id}
+        </foreach>
     </update>
 </mapper>

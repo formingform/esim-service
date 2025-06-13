@@ -1,0 +1,97 @@
+package com.topos.esim.api.advice;
+
+import com.topos.esim.api.request.ApiUser;
+import com.topos.esim.api.utils.ApiAuthorizationUtils;
+import com.topos.esim.common.CipherUtils;
+import com.topos.esim.common.exception.BizException;
+import com.topos.esim.dao.entity.MerchantKey;
+import com.topos.esim.service.MerchantService;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.core.MethodParameter;
+import org.springframework.http.HttpInputMessage;
+import org.springframework.http.converter.HttpMessageConverter;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.mvc.method.annotation.RequestBodyAdvice;
+
+import javax.annotation.Resource;
+import java.io.IOException;
+import java.lang.reflect.Type;
+import java.util.Objects;
+
+@RestControllerAdvice
+@Slf4j
+public class CustomRequestBodyAdvice implements RequestBodyAdvice {
+
+
+    @Resource
+    private MerchantService merchantService;
+
+
+    @Override
+    public boolean supports(MethodParameter methodParameter, Type targetType, Class<? extends HttpMessageConverter<?>> converterType) {
+        return true;
+    }
+
+    private void validateHeaders(String merchantId, String timestampStr,  String signature, String requestJson) {
+        if(StringUtils.isAllEmpty(merchantId, timestampStr,signature)){
+            throw new BizException(-1, "invalid http header");
+        }
+        long timestamp = 0;
+        try{
+            timestamp = Long.parseLong(timestampStr);
+        }catch (NumberFormatException e){
+            throw new BizException(-1, "invalid timestamp");
+
+        }
+        if (!ApiAuthorizationUtils.isTimestampValid(timestamp)) {
+            throw new BizException(-1, "timestamp timeout");
+        }
+
+        MerchantKey merchantKey = merchantService.findMerchantKeyByMerchantId(merchantId);
+        if(merchantKey==null) {
+            throw new BizException(-1, "invalid merchant-id");
+        }
+
+        try {
+            if (CipherUtils.verifyByPublicKey(requestJson, signature, merchantKey.getMerchantPublicKey())) {
+                throw new BizException(-1, "invalid signature");
+            }
+
+        } catch (Exception e){
+            throw new BizException(-1, "invalid signature");
+        }
+    }
+    @Override
+    public HttpInputMessage beforeBodyRead(HttpInputMessage inputMessage, MethodParameter parameter, Type targetType, Class<? extends HttpMessageConverter<?>> converterType) throws IOException {
+        byte[] payload = org.springframework.util.StreamUtils.copyToByteArray(inputMessage.getBody());
+        log.debug("收到的请求JSON：{}", new String(payload));
+
+
+        //如果是商户的请求，则需要验签请求头中签名
+
+        if ( parameter.hasMethodAnnotation(ApiUser.class)) {
+            String target = Objects.requireNonNull(parameter.getMethodAnnotation(ApiUser.class)).target();
+            if("merchant".equals(target)){
+                String merchantId = inputMessage.getHeaders().getFirst("merchant-id");
+                String timestampStr =  inputMessage.getHeaders().getFirst("timestamp");
+                String signature = inputMessage.getHeaders().getFirst("signature");
+
+                validateHeaders(merchantId, timestampStr, signature,  new String(payload));
+            }
+        }
+
+        return inputMessage;
+
+    }
+
+    @Override
+    public Object afterBodyRead(Object body, HttpInputMessage inputMessage, MethodParameter parameter, Type targetType, Class<? extends HttpMessageConverter<?>> converterType) {
+        return body;
+    }
+
+    @Override
+    public Object handleEmptyBody(Object body, HttpInputMessage inputMessage, MethodParameter parameter, Type targetType, Class<? extends HttpMessageConverter<?>> converterType) {
+        return body;
+    }
+}

@@ -20,7 +20,7 @@ public class SysManager {
     private Web3jClient web3jClient;
 
     public void initChainModel() {
-        web3jClient.init(networkService.findAllCompatibilityEth());
+        web3jClient.init(networkService.listAll());
     }
 
     public Network getNetwork(Integer networkId) {

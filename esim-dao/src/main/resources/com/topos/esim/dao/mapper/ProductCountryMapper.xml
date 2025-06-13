@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.topos.esim.dao.mapper.ProductCountryMapper">
+
+    <resultMap id="BaseResultMap" type="com.topos.esim.dao.entity.ProductCountry">
+            <id property="id" column="id" />
+            <result property="productId" column="product_id" />
+            <result property="productType" column="product_type" />
+            <result property="countryCode" column="country_code" />
+            <result property="countryName" column="country_name" />
+            <result property="provider" column="provider" />
+            <result property="network" column="network" />
+            <result property="hotspotSharing" column="hotspot_sharing" />
+            <result property="apn" column="apn" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,product_id,product_type,country_code,country_name,provider,
+        network,hotspot_sharing,apn
+    </sql>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from product_country
+        where  id = #{id} 
+    </select>
+
+    <select id="listProductCountryByProductId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from product_country
+        where  productId = #{productId}
+    </select>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        delete from product_country
+        where  id = #{id} 
+    </delete>
+    <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.ProductCountry" useGeneratedKeys="true">
+        insert into product_country
+        ( id,product_id,product_type,country_code,country_name,provider,
+        network,hotspot_sharing,apn)
+        values (#{id},#{productId},#{productType},#{countryCode},#{countryName},#{provider},
+        #{network},#{hotspotSharing},#{apn})
+    </insert>
+    <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.ProductCountry" useGeneratedKeys="true">
+        insert into product_country
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="id != null">id,</if>
+                <if test="productId != null">product_id,</if>
+                <if test="productType != null">product_type,</if>
+                <if test="countryCode != null">country_code,</if>
+                <if test="countryName != null">country_name,</if>
+                <if test="provider != null">provider,</if>
+                <if test="network != null">network,</if>
+                <if test="hotspotSharing != null">hotspot_sharing,</if>
+                <if test="apn != null">apn,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test="id != null">#{id},</if>
+                <if test="productId != null">#{productId},</if>
+                <if test="productType != null">#{productType},</if>
+                <if test="countryCode != null">#{countryCode},</if>
+                <if test="countryName != null">#{countryName},</if>
+                <if test="provider != null">#{provider},</if>
+                <if test="network != null">#{network},</if>
+                <if test="hotspotSharing != null">#{hotspotSharing},</if>
+                <if test="apn != null">#{apn},</if>
+        </trim>
+    </insert>
+    <update id="updateByPrimaryKeySelective" parameterType="com.topos.esim.dao.entity.ProductCountry">
+        update product_country
+        <set>
+                <if test="productId != null">
+                    product_id = #{productId},
+                </if>
+                <if test="productType != null">
+                    product_type = #{productType},
+                </if>
+                <if test="countryCode != null">
+                    country_code = #{countryCode},
+                </if>
+                <if test="countryName != null">
+                    country_name = #{countryName},
+                </if>
+                <if test="provider != null">
+                    provider = #{provider},
+                </if>
+                <if test="network != null">
+                    network = #{network},
+                </if>
+                <if test="hotspotSharing != null">
+                    hotspot_sharing = #{hotspotSharing},
+                </if>
+                <if test="apn != null">
+                    apn = #{apn},
+                </if>
+        </set>
+        where   id = #{id} 
+    </update>
+    <update id="updateByPrimaryKey" parameterType="com.topos.esim.dao.entity.ProductCountry">
+        update product_country
+        set 
+            product_id =  #{productId},
+            product_type =  #{productType},
+            country_code =  #{countryCode},
+            country_name =  #{countryName},
+            provider =  #{provider},
+            network =  #{network},
+            hotspot_sharing =  #{hotspotSharing},
+            apn =  #{apn}
+        where   id = #{id} 
+    </update>
+</mapper>

@@ -1,6 +1,9 @@
 package com.topos.esim.dao.mapper;
 
 import com.topos.esim.dao.entity.Country;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
 * @author joey
@@ -10,16 +13,21 @@ import com.topos.esim.dao.entity.Country;
 */
 public interface CountryMapper {
 
-    int deleteByPrimaryKey(Long id);
+    int deleteByPrimaryKey(Integer id);
 
     int insert(Country record);
 
     int insertSelective(Country record);
 
-    Country selectByPrimaryKey(Long id);
+    Country selectByPrimaryKey(Integer id);
 
     int updateByPrimaryKeySelective(Country record);
 
     int updateByPrimaryKey(Country record);
 
+    List<Country> listCountryByMerchantId(@Param("merchantId") String merchantId);
+
+    int listCountryByMerchantIdCount(@Param("merchantId")String merchantId);
+
+    List<Country>  listCountryByCountryCode(String... countryCode);
 }

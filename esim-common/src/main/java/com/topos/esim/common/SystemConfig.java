@@ -12,25 +12,22 @@ import java.util.List;
 @Data
 @Component
 @ConfigurationProperties(prefix = "system.config")
-public class SysConfig {
+public class SystemConfig {
 
-    private int callChainReceiptTimes;
+    //网络ID，是NETWORK表中主键，注意和初始化SQL脚本中一致。一般不用修改
+    private Integer networkId = 1;
 
-    /**
-     * 充值合约部署的网络id,默认platon网络id=1
-     */
-    private Integer chainNetworkId = 1;
+    //供应商ID，需要在Supplier表中存在的。目前只有1个：OpenAPI。
+    private int supplierId;
 
+    //供应商的产品类型。目前只支持：esim
+    private List<String> supplierProductType;
 
-    //1   ->   USDT
-    //2   ->   USDC
-    private Integer tokenType = 1;
+    // 充值合约结算时，token的收款人，
+    private String orderSettleRecipient;
 
-    // 充话费充值合约结算时，token的收款人，此账户有8hexa提供给充值渠道,后续充值渠道可以通过8hexa体现.
-    private String recipient;
-
-    //话费充值交易有效期，单位：秒。（这个在topWallet接入时，没有作用）
-    private Integer expireIn = 3600;
+    //充值订单下单后，订单结算有效期，单位：秒。
+    private Integer orderSettleExpireInSeconds = 3600;
 
     // EIP 3009方法签名
     // 0xd099cc98ef71107a616c4f0f941f04c322d8e254fe26b3c6668db87aae413de8
@@ -40,6 +37,8 @@ public class SysConfig {
     private String receiveWithAuthorizationTypeHash = "0xd099cc98ef71107a616c4f0f941f04c322d8e254fe26b3c6668db87aae413de8";
 
 
+    //系统数据库中RSA私钥加密时的DES密码
+    private String desPasswordForRsaPrivateKey;
 
-    private List<String> supportEsimProductType;
+
 }

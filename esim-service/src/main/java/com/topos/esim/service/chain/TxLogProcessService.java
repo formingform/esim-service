@@ -3,12 +3,14 @@ package com.topos.esim.service.chain;
 
 import com.alibaba.fastjson2.JSON;
 import com.topos.esim.common.JsonUtils;
-import com.topos.esim.common.SysConfig;
+import com.topos.esim.common.SystemConfig;
 import com.topos.esim.common.TimeUtils;
 import com.topos.esim.common.config.KmsConfig;
 import com.topos.esim.dao.entity.Orders;
 import com.topos.esim.dao.entity.Network;
+import com.topos.esim.dao.entity.OrdersResultNotify;
 import com.topos.esim.dao.mapper.OrdersMapper;
+import com.topos.esim.dao.mapper.OrdersResultNotifyMapper;
 import com.topos.esim.service.Metadata;
 import com.topos.esim.service.NetworkService;
 import com.topos.esim.service.NotifyService;
@@ -25,6 +27,8 @@ import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import org.web3j.protocol.core.methods.response.EthBlock;
 import org.web3j.protocol.core.methods.response.Transaction;
 import org.web3j.protocol.core.methods.response.TransactionReceipt;
@@ -53,12 +57,17 @@ public class TxLogProcessService {
     private ReusableStandardCollateralPaymentContract reusableStandardCollateralPaymentContract;
 
     @Resource
-    private OrdersMapper simOrderMapper;
+    private OrdersMapper orderMapper;
+
+
+    @Resource
+    private OrdersResultNotifyMapper ordersResultNotifyMapper;
+
 
     @Resource
     NetworkService networkService;
     @Resource
-    private SysConfig sysConfig;
+    private SystemConfig systemConfig;
 
     @Resource
     private KmsConfig kmsConfig;
@@ -67,12 +76,14 @@ public class TxLogProcessService {
     private AbiDecoder abiDecoder;
 
 
-    private final List<Orders> createdCache = new ArrayList<>();
-    private final List<Orders> createFailCache = new ArrayList<>();
+    private final List<Orders> prepaySuccessCache = new ArrayList<>();
+    private final List<Orders> prepayFailCache = new ArrayList<>();
     private final List<Orders> completedCache = new ArrayList<>();
     private final List<Orders> completeFailCache = new ArrayList<>();
     private final List<Orders> canceledCache = new ArrayList<>();
     private final List<Orders> cancelFailCache = new ArrayList<>();
+
+    private final List<OrdersResultNotify> ordersResultNotifyCache = new ArrayList<>();
 
     private final static String createMethod = "0x57013c33";
     private final static String settleMethod = "0xfae8c029";
@@ -90,6 +101,7 @@ public class TxLogProcessService {
     private EsimOrderMapper esimOrderMapper;*/
 
 
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void process(Integer networkId, EthBlock.Block block) {
 
         long blockNumber = block.getNumber().longValue();
@@ -175,8 +187,8 @@ public class TxLogProcessService {
 
                             order.setId(orderId);
                             order.setContractOrderId(created.getContractOrderId());
-                            order.setStatus(Orders.Status.PREPAID);
-                            createdCache.add(order);
+                            order.setStatus(Orders.Status.PREPAY_SUCCESS);
+                            prepaySuccessCache.add(order);
 
                         }else{
                             String revertReason = web3jClient.getRevertReason(networkId, transactionReceipt, transaction.getInput());
@@ -184,7 +196,18 @@ public class TxLogProcessService {
                             Orders order = new Orders();
                             order.setCreateTxHash(transaction.getHash());
                             order.setStatus(Orders.Status.PREPAY_FAIL);
-                            createFailCache.add(order);
+                            prepayFailCache.add(order);
+
+
+
+                            OrdersResultNotify ordersResultNotify = new OrdersResultNotify();
+                            ordersResultNotify.setOrderId(order.getId());
+                            ordersResultNotify.setType("order");
+                            ordersResultNotify.setStatus(OrdersResultNotify.convertStatus(order.getStatus()));
+                            ordersResultNotify.setNotifyResult(OrdersResultNotify.NotifyResult.TOBE);
+                            ordersResultNotify.setRetryTimes(0);
+
+                            ordersResultNotifyCache.add(ordersResultNotify);
                         }
                         break;
 
@@ -199,6 +222,15 @@ public class TxLogProcessService {
                             order.setSettleTxHash(transaction.getHash());
                             order.setStatus(Orders.Status.COMPLETED);
                             completedCache.add(order);
+
+                            OrdersResultNotify ordersResultNotify = new OrdersResultNotify();
+                            ordersResultNotify.setOrderId(order.getId());
+                            ordersResultNotify.setType("order");
+                            ordersResultNotify.setStatus(OrdersResultNotify.convertStatus(order.getStatus()));
+                            ordersResultNotify.setNotifyResult(OrdersResultNotify.NotifyResult.TOBE);
+                            ordersResultNotify.setRetryTimes(0);
+
+                            ordersResultNotifyCache.add(ordersResultNotify);
 
                         }else{
                             String revertReason = web3jClient.getRevertReason(networkId, transactionReceipt, transaction.getInput());
@@ -236,6 +268,17 @@ public class TxLogProcessService {
                             order.setRefundTxHash(transaction.getHash());
                             order.setStatus(Orders.Status.CANCELED);
                             canceledCache.add(order);
+
+
+                            OrdersResultNotify ordersResultNotify = new OrdersResultNotify();
+                            ordersResultNotify.setOrderId(order.getId());
+                            ordersResultNotify.setType("order");
+                            ordersResultNotify.setStatus(OrdersResultNotify.convertStatus(order.getStatus()));
+                            ordersResultNotify.setNotifyResult(OrdersResultNotify.NotifyResult.TOBE);
+                            ordersResultNotify.setRetryTimes(0);
+
+                            ordersResultNotifyCache.add(ordersResultNotify);
+
                         }else{
                             String revertReason = web3jClient.getRevertReason(networkId, transactionReceipt, transaction.getInput());
                             log.error("cancel order failed, txHash:{}, reason:{}", transaction.getHash(), revertReason);
@@ -259,16 +302,6 @@ public class TxLogProcessService {
         try {
             dbCommit(networkId, blockTime);
 
-            // 通知:
-            List<String> finishSuccessContractOrderIdList = new ArrayList<>(completedCache.stream().map(Orders::getContractOrderId).toList());
-            finishSuccessContractOrderIdList.addAll(canceledCache.stream().map(Orders::getContractOrderId).toList());
-
-            List<String> prepayFailTxHashList = new ArrayList<>(createFailCache.stream().map(Orders::getCreateTxHash).toList());
-            List<String> settleFailTxHashList = new ArrayList<>(completeFailCache.stream().map(Orders::getSettleTxHash).toList());
-            List<String> refundFailTxHashList = new ArrayList<>(cancelFailCache.stream().map(Orders::getRefundTxHash).toList());
-            notifyService.notifyCaller(finishSuccessContractOrderIdList, prepayFailTxHashList, settleFailTxHashList, refundFailTxHashList);
-
-
             networkService.updateSyncBlockNumber(network.getId(), blockNumber, blockNumber);
             log.debug("区块：{}事务提交", blockNumber);
             dataSourceTransactionManager.commit(transactionStatus);
@@ -282,8 +315,8 @@ public class TxLogProcessService {
 
 
     private void cacheClean() {
-        createdCache.clear();
-        createFailCache.clear();
+        prepaySuccessCache.clear();
+        prepayFailCache.clear();
         completedCache.clear();
         completeFailCache.clear();
         canceledCache.clear();
@@ -293,32 +326,37 @@ public class TxLogProcessService {
 
     private void dbCommit(Integer networkId, Date blockTime) {
 
-        if (!createdCache.isEmpty()) {
-            simOrderMapper.batchUpdate4prepaid(createdCache);
+        if (!prepaySuccessCache.isEmpty()) {
+            orderMapper.batchUpdate4prepaySuccess(prepaySuccessCache);
         }
 
-        if (!createFailCache.isEmpty()) {
-            simOrderMapper.batchUpdate4prepayFail(createFailCache);
+        if (!prepayFailCache.isEmpty()) {
+            orderMapper.batchUpdate4prepayFail(prepayFailCache);
         }
 
         if (!completedCache.isEmpty()) {
             //新增用户订单（购买/赎回），需要处理用户统计/产品统计情况
-            simOrderMapper.batchUpdate4completed(completedCache);
+            orderMapper.batchUpdate4completed(completedCache);
         }
 
         if (!completeFailCache.isEmpty()) {
             //新增用户订单（购买/赎回），需要处理用户统计/产品统计情况
-            simOrderMapper.batchUpdate4completeFail(completeFailCache);
+            orderMapper.batchUpdate4completeFail(completeFailCache);
         }
 
         if (!canceledCache.isEmpty()) {
             //新增用户订单（购买/赎回），需要处理用户统计/产品统计情况
-            simOrderMapper.batchUpdate4canceled(canceledCache);
+            orderMapper.batchUpdate4canceled(canceledCache);
         }
 
         if (!cancelFailCache.isEmpty()) {
             //新增用户订单（购买/赎回），需要处理用户统计/产品统计情况
-            simOrderMapper.batchUpdate4cancelFail(cancelFailCache);
+            orderMapper.batchUpdate4cancelFail(cancelFailCache);
+        }
+
+
+        if(!ordersResultNotifyCache.isEmpty()) {
+            ordersResultNotifyMapper.insertBatch(ordersResultNotifyCache);
         }
     }
 

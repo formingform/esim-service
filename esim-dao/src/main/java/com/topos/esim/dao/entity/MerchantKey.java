@@ -1,7 +1,12 @@
 package com.topos.esim.dao.entity;
 
 import java.time.LocalDateTime;
+
+import com.topos.esim.common.CipherUtils;
+import com.topos.esim.common.SystemConfig;
 import lombok.Data;
+
+import javax.annotation.Resource;
 
 /**
  * 接入商户密钥配置
@@ -9,10 +14,11 @@ import lombok.Data;
  */
 @Data
 public class MerchantKey extends BaseDomain {
+
     /**
      * id
      */
-    private Integer id;
+    private Long id;
 
     /**
      * merchant.merchant_id
@@ -38,4 +44,7 @@ public class MerchantKey extends BaseDomain {
      * 更新时间
      */
     private LocalDateTime updateTime;
+
+
+
 }

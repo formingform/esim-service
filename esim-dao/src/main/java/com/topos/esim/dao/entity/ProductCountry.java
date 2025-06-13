@@ -46,7 +46,7 @@ public class ProductCountry extends BaseDomain {
     /**
      * 是否支持网络共享，从origin_product.website_description中解析Hotspot sharing:support而来(配合country.alias)，
      */
-    private Integer hotspotSharing;
+    private Boolean hotspotSharing;
 
     /**
      * APN，从origin_product.website_description中解析而来(配合country.alias)，example: cmhk

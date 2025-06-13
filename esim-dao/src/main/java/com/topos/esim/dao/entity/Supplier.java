@@ -17,7 +17,7 @@ public class Supplier extends BaseDomain {
     /**
      * 供应商名称
      */
-    private Integer supplierName;
+    private String supplierName;
 
     /**
      * 供应商接口访问地址

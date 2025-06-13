@@ -1,6 +1,7 @@
 package com.topos.esim.api.request;
 
 import com.alibaba.fastjson2.annotation.JSONField;
+import com.topos.esim.common.enums.PayCurrency;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -9,13 +10,9 @@ import javax.validation.constraints.NotEmpty;
 @Data
 public class GetBalanceRequest {
 
-    @NotEmpty(message = "address cannot be empty")
-    @Schema(description = "账户地址", example = "0xD8Ce06e334844b4dDf9CCadF284903663c8bd805")
-    private String address;
+    @NotEmpty(message = "currency cannot be empty")
+    @Schema(description = "币种", example = "USDC")
+    private PayCurrency currency;
 
-    @JSONField(serialize = false)
-    public String getPlainText(){
-        return address;
-    }
 
 }

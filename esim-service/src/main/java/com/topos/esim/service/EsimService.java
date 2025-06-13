@@ -1,13 +1,10 @@
 package com.topos.esim.service;
 
 
-import com.alibaba.fastjson2.JSON;
 import com.topos.esim.common.AbiUtils;
-import com.topos.esim.common.SysConfig;
+import com.topos.esim.common.SystemConfig;
 import com.topos.esim.common.config.KmsConfig;
 import com.topos.esim.common.exception.BizException;
-import com.topos.esim.common.pojo.PurchaseVariant;
-import com.topos.esim.dao.entity.*;
 import com.topos.esim.dao.mapper.CountryMapper;
 import com.topos.esim.dao.mapper.OrdersMapper;
 import com.topos.esim.service.chain.ReusableStandardCollateralPaymentContract;
@@ -15,11 +12,8 @@ import com.topos.esim.service.chain.util.Web3jClient;
 import com.topos.esim.service.kms.KmsResponse;
 import com.topos.esim.service.kms.KmsService;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.web3j.abi.TypeDecoder;
 import org.web3j.abi.datatypes.Address;
 import org.web3j.abi.datatypes.Utf8String;
 import org.web3j.abi.datatypes.generated.Bytes32;
@@ -30,11 +24,9 @@ import org.web3j.crypto.Sign;
 import org.web3j.utils.Numeric;
 
 import javax.annotation.Resource;
-import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
-import java.util.*;
 
 @Slf4j
 @Service
@@ -56,7 +48,7 @@ public class EsimService {
     private ReusableStandardCollateralPaymentContract reusableStandardCollateralPaymentContract;
 
     @Autowired
-    private SysConfig sysConfig;
+    private SystemConfig systemConfig;
     @Resource
     private Web3jClient web3jClient;
 
@@ -67,7 +59,7 @@ public class EsimService {
     @Resource
     private KmsConfig kmsConfig;
 
-    public List<Country> listCountry() {
+    /*public List<Country> listCountry() {
         return countryMapper.listAll();
     }
 
@@ -97,9 +89,9 @@ public class EsimService {
             }
             fromAddress = TypeDecoder.decode(receiveAuthorization, Address.class).toString();
             beneficialAccount = fromAddress;
-            /*if(!fromAddress.equalsIgnoreCase(beneficialAccount)) {
+            *//*if(!fromAddress.equalsIgnoreCase(beneficialAccount)) {
                 log.warn("dest user address is different from original user address");
-            }*/
+            }*//*
         }else{
             //可以支持交易所的预存话费模式(在app_config中配置一个app)
             fromAddress = appConfig.getPrepaidAddress();
@@ -120,18 +112,18 @@ public class EsimService {
 
         //有效时间戳（单位要和链上时间戳单位相同：PlatON是毫秒）
         long now = System.currentTimeMillis();
-        long expireTime = now + sysConfig.getExpireIn() * 1000;
+        long expireTime = now + systemConfig.getExpireIn() * 1000;
 
         BigInteger tokenAmount = originVariant.getSupplyPrice().multiply(new BigDecimal(purchaseVariant.getQuantity())).movePointRight(6).toBigInteger();
 
 
-        Network network = web3jClient.getNetworkMap().get(sysConfig.getChainNetworkId());
+        Network network = web3jClient.getNetworkMap().get(systemConfig.getChainNetworkId());
         long chainId = network.getChainId();
 
         String systemKmsAddress = kmsConfig.getKmsAccount(KmsConfig.KmsAccountNames.system.name()).getAddress();
 
         //每次都去从合约查询得到
-        Optional<byte[]> domainSeparatorOptional = web3jClient.getDomainSeparator(sysConfig.getChainNetworkId(), network.getUsdtContract(), systemKmsAddress);
+        Optional<byte[]> domainSeparatorOptional = web3jClient.getDomainSeparator(systemConfig.getChainNetworkId(), network.getUsdtContract(), systemKmsAddress);
 
         if (!domainSeparatorOptional.isPresent()) {
             throw new BizException("cannot get the USDT contract domain seperator");
@@ -159,14 +151,14 @@ public class EsimService {
         Metadata metadata = new Metadata();
         metadata.setOrderId(orders.getId());
         metadata.setBeneficialAccount(beneficialAccount);
-        String txHash = reusableStandardCollateralPaymentContract.create(fromAddress, sysConfig.getTokenType(), tokenAmount, expireTime, JSON.toJSONString(metadata), receiveAuthorizationBytes);
+        String txHash = reusableStandardCollateralPaymentContract.create(fromAddress, systemConfig.getTokenType(), tokenAmount, expireTime, JSON.toJSONString(metadata), receiveAuthorizationBytes);
 
         orders.setCreateTxHash(txHash);
         orderService.update(orders);
 
 
         return orders.getId();
-    }
+    }*/
 
 
     /**
@@ -184,7 +176,7 @@ public class EsimService {
 
         String abiEncoded =
                 AbiUtils.encode(
-                        new Bytes32(Numeric.hexStringToByteArray(sysConfig.getReceiveWithAuthorizationTypeHash())),
+                        new Bytes32(Numeric.hexStringToByteArray(systemConfig.getReceiveWithAuthorizationTypeHash())),
                         new Address(prepaidAddress),
                         new Address(mobileTopupPaymentContract),
                         new Uint256(tokenAmount),
@@ -199,7 +191,7 @@ public class EsimService {
         log.debug("step1: abiEncoded sha3 hash：{}", hash);
 
         log.debug("step1: abiEncoded parameters: ReceiveWithAuthorizationTypeHash：{}, from:{}, to:{}, value:{}, validAfter:{}, validBefor:{}, nonce:{}",
-                sysConfig.getReceiveWithAuthorizationTypeHash(), prepaidAddress, mobileTopupPaymentContract, tokenAmount, now, expireTime, Numeric.toHexString(nonceBytes));
+                systemConfig.getReceiveWithAuthorizationTypeHash(), prepaidAddress, mobileTopupPaymentContract, tokenAmount, now, expireTime, Numeric.toHexString(nonceBytes));
         String abiEncodePacked =
                 AbiUtils.encodePacked(
                         new Utf8String("\u0019\u0001"),
@@ -325,10 +317,10 @@ public class EsimService {
     }*/
 
 
-    public String getUSDTBalance(String address) {
-        Network network = web3jClient.getNetworkMap().get(sysConfig.getChainNetworkId());
+    /*public String getUSDTBalance(String address) {
+        Network network = web3jClient.getNetworkMap().get(systemConfig.getChainNetworkId());
         try {
-            BigInteger balance = web3jClient.getERC20Balance(sysConfig.getChainNetworkId(), network.getUsdtContract(), address);
+            BigInteger balance = web3jClient.getERC20Balance(systemConfig.getChainNetworkId(), network.getUsdtContract(), address);
             log.error("getERC20Balance result: {}", balance);
             return new BigDecimal(balance).movePointLeft(6).toString();
         } catch (Exception e) {
@@ -336,7 +328,7 @@ public class EsimService {
             throw new BizException("get ERC20Balance error");
         }
 
-    }
+    }*/
 
 
 }

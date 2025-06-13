@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.topos.esim.dao.mapper.MerchantKeyMapper">
+
+    <resultMap id="BaseResultMap" type="com.topos.esim.dao.entity.MerchantKey">
+            <id property="id" column="id" />
+            <result property="merchantId" column="merchant_id" />
+            <result property="merchantPublicKey" column="merchant_public_key" />
+            <result property="esimPrivateKey" column="esim_private_key" />
+            <result property="createTime" column="create_time" />
+            <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,merchant_id,merchant_public_key,esim_private_key,create_time,update_time
+    </sql>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from merchant_key
+        where  id = #{id} 
+    </select>
+    <select id="findMerchantKeyByMerchantId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from merchant_key
+        where  merchant_id = #{merchantId}
+    </select>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        delete from merchant_key
+        where  id = #{id} 
+    </delete>
+    <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.MerchantKey" useGeneratedKeys="true">
+        insert into merchant_key
+        ( id,merchant_id,merchant_public_key,esim_private_key,create_time,update_time)
+        values (#{id},#{merchantId},#{merchantPublicKey},#{esimPrivateKey},#{createTime},#{updateTime})
+    </insert>
+    <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.MerchantKey" useGeneratedKeys="true">
+        insert into merchant_key
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="id != null">id,</if>
+                <if test="merchantId != null">merchant_id,</if>
+                <if test="merchantPublicKey != null">merchant_public_key,</if>
+                <if test="esimPrivateKey != null">esim_private_key,</if>
+                <if test="createTime != null">create_time,</if>
+                <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test="id != null">#{id},</if>
+                <if test="merchantId != null">#{merchantId},</if>
+                <if test="merchantPublicKey != null">#{merchantPublicKey},</if>
+                <if test="esimPrivateKey != null">#{esimPrivateKey},</if>
+                <if test="createTime != null">#{createTime},</if>
+                <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+    <update id="updateByPrimaryKeySelective" parameterType="com.topos.esim.dao.entity.MerchantKey">
+        update merchant_key
+        <set>
+                <if test="merchantId != null">
+                    merchant_id = #{merchantId},
+                </if>
+                <if test="merchantPublicKey != null">
+                    merchant_public_key = #{merchantPublicKey},
+                </if>
+                <if test="esimPrivateKey != null">
+                    esim_private_key = #{esimPrivateKey},
+                </if>
+                <if test="createTime != null">
+                    create_time = #{createTime},
+                </if>
+                <if test="updateTime != null">
+                    update_time = #{updateTime},
+                </if>
+        </set>
+        where   id = #{id} 
+    </update>
+    <update id="updateByPrimaryKey" parameterType="com.topos.esim.dao.entity.MerchantKey">
+        update merchant_key
+        set 
+            merchant_id =  #{merchantId},
+            merchant_public_key =  #{merchantPublicKey},
+            esim_private_key =  #{esimPrivateKey},
+            create_time =  #{createTime},
+            update_time =  #{updateTime}
+        where   id = #{id} 
+    </update>
+</mapper>

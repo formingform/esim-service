@@ -25,6 +25,12 @@
         from order_qrcode
         where  id = #{id} 
     </select>
+    <select id="findOrderQrcodeByOrderId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from order_qrcode
+        where  order_id = #{orderId}
+    </select>
 
     <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
         delete from order_qrcode
@@ -57,6 +63,24 @@
                 <if test="createTime != null">#{createTime},</if>
                 <if test="updateTime != null">#{updateTime},</if>
         </trim>
+    </insert>
+    <insert id="saveOrderQrCode">
+        <if test="orderQrcodeList !=null and orderQrcodeList.size()>0">
+            insert into order_qrcode
+            (order_id,qrcode_url,qrcode_content,valid_time)
+            values
+            <foreach collection="orderQrcodeList" item="item" separator=",">
+                (#{item.orderId},
+                #{item.qrcodeUrl},
+                #{item.qrcodeContent},
+                #{item.validTime})
+            </foreach>
+            ON DUPLICATE KEY UPDATE
+            order_id = VALUES(order_id),
+            qrcode_url = VALUES(qrcode_url),
+            qrcode_content = VALUES(qrcode_content),
+            valid_time = VALUES(valid_time)
+        </if>
     </insert>
     <update id="updateByPrimaryKeySelective" parameterType="com.topos.esim.dao.entity.OrderQrcode">
         update order_qrcode
@@ -93,4 +117,6 @@
             update_time =  #{updateTime}
         where   id = #{id} 
     </update>
+
+
 </mapper>

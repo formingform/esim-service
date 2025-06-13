@@ -5,8 +5,8 @@
 | 1.0.0 | 2025-06-06 | 初始版本 |
 
 ## 接入准备
-1. 商户准备一对RAS私密钥，私钥需商户自己保存，把公钥提交给esim-topup服务，用于商户对请求JSON数据的签名和esim-topup服务的验签。
-2. esim-topup服务准备一对RAS密钥，私钥esim-topup服务保存，把公钥提交给商户，用于esim-topup服务对响应JSON数据的签名和商户的验签。
+1. 商户准备一对RSA私密钥，私钥需商户自己保存，把公钥提交给esim-topup服务，用于商户对请求JSON数据的签名和esim-topup服务的验签。
+2. esim-topup服务准备一对RSA密钥，私钥esim-topup服务保存，把公钥提交给商户，用于esim-topup服务对响应JSON数据的签名和商户的验签。
 
 ## 接口总体要求
 
@@ -38,10 +38,10 @@ String signature = Base64Utils.encode(RSAUtils.SHA256withRSA(privateKey, request
 - 接口响应都是JSON数据，响应的HTTP-header有如下几个参数：
 
 | header参数     | 属性类型   | 是否必须 | 示例                                        |
-|:------------ |:------ |:---- |:------------------------------------------|
+|:-------------|:------ |:---- |:------------------------------------------|
 | Content-Type | String | 必须   | application/json;charset=UTF-8            |
-| merchant-code  | String | 必须   | 商户id                                      |
-| signature       | String | 必须   | esim-topup对响应JSON数据包的签名（算法：SHA256withRSA） |
+| merchant-id  | String | 必须   | 商户id                                      |
+| signature    | String | 必须   | esim-topup对响应JSON数据包的签名（算法：SHA256withRSA） |
 
 计算signature的示例：
 ```java
@@ -170,12 +170,13 @@ Country
 Product
 
 | 属性名称               | 属性类型               | 是否必须 | 说明                 |
-|:------------------ |:------------------ |:---- |:-------------------|
+|:-------------------|:-------------------|:---- |:-------------------|
 | productCode        | string             | 必须   | 商品编码               |
 | productName        | string             | 必须   | 商品名称               |
 | currency           | string             | 必须   | 币种，目前支持：USDC       |
 | retailPrice        | number             | 必须   | 价格                 |
-| dataSize           | int                | 必须   | 流量，单位：MB           |
+| days               | int                | 必须   | 天数                 |
+| dataSize           | string             | 必须   | 流量，单位：MB           |
 | planType           | string             | 必须   | 套餐类型，Total / Daily |
 | throttledSpeed     | string             | 必须   | 流量用完后的限速           |
 | supportedCountries | SupportedCountry[] | 必须   | 产品支持的国家JSON对象      |
@@ -186,8 +187,8 @@ SupportedCountry
 |:-------------- |:------- |:---- |:-----------------------|
 | countryCode    | string  | 必须   | 国家代码，ISO标准2位代码         |
 | countryName    | string  | 必须   | 国家名称                   |
-| provider       | string  | 必须   | 国家名称                   |
-| network        | string  | 必须   | 国家名称                   |
+| provider       | string  | 必须   | 运营商名称                  |
+| network        | string  | 必须   | 网络，如：4G/5G             |
 | hotspotSharing | boolean | 必须   | 是否支持热点分享, true / false |
 | apn            | string  | 必须   | APN                    |
 
@@ -204,7 +205,7 @@ SupportedCountry
       "productName": "欧洲 15天  5G",
       "currency": "USDC",
       "retailPrice": 12.99,
-      "dataSize": 10240,
+      "dataSize": "10240",
       "days": 10,
       "planType": "Total",
       "throttledSpeed": "128kbps",
@@ -278,7 +279,8 @@ Product
 | productName        | string             | 必须   | 商品名称               |
 | currency           | string             | 必须   | 币种，目前支持：USDC       |
 | retailPrice        | number             | 必须   | 价格                 |
-| dataSize           | int                | 必须   | 流量，单位：MB           |
+| days               | int                | 必须   | 天数                 |
+| dataSize           | string             | 必须   | 流量，单位：MB           |
 | planType           | string             | 必须   | 套餐类型，Total / Daily |
 | throttledSpeed     | string             | 必须   | 流量用完后的限速           |
 | supportedCountries | SupportedCountry[] | 必须   | 产品支持的国家JSON对象      |
@@ -311,7 +313,7 @@ SupportedCountry
         "productName": "欧洲 15天  5G",
         "currency": "USDC",
         "retailPrice": 12.99,
-        "dataSize": 10240,
+        "dataSize": "10240",
         "days": 10,
         "planType": "Total",
         "throttledSpeed": "128kbps",
@@ -403,38 +405,38 @@ CreatedOrder
 - 请求路径： /esim/order/getStatus
 - 请求参数：
 
-| 属性名称        | 属性类型   | 是否必须 | 示例       |
-|:----------- |:------ |:---- |:-------- |
-| merchantOrderRef | string | 必须   | 商户的订单编号 |
+| 属性名称        | 属性类型     | 是否必须 | 示例        |
+|:----------- |:---------|:---- |:----------|
+| merchantOrderRef | string[] | 必须   | 商户的订单编号数组 |
 
 - 请求参数示例：
   
   ```json
   {
-    "merchantOrderRef": "merchantOrderRef_001"
+    "merchantOrderRef": ["merchantOrderRef_001", "merchantOrderRef_002"]
   }
   ```
 
 - 响应参数：
 
-| 属性名称 | 属性类型        | 是否必须 | 说明                             |
-|:---- |:----------- |:---- |:------------------------------ |
-| code | int         | 必须   | 0：成功；其他：异常                     |
-| msg  | string         | 必须   | code=0时，msg=""；code=其他时，表示异常信息 |
-| data | OrderStatus | 可选   | code=0时，订单状态JSON对象             |
+| 属性名称 | 属性类型          | 是否必须 | 说明                             |
+|:---- |:--------------|:---- |:------------------------------ |
+| code | int           | 必须   | 0：成功；其他：异常                     |
+| msg  | string        | 必须   | code=0时，msg=""；code=其他时，表示异常信息 |
+| data | OrderStatus[] | 可选   | code=0时，订单状态JSON对象             |
 
 OrderStatus
 
-| 属性名称         | 属性类型   | 是否必须 | 说明                                                                                                                                                                                                                                                  |
-|:-------------|:------ |:---- |:----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| merchantOrderRef  | string | 必须   | 商户的订单编号                                                                                                                                                                                                                                            |
-| status       | string | 必须   | 订单状态：<br/>PROCESSING:处理中<br/>PREPAY_SUCCESS: 处理中<br/>PREPAY_FAIL：支付失败（订单失败，订单结束)<br/>CALL_CANCEL： 退款中<br/>CANCEL_FAIL：退款失败(继续尝试退款)<br/>CANCELED： 退款成功（订单失败，订单结束)<br/>CALL_COMPLETE：结算中<br/>COMPLETE_FAIL：结算失败(继续尝试结算)<br/>COMPLETED：结算成功（订单成功，订单结束） |
-| description  | string | 可选   | 描述...                                                                                                                                                                                                                                  |
-| createTime   | string | 可选   | 订单创建时间（0时区）                                                                                                                                                                                                                                         |
-| finishTime   | string | 可选   | 订单结束时间（0时区），当status = PREPAY_FAIL / COMPLETED / CANCELED 时订单结束，才有此值                                                                                                                                                                                 |
-| createTxHash | string | 可选   | 链上转账交易hash                                                                                                                                                                                                                                          |
-| refundTxHash | string | 可选   | 链上退款交易hash                                                                                                                                                                                                                                          |
-| qrcode       | QrCode | 可选   | status=SUCCESS时， 订单中ESIM卡的二维码JSON对象                                                                                                                                                                                                                 |
+| 属性名称         | 属性类型   | 是否必须 | 说明                                                                                                                                                                                                                                  |
+|:-------------|:------ |:---- |:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| merchantOrderRef  | string | 必须   | 商户的订单编号                                                                                                                                                                                                                             |
+| status       | string | 必须   | 订单状态：    <br/>PROCESSING：处理中  <br/>FAILED_PAY_FAILED：失败（支付失败，无需退款） <br/>FAILED_REFUNDING：失败（退款中） <br/>FAILED_REFUNDED：失败（完成退款） <br/>SUCCESS：成功                                     |
+| description  | string | 可选   | 描述...                                                                                                                                                                                                                               |
+| createTime   | string | 可选   | 订单创建时间（0时区）                                                                                                                                                                                                                         |
+| finishTime   | string | 可选   | 订单结束时间（0时区），当status = FAILED_PAY_FAILED / SUCCESS / FAILED_REFUNDED 时订单结束，才有此值                                                                                                                                                                 |
+| createTxHash | string | 可选   | 链上转账交易hash                                                                                                                                                                                                                          |
+| refundTxHash | string | 可选   | 链上退款交易hash                                                                                                                                                                                                                          |
+| qrcode       | QrCode | 可选   | status=SUCCESS时， 订单中ESIM卡的二维码JSON对象                                                                                                                                                                                                 |
 
 QrCode
 
@@ -449,7 +451,7 @@ QrCode
   {
     "code": 0,
     "msg": "",
-    "data": {
+    "data": [{
       "merchantOrderRef": "merchantOrderRef_001",
       "status": "SUCCESS",
       "description": "xxx",
@@ -458,7 +460,7 @@ QrCode
         "qrcodeContent": "LPA:1$SECSMSMINIAPP.EASTCOMPEACE.COM$5C330855515E4E71912FCBBA7ECFF852",
         "validTime": "2025-04-13 16:42:01"
       } 
-    }
+    }]
   }
   ```
 
@@ -562,18 +564,34 @@ Balance
 
 ### 订单状态变更回调接口
 
-商户，除了可以主动轮询订单的结果，还可以在下单请求参数中，填写callBackUrl，以便esim-topup回调
+商户，除了可以主动轮询订单的结果，还可以在下单请求参数中，填写callBackUrl，以便esim-topup回调。回调商户时，将用esim-topup服务的私钥对JONS数据进行签名。
 
 - 请求路径： 商户下单请求中填写的callBackUrl
 - 回调请求参数：
 
+-- header 参数
+
+| header参数     | 属性类型   | 是否必须 | 示例                                          |
+|:-------------|:------ |:---- |:--------------------------------------------|
+| Content-Type | String | 必须   | application/json;charset=UTF-8              |
+| signature    | String | 必须   | esim-topup服务对推送JSON数据包的签名（算法：SHA256withRSA） |
+
+-- body 参数
+
+| 属性名称 | 属性类型         | 是否必须 | 说明              |
+|:-----|:-------------|:---- |:----------------|
+| N/A  | OrderStatus[] | 必须   | OrderStatus的数组 |
+
+
+OrderStatus
+
 | 属性名称         | 属性类型   | 是否必须 | 说明                                                                                                                                                                                                                                                  |
 |:-------------|:------ |:---- |:----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | merchantOrderRef  | string | 必须   | 商户的订单编号                                                                                                                                                                                                                                            |
-| status       | string | 必须   | 订单状态：<br/>PROCESSING:处理中<br/>PREPAY_SUCCESS: 处理中<br/>PREPAY_FAIL：支付失败（订单失败，订单结束)<br/>CALL_CANCEL： 退款中<br/>CANCEL_FAIL：退款失败(继续尝试退款)<br/>CANCELED： 退款成功（订单失败，订单结束)<br/>CALL_COMPLETE：结算中<br/>COMPLETE_FAIL：结算失败(继续尝试结算)<br/>COMPLETED：结算成功（订单成功，订单结束） |
+| status       | string | 必须   | 订单状态：  <br/>PROCESSING：处理中  <br/>FAILED_PAY_FAILED：失败（支付失败，无需退款） <br/>FAILED_REFUNDING：失败（退款中） <br/>FAILED_REFUNDED：失败（完成退款） <br/>SUCCESS：成功  |
 | description  | string | 可选   | 描述...                                                                                                                                                                                                                                               |
 | createTime   | string | 可选   | 订单创建时间（0时区）                                                                                                                                                                                                                                         |
-| finishTime   | string | 可选   | 订单结束时间（0时区），当status = PREPAY_FAIL / COMPLETED / CANCELED 时订单结束，才有此值                                                                                                                                                                                 |
+| finishTime   | string | 可选   | 订单结束时间（0时区），当status = FAILED_PAY_FAILED / SUCCESS / FAILED_REFUNDED 时订单结束，才有此值                                                                                                                                                                                  |
 | createTxHash | string | 可选   | 链上转账交易hash                                                                                                                                                                                                                                          |
 | refundTxHash | string | 可选   | 链上退款交易hash                                                                                                                                                                                                                                          |
 | qrcode       | QrCode | 可选   | status=SUCCESS时， 订单中ESIM卡的二维码JSON对象                                                                                                                                                                                                                 |
@@ -588,16 +606,18 @@ QrCode
 - 请求参数示例：
 
   ```json
-  {
-    "merchantOrderRef": "merchantOrderRef_0021",
-    "status": "SUCCESS",
-    "description": "xxx",
-    "createTxHash": "0xc531291e1ac091c82765a84de5609aaa55f6735bc6ba24251e81accd04078e9a",
-    "qrcode": {
-      "qrcodeContent": "LPA:1$SECSMSMINIAPP.EASTCOMPEACE.COM$5C330855515E4E71912FCBBA7ECFF852",
-      "validTime": "2025-04-13 16:42:01"
+  [
+    {
+      "merchantOrderRef": "merchantOrderRef_0021",
+      "status": "SUCCESS",
+      "description": "xxx",
+      "createTxHash": "0xc531291e1ac091c82765a84de5609aaa55f6735bc6ba24251e81accd04078e9a",
+      "qrcode": {
+        "qrcodeContent": "LPA:1$SECSMSMINIAPP.EASTCOMPEACE.COM$5C330855515E4E71912FCBBA7ECFF852",
+        "validTime": "2025-04-13 16:42:01"
+      }
     }
-  }
+  ]
   ```
 
 - 响应参数：

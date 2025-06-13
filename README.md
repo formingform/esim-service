@@ -1,7 +1,5 @@
 # esim-topup-service（esim充值服务）
 
-
-
 一、本项目提供API接入服务,可以给TopWallet用户提供esim充值服务。
 
 二、本项目会需要在PlatON链上部署相关的充值智能合约
@@ -16,18 +14,12 @@
 
 七、部署的智能合约，需要一个manager角色的账户，可以用yml中esim-topup系统内置的钱包账户
 
-## TopWallet接入流程
-1. 有esim-topup service分配 api-key / api-secret (可以生成两个UUID)
-2. 钱包签名EIP-3009的receiveAuthorization，以及待签名数据的SHA-3摘要(KECCAK-256算法)
-3. 调用esim-topup api
-4. 有esim-topup系统内置钱包发起esim充值合约的调用
+## 商户接入准备
+1. 商户生成一对RSA密钥（2048位），并把公钥提供给esim服务
+2. esim生成一对RAS密钥，并把公钥提供给商户
 
-## 交易所接入流程
-1. 虽然目前没有交易所接入的需求，但是本服务也可以支持交易所接入
-
-##  接入的费用
-TopWallet/交易所接入后，交易上链的LAT费用都有esim-topup服务负担。接入方，只需要负责esim套餐费。
-
+##  商户接入的费用
+商户接入接入后，发生的上链费用都有esim服务负担。
 
 ## 接口说明
 参考 [接口文档](./docs/esim-topup接口文档.md)
@@ -44,15 +36,16 @@ JDK version: 17.0+
 
 命令行：./gradlew.bat -x test clean build
 
-目标文件：essim-api/build/libs/esim-api.jar
+目标文件：esim-api/build/libs/esim-api.jar
 
 
 ## 部署准备：
 
 ### KMS的准备(由运营人员，在KMS的控制台操作)
 
-- 为esim-topup服务创建一对 AccessKey ID /AccessKey Secret。需配置到esim-topup的yml配置文件中，作为系统内置账户，需要承担发送充值交易、结算交易、退款交易上链时的LAT手续费,因此，需要预先充值LAT。
+esim服务需要接入KMS服务，申请访问KMS服务的AccessKey ID /AccessKey Secret，并申请一个账户，作为esim服务系统内部账户（系统内置账户，需要承担发送充值交易、结算交易、退款交易上链时的LAT手续费,因此，需要预先充值LAT).
 
+申请后，需配置到esim服务的application-prod.yml配置文件中。
 
 ```json
 
@@ -73,7 +66,12 @@ kms:
         # 地址
         address: "0xc9e9a0ebc9237b77d52936a66bf95d43acf8bb00"
 
-```  
+```
+
+### 配置供应商
+
+
+
 
 ### 为接入方准备api key / api secret
 

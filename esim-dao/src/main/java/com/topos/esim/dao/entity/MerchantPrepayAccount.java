@@ -12,7 +12,7 @@ public class MerchantPrepayAccount extends BaseDomain {
     /**
      * ID
      */
-    private Integer id;
+    private Long id;
 
     /**
      * merchant.merchant_id
@@ -22,7 +22,7 @@ public class MerchantPrepayAccount extends BaseDomain {
     /**
      * token.id
      */
-    private Integer tokenId;
+    private Long tokenId;
 
     /**
      * 商户的预付费账户

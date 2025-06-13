@@ -1,8 +1,10 @@
 package com.topos.esim.api.task;
 
-import com.topos.esim.common.SysConfig;
+import com.topos.esim.common.SystemConfig;
 import com.topos.esim.dao.entity.Orders;
+import com.topos.esim.dao.entity.Token;
 import com.topos.esim.service.OrderService;
+import com.topos.esim.service.TokenService;
 import com.topos.esim.service.chain.ReusableStandardCollateralPaymentContract;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -23,13 +25,16 @@ public class CallbackContractTask {
     private ReusableStandardCollateralPaymentContract reusableStandardCollateralPaymentContract;
 
     @Resource
-    private SysConfig sysConfig;
+    private SystemConfig systemConfig;
+
+    @Resource
+    private TokenService tokenService;
 
     @Scheduled(initialDelayString = "${CallbackContractTask.initDelay}", fixedDelayString = "${CallbackContractTask.fixedDelay}")
     public void callComplete() {
 
         log.debug("开始CallbackContractTask");
-        List<Orders> ordersList = orderService.list4callbackContract();
+        List<Orders> ordersList = orderService.listByStatus(Orders.Status.RECHARGE_SUCCESS, Orders.Status.RECHARGE_FAIL, Orders.Status.COMPLETE_FAIL, Orders.Status.CANCEL_FAIL);
 
         log.debug("一共有：{}充值结果需要回调充值合约", ordersList.size());
         if(ordersList.isEmpty()) {
@@ -40,14 +45,19 @@ public class CallbackContractTask {
         List<Orders> callCancelSuccessList = new ArrayList<Orders>();
         for(Orders orders : ordersList){
             try {
-                if (Orders.Status.RECHARGE_SUCCESS == orders.getStatus()) {
-                    BigInteger tokenAmount = orders.getAmount().movePointRight(6).toBigInteger();
-                    String txHash = reusableStandardCollateralPaymentContract.complete(orders.getContractOrderId(), sysConfig.getRecipient(), tokenAmount);
+                if (Orders.Status.RECHARGE_SUCCESS == orders.getStatus() || Orders.Status.COMPLETE_FAIL == orders.getStatus()) {
+
+                    Token token = tokenService.checkToken(orders.getCurrency());
+                    BigInteger tokenAmount = orders.getRetailAmount().movePointRight(token.getDecimals()).toBigInteger();
+
+                    String txHash = reusableStandardCollateralPaymentContract.complete(orders.getContractOrderId(), systemConfig.getOrderSettleRecipient(), tokenAmount);
+
                     orders.setStatus(Orders.Status.CALL_COMPLETE);
                     orders.setSettleTxHash(txHash);
                     callCompleteSuccessList.add(orders);
                 } else {
                     String txHash = reusableStandardCollateralPaymentContract.cancel(orders.getContractOrderId());
+
                     orders.setStatus(Orders.Status.CALL_CANCEL);
                     orders.setRefundTxHash(txHash);
                     callCancelSuccessList.add(orders);

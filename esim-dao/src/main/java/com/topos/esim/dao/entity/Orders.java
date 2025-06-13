@@ -2,6 +2,8 @@ package com.topos.esim.dao.entity;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+
+import com.topos.esim.common.enums.PayCurrency;
 import lombok.Data;
 
 /**
@@ -13,7 +15,7 @@ public class Orders extends BaseDomain {
     /**
      * ID
      */
-    private Integer id;
+    private Long id;
 
     /**
      * 商户ID
@@ -33,7 +35,7 @@ public class Orders extends BaseDomain {
     /**
      * esim_product.id
      */
-    private Integer productId;
+    private Long productId;
 
     /**
      * 商品类别, 固定esim。
@@ -43,7 +45,7 @@ public class Orders extends BaseDomain {
     /**
      * 下单的商品币种，来自esim_product.currency
      */
-    private String currency;
+    private PayCurrency currency;
 
     /**
      * 应用端临售价格, 冗余，记录下单时的接入应用临售价格，example: 9.9，必须>=supply_price
@@ -93,7 +95,7 @@ public class Orders extends BaseDomain {
     /**
      * 订单内部跟踪状态: INIT, PREPAY_SUCCESS, PREPAY_FAIL, SUBMIT_SUCCESS, SUBMIT_FAIL, RECHARGE_SUCCESS, RECHARGE_FAIL, CALL_COMPLETE, COMPLETE_FAIL, CALL_CANCEL, CANCEL_FAIL, COMPLETED, CANCELED
      */
-    private String status;
+    private Status status;
 
     /**
      * 状态描述，比如失败原因
@@ -106,6 +108,11 @@ public class Orders extends BaseDomain {
     private LocalDateTime finishTime;
 
     /**
+     * 订单状态变更回调接口
+     */
+    private String callbackUrl;
+
+    /**
      * 创建时间
      */
     private LocalDateTime createTime;
@@ -114,4 +121,23 @@ public class Orders extends BaseDomain {
      * 更新时间
      */
     private LocalDateTime updateTime;
+
+
+    public enum Status {
+        INIT,
+        PREPAY_SUCCESS,
+        PREPAY_FAIL,
+        SUBMIT_SUCCESS,
+        SUBMIT_FAIL,
+        RECHARGE_SUCCESS,
+        RECHARGE_FAIL,
+        CALL_COMPLETE,
+        CALL_CANCEL,
+        COMPLETED,
+        COMPLETE_FAIL,
+        CANCELED,
+        CANCEL_FAIL,
+    }
+
+
 }

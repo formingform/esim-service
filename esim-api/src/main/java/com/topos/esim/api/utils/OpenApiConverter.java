@@ -47,15 +47,8 @@ public class OpenApiConverter {
     private static OrderQrcode getOrderQrcode(long orderId, Map<String, String> data) {
         OrderQrcode qrcode = new OrderQrcode();
         qrcode.setOrderId(orderId);
-        qrcode.setUid(data.get("uid"));
-        qrcode.setApn(data.get("apn"));
-        qrcode.setPuk(data.get("puk"));
-        qrcode.setPin(data.get("pin"));
-        qrcode.setPlanId(data.get("plan_id"));
         qrcode.setQrcodeContent(data.get("qrCodeContent"));
         qrcode.setValidTime(data.get("validTime"));
-        qrcode.setStatus(data.get("state"));
-
         return qrcode;
     }
 }

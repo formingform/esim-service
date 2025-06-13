@@ -12,12 +12,12 @@ public class OrderQrcode extends BaseDomain {
     /**
      * ID
      */
-    private Integer id;
+    private Long id;
 
     /**
      * orders.id
      */
-    private Integer orderId;
+    private Long orderId;
 
     /**
      * 一个包含所有二维码的页面
@@ -32,7 +32,7 @@ public class OrderQrcode extends BaseDomain {
     /**
      * 有效时间(0时区)，套餐二维码生成后，需要在此时间内激活。example: 2025-04-13 16:42:01
      */
-    private LocalDateTime validTime;
+    private String validTime;
 
     /**
      * 创建时间

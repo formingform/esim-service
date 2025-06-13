@@ -1,6 +1,6 @@
 package com.topos.esim.service.chain.impl;
 
-import com.topos.esim.common.SysConfig;
+import com.topos.esim.common.SystemConfig;
 import com.topos.esim.common.config.KmsConfig;
 import com.topos.esim.service.chain.EIP3009Contract;
 import com.topos.esim.service.chain.util.Web3jClient;
@@ -22,7 +22,7 @@ public class EIP3009ContractImpl implements EIP3009Contract {
     private Web3jClient web3jClient;
 
     @Resource
-    private SysConfig sysConfig;
+    private SystemConfig systemConfig;
 
 
     @Resource

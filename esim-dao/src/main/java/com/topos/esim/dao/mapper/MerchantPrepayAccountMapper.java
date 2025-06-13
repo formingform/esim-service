@@ -1,6 +1,8 @@
 package com.topos.esim.dao.mapper;
 
+import com.topos.esim.common.enums.PayCurrency;
 import com.topos.esim.dao.entity.MerchantPrepayAccount;
+import org.apache.ibatis.annotations.Param;
 
 /**
 * @author joey
@@ -22,4 +24,5 @@ public interface MerchantPrepayAccountMapper {
 
     int updateByPrimaryKey(MerchantPrepayAccount record);
 
+    MerchantPrepayAccount findMerchantPrepayAccount(@Param("merchantId") String merchantId, @Param("networkId") int networkId, @Param("payCurrency")PayCurrency payCurrency);
 }

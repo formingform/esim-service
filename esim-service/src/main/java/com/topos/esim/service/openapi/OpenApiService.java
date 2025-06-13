@@ -5,9 +5,13 @@ import cn.hutool.core.text.UnicodeUtil;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONReader;
 import com.alibaba.fastjson2.TypeReference;
+import com.topos.esim.common.CipherUtils;
+import com.topos.esim.common.SystemConfig;
 import com.topos.esim.common.exception.BizException;
 import com.topos.esim.dao.entity.OriginProduct;
 import com.topos.esim.dao.entity.OriginVariantPrice;
+import com.topos.esim.dao.entity.Supplier;
+import com.topos.esim.service.SupplierService;
 import com.topos.esim.service.openapi.request.*;
 import com.topos.esim.service.openapi.response.CreatePurchaseOrderResponse;
 import com.topos.esim.service.openapi.response.DataResponse;
@@ -15,6 +19,7 @@ import com.topos.esim.service.openapi.response.RedundantResponse;
 import com.topos.esim.service.openapi.response.SaleOrderEsimQrcode;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Hex;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -35,14 +40,12 @@ public class OpenApiService {
     @Resource
     private RestTemplate restTemplate;
 
-    @Value("${esim.openapi.access-url.base-url:http://sg.runnto.com:40768/openapi/v3/}")
-    private String baseUrl;
 
-    @Value("${esim.openapi.access-id:2ac42943-1189-4406-adcd-423bbdce5098}")
-    private static String accessId = "2ac42943-1189-4406-adcd-423bbdce5098";
+    @Resource
+    private SupplierService supplierService;
+    @Autowired
+    private SystemConfig systemConfig;
 
-    @Value("${esim.openapi.access-key:7f1d2bfe-5a8d-4560-a639-a479b36b4102}")
-    private static String accessKey = "7f1d2bfe-5a8d-4560-a639-a479b36b4102";
 
     private HttpHeaders buildHttpHeaders(Object request, String accessId, String accessKey) {
         HttpHeaders headers = new HttpHeaders();
@@ -50,6 +53,12 @@ public class OpenApiService {
         headers.setContentType(MediaType.APPLICATION_JSON);
 
         //String json = JSON.toJSONString(request, filter);
+
+        try {
+            accessKey = CipherUtils.decryptByDES(accessKey, systemConfig.getDesPasswordForRsaPrivateKey());
+        }catch (Exception e){
+            log.error("DES decrypt supplier's access key error", e);
+        }
         String json = JSON.toJSONString(request);
         String plain = accessKey + UnicodeUtil.toUnicode(json, true) + accessId;
         plain  = plain.replaceAll(" ", "");
@@ -75,7 +84,8 @@ public class OpenApiService {
 
 
     public List<OriginProduct> getProductList(String productType, int start, int length) {
-        String url = baseUrl + "get_proudct_list";
+        Supplier supplier = supplierService.checkBySupplierId(systemConfig.getSupplierId());
+        String url = supplier.getAccessUrl() + "get_proudct_list";
 
         log.debug("getProductList url:{}", url);
         GetOriginProductRequest request = new GetOriginProductRequest();
@@ -83,7 +93,7 @@ public class OpenApiService {
         request.setStart(start);
         request.setLength(length);
 
-        HttpEntity<GetOriginProductRequest> httpEntity = new HttpEntity<GetOriginProductRequest>(request, buildHttpHeaders(request, accessId, accessKey));
+        HttpEntity<GetOriginProductRequest> httpEntity = new HttpEntity<GetOriginProductRequest>(request, buildHttpHeaders(request, supplier.getAccessId(), supplier.getAccessKey()));
 
         ResponseEntity<String> response = restTemplate.postForEntity(url, httpEntity, String.class);
 
@@ -105,14 +115,15 @@ public class OpenApiService {
     }
 
     public List<OriginVariantPrice> getProductPrice(String productCode) {
-        String url = baseUrl + "get_proudct_price";
+        Supplier supplier = supplierService.checkBySupplierId(systemConfig.getSupplierId());
+        String url = supplier.getAccessUrl() + "get_proudct_price";
 
         GetOriginVariantPriceRequest request = new GetOriginVariantPriceRequest();
         request.setProduct_code(productCode);
         request.setStart(1);
         request.setLength(50);
 
-        HttpEntity<GetOriginVariantPriceRequest> httpEntity = new HttpEntity<GetOriginVariantPriceRequest>(request, buildHttpHeaders(request, accessId, accessKey));
+        HttpEntity<GetOriginVariantPriceRequest> httpEntity = new HttpEntity<GetOriginVariantPriceRequest>(request, buildHttpHeaders(request, supplier.getAccessId(), supplier.getAccessKey()));
 
         ResponseEntity<String> response = restTemplate.postForEntity(url, httpEntity, String.class);
         log.debug("getProductPrice response: {}", response);
@@ -134,10 +145,11 @@ public class OpenApiService {
     }
 
     public CreatePurchaseOrderResponse createPurchaseOrder(CreateEsimOrderRequest request) {
-        String url = baseUrl + "create_purchase_order";
+        Supplier supplier = supplierService.checkBySupplierId(systemConfig.getSupplierId());
+        String url = supplier.getAccessUrl() + "create_purchase_order";
 
         //HttpEntity<String> httpEntity = new HttpEntity<String>(JSON.toJSONString(request, filter), buildHttpHeaders(request, accessId, accessKey));
-        HttpEntity<CreateEsimOrderRequest> httpEntity = new HttpEntity<CreateEsimOrderRequest>(request, buildHttpHeaders(request, accessId, accessKey));
+        HttpEntity<CreateEsimOrderRequest> httpEntity = new HttpEntity<CreateEsimOrderRequest>(request, buildHttpHeaders(request, supplier.getAccessId(), supplier.getAccessKey()));
 
         ResponseEntity<String> response = restTemplate.postForEntity(url, httpEntity, String.class);
         log.debug("createPurchaseOrder response: {}", response);
@@ -160,9 +172,10 @@ public class OpenApiService {
 
 
     public List<com.topos.esim.service.openapi.response.SaleOrder> getSaleOrderStatus(GetSaleOrderStatusRequest request) {
-        String url = baseUrl + "get_sale_order_status";
+        Supplier supplier = supplierService.checkBySupplierId(systemConfig.getSupplierId());
+        String url = supplier.getAccessUrl() + "get_sale_order_status";
 
-        HttpEntity<GetSaleOrderStatusRequest> httpEntity = new HttpEntity<GetSaleOrderStatusRequest>(request, buildHttpHeaders(request, accessId, accessKey));
+        HttpEntity<GetSaleOrderStatusRequest> httpEntity = new HttpEntity<GetSaleOrderStatusRequest>(request, buildHttpHeaders(request, supplier.getAccessId(), supplier.getAccessKey()));
 
         ResponseEntity<String> response = restTemplate.postForEntity(url, httpEntity, String.class);
         log.debug("getSaleOrderStatus response: {}", response);
@@ -183,9 +196,10 @@ public class OpenApiService {
     }
 
     public List<SaleOrderEsimQrcode> getSaleOrderEsimQrcode(GetSaleOrderEsimQrcodeRequest request) {
-        String url = baseUrl + "get_sale_order_esim_qrcode";
+        Supplier supplier = supplierService.checkBySupplierId(systemConfig.getSupplierId());
+        String url = supplier.getAccessUrl() + "get_sale_order_esim_qrcode";
 
-        HttpEntity<GetSaleOrderEsimQrcodeRequest> httpEntity = new HttpEntity<GetSaleOrderEsimQrcodeRequest>(request, buildHttpHeaders(request, accessId, accessKey));
+        HttpEntity<GetSaleOrderEsimQrcodeRequest> httpEntity = new HttpEntity<GetSaleOrderEsimQrcodeRequest>(request, buildHttpHeaders(request, supplier.getAccessId(), supplier.getAccessKey()));
 
         ResponseEntity<String> response = restTemplate.postForEntity(url, httpEntity, String.class);
 

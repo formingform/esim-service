@@ -1,6 +1,7 @@
 package com.topos.esim.dao.mapper;
 
 import com.topos.esim.dao.entity.OrderPlan;
+import org.apache.ibatis.annotations.Param;
 
 /**
 * @author joey
@@ -22,4 +23,5 @@ public interface OrderPlanMapper {
 
     int updateByPrimaryKey(OrderPlan record);
 
+    OrderPlan findOrderPlan(@Param("orderId") Long orderId);
 }

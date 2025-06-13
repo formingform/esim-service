@@ -1,5 +1,6 @@
 package com.topos.esim.dao.entity;
 
+import com.alibaba.fastjson2.annotation.JSONField;
 import lombok.Data;
 
 /**
@@ -11,11 +12,13 @@ public class Country extends BaseDomain {
     /**
      * id
      */
+
     private Integer id;
 
     /**
      * 国家的2位标准ISO缩写
      */
+
     private String countryCode;
 
     /**

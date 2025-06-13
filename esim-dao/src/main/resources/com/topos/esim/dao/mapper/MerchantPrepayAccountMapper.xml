@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.topos.esim.dao.mapper.MerchantPrepayAccountMapper">
+
+    <resultMap id="BaseResultMap" type="com.topos.esim.dao.entity.MerchantPrepayAccount">
+            <id property="id" column="id" />
+            <result property="merchantId" column="merchant_id" />
+            <result property="tokenId" column="token_id" />
+            <result property="prepayAddress" column="prepay_address" />
+            <result property="createTime" column="create_time" />
+            <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,merchant_id,token_id,prepay_address,create_time,update_time
+    </sql>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from merchant_prepay_account
+        where  id = #{id} 
+    </select>
+    <select id="findMerchantPrepayAccount" resultMap="BaseResultMap">
+        select mpa.*
+        from merchant_prepay_account mpa
+        join token t on t.id = mpa.token_id and t.network_id = #{networkId} and t.name = #{payCurrency} AND mpa.merchant_id = #{merchantId}
+    </select>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        delete from merchant_prepay_account
+        where  id = #{id} 
+    </delete>
+    <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.MerchantPrepayAccount" useGeneratedKeys="true">
+        insert into merchant_prepay_account
+        ( id,merchant_id,token_id,prepay_address,create_time,update_time)
+        values (#{id},#{merchantId},#{tokenId},#{prepayAddress},#{createTime},#{updateTime})
+    </insert>
+    <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.MerchantPrepayAccount" useGeneratedKeys="true">
+        insert into merchant_prepay_account
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="id != null">id,</if>
+                <if test="merchantId != null">merchant_id,</if>
+                <if test="tokenId != null">token_id,</if>
+                <if test="prepayAddress != null">prepay_address,</if>
+                <if test="createTime != null">create_time,</if>
+                <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test="id != null">#{id},</if>
+                <if test="merchantId != null">#{merchantId},</if>
+                <if test="tokenId != null">#{tokenId},</if>
+                <if test="prepayAddress != null">#{prepayAddress},</if>
+                <if test="createTime != null">#{createTime},</if>
+                <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+    <update id="updateByPrimaryKeySelective" parameterType="com.topos.esim.dao.entity.MerchantPrepayAccount">
+        update merchant_prepay_account
+        <set>
+                <if test="merchantId != null">
+                    merchant_id = #{merchantId},
+                </if>
+                <if test="tokenId != null">
+                    token_id = #{tokenId},
+                </if>
+                <if test="prepayAddress != null">
+                    prepay_address = #{prepayAddress},
+                </if>
+                <if test="createTime != null">
+                    create_time = #{createTime},
+                </if>
+                <if test="updateTime != null">
+                    update_time = #{updateTime},
+                </if>
+        </set>
+        where   id = #{id} 
+    </update>
+    <update id="updateByPrimaryKey" parameterType="com.topos.esim.dao.entity.MerchantPrepayAccount">
+        update merchant_prepay_account
+        set 
+            merchant_id =  #{merchantId},
+            token_id =  #{tokenId},
+            prepay_address =  #{prepayAddress},
+            create_time =  #{createTime},
+            update_time =  #{updateTime}
+        where   id = #{id} 
+    </update>
+</mapper>

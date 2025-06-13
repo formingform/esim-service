@@ -71,7 +71,6 @@ public class EsimServiceApplication implements ApplicationRunner {
         if (JUnitTestUtils.isRunningTest()) {
             return;
         }
-        notifyService.notifyCaller();
         blockSyncService.startSync();
     }
 }

@@ -1,8 +1,10 @@
 package com.topos.esim.api.task;
 
 import com.topos.esim.common.exception.BizException;
+import com.topos.esim.dao.entity.EsimProduct;
 import com.topos.esim.dao.entity.Orders;
 import com.topos.esim.service.OrderService;
+import com.topos.esim.service.ProductService;
 import com.topos.esim.service.openapi.OpenApiService;
 import com.topos.esim.service.openapi.request.CreateEsimOrderRequest;
 import com.topos.esim.service.openapi.request.OrderLine;
@@ -21,6 +23,10 @@ public class SubmitChannelTask {
     @Resource
     private OrderService orderService;
 
+
+    @Resource
+    private ProductService productService;
+
     @Resource
     private OpenApiService openApiService;
 
@@ -28,7 +34,7 @@ public class SubmitChannelTask {
     public void submitChannel() {
 
         log.debug("开始SubmitChannelTask");
-        List<Orders> ordersList = orderService.listByStatus(Orders.Status.PREPAID, Orders.Status.SUBMIT_FAIL);
+        List<Orders> ordersList = orderService.listByStatus(Orders.Status.PREPAY_SUCCESS, Orders.Status.SUBMIT_FAIL);
 
         log.debug("一共有：{}订单需要提交到充值服务", ordersList.size());
         if(ordersList.isEmpty()) {
@@ -40,13 +46,15 @@ public class SubmitChannelTask {
         for(Orders orders : ordersList){
             try {
 
+                EsimProduct esimProduct = productService.findEsimProductByProductId(orders.getProductId());
+
                 CreateEsimOrderRequest request = new CreateEsimOrderRequest();
                 request.setCustomer_order_ref(String.valueOf(orders.getId()));
                 request.setPayment_method("prepaid");
 
                 OrderLine orderLine = new OrderLine();
                 orderLine.setCustomer_order_line_ref(String.valueOf(orders.getId()));
-                orderLine.setProduct_code(orders.getVariantCode());
+                orderLine.setProduct_code(esimProduct.getOriginVariantCode());
                 orderLine.setProduct_uom_qty(orders.getQty());
 
                 request.setOrder_lines(Collections.singletonList(orderLine));
@@ -54,11 +62,8 @@ public class SubmitChannelTask {
 
                 CreatePurchaseOrderResponse response = openApiService.createPurchaseOrder(request);
 
-                orders.setCurrency(response.getCurrency());
-                orders.setAmount(response.getAmount_total());
+                orders.setSupplyAmount(response.getAmount_total());
                 orders.setStatus(Orders.Status.SUBMIT_SUCCESS);
-
-                //todo; 增加order_qrcode表记录，状态是generating
 
                 submitList.add(orders);
             }catch (BizException e){

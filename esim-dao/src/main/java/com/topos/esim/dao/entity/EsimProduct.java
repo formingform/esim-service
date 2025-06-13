@@ -2,6 +2,8 @@ package com.topos.esim.dao.entity;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
+
 import lombok.Data;
 
 /**
@@ -13,7 +15,7 @@ public class EsimProduct extends BaseDomain {
     /**
      * ID
      */
-    private Integer id;
+    private Long id;
 
     /**
      * 自己生成的UUID
@@ -84,4 +86,7 @@ public class EsimProduct extends BaseDomain {
      * 更新时间
      */
     private LocalDateTime updateTime;
+
+
+    private List<ProductCountry> productCountryList;
 }

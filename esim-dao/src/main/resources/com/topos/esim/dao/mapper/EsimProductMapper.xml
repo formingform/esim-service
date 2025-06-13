@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.topos.esim.dao.mapper.EsimProductMapper">
+
+    <resultMap id="BaseResultMap" type="com.topos.esim.dao.entity.EsimProduct">
+            <id property="id" column="id" />
+            <result property="productCode" column="product_code" />
+            <result property="supplierId" column="supplier_id" />
+            <result property="originVariantCode" column="origin_variant_code" />
+            <result property="productName" column="product_name" />
+            <result property="supplyPrice" column="supply_price" />
+            <result property="currency" column="currency" />
+            <result property="days" column="days" />
+            <result property="planType" column="plan_type" />
+            <result property="dataSize" column="data_size" />
+            <result property="mcc" column="mcc" />
+            <result property="throttledSpeed" column="throttled_speed" />
+            <result property="offShelve" column="off_shelve" />
+            <result property="createTime" column="create_time" />
+            <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,product_code,supplier_id,origin_variant_code,product_name,supply_price,
+        currency,days,plan_type,data_size,mcc,
+        throttled_speed,off_shelve,create_time,update_time
+    </sql>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from esim_product
+        where  id = #{id} 
+    </select>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        delete from esim_product
+        where  id = #{id} 
+    </delete>
+    <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.EsimProduct" useGeneratedKeys="true">
+        insert into esim_product
+        ( id,product_code,supplier_id,origin_variant_code,product_name,supply_price,
+        currency,days,plan_type,data_size,mcc,
+        throttled_speed,off_shelve,create_time,update_time)
+        values (#{id},#{productCode},#{supplierId},#{originVariantCode},#{productName},#{supplyPrice},
+        #{currency},#{days},#{planType},#{dataSize},#{mcc},
+        #{throttledSpeed},#{offShelve},#{createTime},#{updateTime})
+    </insert>
+    <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.EsimProduct" useGeneratedKeys="true">
+        insert into esim_product
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="id != null">id,</if>
+                <if test="productCode != null">product_code,</if>
+                <if test="supplierId != null">supplier_id,</if>
+                <if test="originVariantCode != null">origin_variant_code,</if>
+                <if test="productName != null">product_name,</if>
+                <if test="supplyPrice != null">supply_price,</if>
+                <if test="currency != null">currency,</if>
+                <if test="days != null">days,</if>
+                <if test="planType != null">plan_type,</if>
+                <if test="dataSize != null">data_size,</if>
+                <if test="mcc != null">mcc,</if>
+                <if test="throttledSpeed != null">throttled_speed,</if>
+                <if test="offShelve != null">off_shelve,</if>
+                <if test="createTime != null">create_time,</if>
+                <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test="id != null">#{id},</if>
+                <if test="productCode != null">#{productCode},</if>
+                <if test="supplierId != null">#{supplierId},</if>
+                <if test="originVariantCode != null">#{originVariantCode},</if>
+                <if test="productName != null">#{productName},</if>
+                <if test="supplyPrice != null">#{supplyPrice},</if>
+                <if test="currency != null">#{currency},</if>
+                <if test="days != null">#{days},</if>
+                <if test="planType != null">#{planType},</if>
+                <if test="dataSize != null">#{dataSize},</if>
+                <if test="mcc != null">#{mcc},</if>
+                <if test="throttledSpeed != null">#{throttledSpeed},</if>
+                <if test="offShelve != null">#{offShelve},</if>
+                <if test="createTime != null">#{createTime},</if>
+                <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+    <update id="updateByPrimaryKeySelective" parameterType="com.topos.esim.dao.entity.EsimProduct">
+        update esim_product
+        <set>
+                <if test="productCode != null">
+                    product_code = #{productCode},
+                </if>
+                <if test="supplierId != null">
+                    supplier_id = #{supplierId},
+                </if>
+                <if test="originVariantCode != null">
+                    origin_variant_code = #{originVariantCode},
+                </if>
+                <if test="productName != null">
+                    product_name = #{productName},
+                </if>
+                <if test="supplyPrice != null">
+                    supply_price = #{supplyPrice},
+                </if>
+                <if test="currency != null">
+                    currency = #{currency},
+                </if>
+                <if test="days != null">
+                    days = #{days},
+                </if>
+                <if test="planType != null">
+                    plan_type = #{planType},
+                </if>
+                <if test="dataSize != null">
+                    data_size = #{dataSize},
+                </if>
+                <if test="mcc != null">
+                    mcc = #{mcc},
+                </if>
+                <if test="throttledSpeed != null">
+                    throttled_speed = #{throttledSpeed},
+                </if>
+                <if test="offShelve != null">
+                    off_shelve = #{offShelve},
+                </if>
+                <if test="createTime != null">
+                    create_time = #{createTime},
+                </if>
+                <if test="updateTime != null">
+                    update_time = #{updateTime},
+                </if>
+        </set>
+        where   id = #{id} 
+    </update>
+    <update id="updateByPrimaryKey" parameterType="com.topos.esim.dao.entity.EsimProduct">
+        update esim_product
+        set 
+            product_code =  #{productCode},
+            supplier_id =  #{supplierId},
+            origin_variant_code =  #{originVariantCode},
+            product_name =  #{productName},
+            supply_price =  #{supplyPrice},
+            currency =  #{currency},
+            days =  #{days},
+            plan_type =  #{planType},
+            data_size =  #{dataSize},
+            mcc =  #{mcc},
+            throttled_speed =  #{throttledSpeed},
+            off_shelve =  #{offShelve},
+            create_time =  #{createTime},
+            update_time =  #{updateTime}
+        where   id = #{id} 
+    </update>
+</mapper>

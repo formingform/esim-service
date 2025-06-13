@@ -12,12 +12,12 @@ public class OrderPlan extends BaseDomain {
     /**
      * ID
      */
-    private Integer id;
+    private Long id;
 
     /**
      * orders.id
      */
-    private Integer orderId;
+    private Long orderId;
 
     /**
      * 套餐编号
@@ -27,17 +27,17 @@ public class OrderPlan extends BaseDomain {
     /**
      * 购买时间(0时区)。example: 2025-04-13 16:42:01
      */
-    private LocalDateTime buyDate;
+    private String buyDate;
 
     /**
      * 购买时间(0时区)。example: 2025-04-13 16:42:01
      */
-    private LocalDateTime activeTime;
+    private String activeTime;
 
     /**
      * 购买时间(0时区)。example: 2025-04-13 16:42:01
      */
-    private LocalDateTime expiryTime;
+    private String expiryTime;
 
     /**
      * 总流量(MB)

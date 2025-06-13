@@ -63,15 +63,23 @@ mybatis:
   type-aliases-package: com.topos.esim.dao.entity
 
 
+
+# 向供应商提交订单
 SubmitChannelTask:
   initDelay: 2000
   fixedDelay: 2000
 
+# 从供应商查询订单状态
 QueryChannelTask:
   initDelay: 30000
   fixedDelay: 30000
 
+# 根据供应商订单状态，调用充值合约的结算/退款接口
 CallbackContractTask:
   initDelay: 4000
   fixedDelay: 2000
 
+# 主动push通知商户订单的状态
+OrderStatusNotifyTask:
+  initDelay: 1000
+  fixedDelay: 500

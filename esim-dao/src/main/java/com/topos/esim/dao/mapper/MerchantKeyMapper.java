@@ -1,6 +1,7 @@
 package com.topos.esim.dao.mapper;
 
 import com.topos.esim.dao.entity.MerchantKey;
+import org.apache.ibatis.annotations.Param;
 
 /**
 * @author joey
@@ -22,4 +23,5 @@ public interface MerchantKeyMapper {
 
     int updateByPrimaryKey(MerchantKey record);
 
+    MerchantKey findMerchantKeyByMerchantId(@Param("merchantId") String merchantId);
 }

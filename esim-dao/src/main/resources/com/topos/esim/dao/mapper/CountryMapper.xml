@@ -15,14 +15,15 @@
         id,country_code,country_name,alias
     </sql>
 
-    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List" />
         from country
         where  id = #{id} 
     </select>
 
-    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
         delete from country
         where  id = #{id} 
     </delete>
@@ -69,4 +70,28 @@
             alias =  #{alias}
         where   id = #{id} 
     </update>
+
+
+    <select id="listCountryByMerchantId" resultMap="BaseResultMap">
+        select c.*
+        from country c
+        join product_country pc on c.`country_code` = pc.country_code
+        join merchant_product mp on mp.merchant_id = #{merchantId} and pc.product_id = mp.product_id and mp.off_shelve = false
+    </select>
+    <select id="listCountryByMerchantIdCount" resultType="java.lang.Integer">
+        select count(c.id)
+        from country c
+        join product_country pc on c.`country_code` = pc.country_code
+        join merchant_product mp on mp.merchant_id = #{merchantId} and pc.product_id = mp.product_id and mp.off_shelve = false
+    </select>
+    <select id="listCountryByCountryCode" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from country
+        WHERE `country_code` IN
+        <foreach collection="array" item="countryCode" index="index" open="(" close=")" separator=",">
+            #{countryCode}
+        </foreach>
+
+    </select>
 </mapper>

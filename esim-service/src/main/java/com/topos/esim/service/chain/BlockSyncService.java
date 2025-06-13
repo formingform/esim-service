@@ -1,7 +1,7 @@
 package com.topos.esim.service.chain;
 
 
-import com.topos.esim.common.SysConfig;
+import com.topos.esim.common.SystemConfig;
 import com.topos.esim.dao.entity.Network;
 import com.topos.esim.service.NetworkService;
 import com.topos.esim.service.chain.util.Web3jClient;
@@ -35,7 +35,7 @@ public class BlockSyncService {
     @Resource
     private Web3jClient web3jClient;
     @Autowired
-    private SysConfig sysConfig;
+    private SystemConfig systemConfig;
 
     /*@Async
     public void startSync() throws Exception {
@@ -138,7 +138,7 @@ public class BlockSyncService {
 
     public void startSync(){
 
-        Network network = web3jClient.getNetWorkById(sysConfig.getChainNetworkId());
+        Network network = web3jClient.getNetWorkById(systemConfig.getNetworkId());
         //Network network = networkService.findAllCompatibilityEth().get(0);
 
         long startBlockNumber = network.getSyncBlockNumber() + 1;

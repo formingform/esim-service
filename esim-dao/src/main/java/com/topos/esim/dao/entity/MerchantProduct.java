@@ -12,7 +12,7 @@ public class MerchantProduct extends BaseDomain {
     /**
      * id
      */
-    private Integer id;
+    private Long id;
 
     /**
      * 商户ID
@@ -22,7 +22,7 @@ public class MerchantProduct extends BaseDomain {
     /**
      * esim_product.id
      */
-    private Integer productId;
+    private Long productId;
 
     /**
      * 商品类别, 目前固定：esim
@@ -38,4 +38,8 @@ public class MerchantProduct extends BaseDomain {
      * 产品下架,为true时表示商户不再支持售卖此产品
      */
     private Integer offShelve;
+
+
+    private EsimProduct esimProduct;
+
 }

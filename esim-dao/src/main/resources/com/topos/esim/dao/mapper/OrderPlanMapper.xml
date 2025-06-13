@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.topos.esim.dao.mapper.OrderPlanMapper">
+
+    <resultMap id="BaseResultMap" type="com.topos.esim.dao.entity.OrderPlan">
+            <id property="id" column="id" />
+            <result property="orderId" column="order_id" />
+            <result property="planId" column="plan_id" />
+            <result property="buyDate" column="buy_date" />
+            <result property="activeTime" column="active_time" />
+            <result property="expiryTime" column="expiry_time" />
+            <result property="dataSize" column="data_size" />
+            <result property="usedSize" column="used_size" />
+            <result property="leftoverSize" column="leftover_size" />
+            <result property="planState" column="plan_state" />
+            <result property="createTime" column="create_time" />
+            <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,order_id,plan_id,buy_date,active_time,expiry_time,
+        data_size,used_size,leftover_size,plan_state,create_time,
+        update_time
+    </sql>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from order_plan
+        where  id = #{id} 
+    </select>
+    <select id="findOrderPlan" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from order_plan
+        where  order_id = #{orderId}
+    </select>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        delete from order_plan
+        where  id = #{id} 
+    </delete>
+    <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.OrderPlan" useGeneratedKeys="true">
+        insert into order_plan
+        ( id,order_id,plan_id,buy_date,active_time,expiry_time,
+        data_size,used_size,leftover_size,plan_state,create_time,
+        update_time)
+        values (#{id},#{orderId},#{planId},#{buyDate},#{activeTime},#{expiryTime},
+        #{dataSize},#{usedSize},#{leftoverSize},#{planState},#{createTime},
+        #{updateTime})
+    </insert>
+    <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.OrderPlan" useGeneratedKeys="true">
+        insert into order_plan
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="id != null">id,</if>
+                <if test="orderId != null">order_id,</if>
+                <if test="planId != null">plan_id,</if>
+                <if test="buyDate != null">buy_date,</if>
+                <if test="activeTime != null">active_time,</if>
+                <if test="expiryTime != null">expiry_time,</if>
+                <if test="dataSize != null">data_size,</if>
+                <if test="usedSize != null">used_size,</if>
+                <if test="leftoverSize != null">leftover_size,</if>
+                <if test="planState != null">plan_state,</if>
+                <if test="createTime != null">create_time,</if>
+                <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test="id != null">#{id},</if>
+                <if test="orderId != null">#{orderId},</if>
+                <if test="planId != null">#{planId},</if>
+                <if test="buyDate != null">#{buyDate},</if>
+                <if test="activeTime != null">#{activeTime},</if>
+                <if test="expiryTime != null">#{expiryTime},</if>
+                <if test="dataSize != null">#{dataSize},</if>
+                <if test="usedSize != null">#{usedSize},</if>
+                <if test="leftoverSize != null">#{leftoverSize},</if>
+                <if test="planState != null">#{planState},</if>
+                <if test="createTime != null">#{createTime},</if>
+                <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+    <update id="updateByPrimaryKeySelective" parameterType="com.topos.esim.dao.entity.OrderPlan">
+        update order_plan
+        <set>
+                <if test="orderId != null">
+                    order_id = #{orderId},
+                </if>
+                <if test="planId != null">
+                    plan_id = #{planId},
+                </if>
+                <if test="buyDate != null">
+                    buy_date = #{buyDate},
+                </if>
+                <if test="activeTime != null">
+                    active_time = #{activeTime},
+                </if>
+                <if test="expiryTime != null">
+                    expiry_time = #{expiryTime},
+                </if>
+                <if test="dataSize != null">
+                    data_size = #{dataSize},
+                </if>
+                <if test="usedSize != null">
+                    used_size = #{usedSize},
+                </if>
+                <if test="leftoverSize != null">
+                    leftover_size = #{leftoverSize},
+                </if>
+                <if test="planState != null">
+                    plan_state = #{planState},
+                </if>
+                <if test="createTime != null">
+                    create_time = #{createTime},
+                </if>
+                <if test="updateTime != null">
+                    update_time = #{updateTime},
+                </if>
+        </set>
+        where   id = #{id} 
+    </update>
+    <update id="updateByPrimaryKey" parameterType="com.topos.esim.dao.entity.OrderPlan">
+        update order_plan
+        set 
+            order_id =  #{orderId},
+            plan_id =  #{planId},
+            buy_date =  #{buyDate},
+            active_time =  #{activeTime},
+            expiry_time =  #{expiryTime},
+            data_size =  #{dataSize},
+            used_size =  #{usedSize},
+            leftover_size =  #{leftoverSize},
+            plan_state =  #{planState},
+            create_time =  #{createTime},
+            update_time =  #{updateTime}
+        where   id = #{id} 
+    </update>
+</mapper>

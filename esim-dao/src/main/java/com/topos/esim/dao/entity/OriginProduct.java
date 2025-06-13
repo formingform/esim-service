@@ -21,7 +21,7 @@ public class OriginProduct extends BaseDomain {
      * id
      */
     @Schema(title = "记录id", description = "记录id", example = "1")
-    private Integer id;
+    private Long id;
 
     /**
      * 产品名称

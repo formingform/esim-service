@@ -1,20 +1,25 @@
 package com.topos.esim.service;
 
-import com.alibaba.fastjson2.JSON;
-import com.topos.esim.common.pojo.OrderResult;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.topos.esim.common.CipherUtils;
+import com.topos.esim.common.SystemConfig;
+import com.topos.esim.dao.entity.MerchantKey;
 import com.topos.esim.dao.entity.Orders;
+import com.topos.esim.dao.entity.RichOrders;
 import com.topos.esim.dao.mapper.OrdersMapper;
+import com.topos.esim.dao.mapper.OrdersResultNotifyMapper;
+import com.topos.esim.service.pojo.OrderStatusPojo;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 @Slf4j
 @Component
@@ -24,73 +29,108 @@ public class NotifyService {
 
 
     @Resource
+    private OrdersResultNotifyMapper ordersResultNotifyMapper;
+
+
+    @Resource
     private RestTemplate restTemplate;
+    @Autowired
+    private MerchantService merchantService;
+    @Autowired
+    private SystemConfig systemConfig;
 
-    //需要配置spring.task.execution.pool
-    @Async
-    public void notifyCaller(){
-        /*List<Orders> tobeNotfidyList = ordersMapper.list4notify();
-        this.doNotify(tobeNotfidyList);*/
+
+    public RichOrders findRichOrderWithQrCodeAndLatestStatus(String merchantId, String merchantOrderRef) {
+        return ordersMapper.findRichOrderWithQrCodeAndLatestStatus(merchantId, merchantOrderRef);
     }
 
 
-    //需要配置spring.task.execution.pool
-    @Async
-    public void notifyCaller(List<String> finishSuccessContractOrderIdList, List<String> prepayFailTxHashList,  List<String> settleFailTxHashList, List<String> refundFailTxHashList){
-        if(finishSuccessContractOrderIdList.isEmpty() && prepayFailTxHashList.isEmpty() && settleFailTxHashList.isEmpty() && refundFailTxHashList.isEmpty() ) {
-           return;
-        }
-
-        /*List<Orders> tobeNotfidyList = new ArrayList<>();
-
-        if(!finishSuccessContractOrderIdList.isEmpty()) {
-            tobeNotfidyList.addAll(ordersMapper.list4notifyFinishSuccess(finishSuccessContractOrderIdList));
-        }
-
-        if(!prepayFailTxHashList.isEmpty()) {
-            tobeNotfidyList.addAll(ordersMapper.list4notifyPrepayFail(prepayFailTxHashList));
-        }
-
-
-        if(!settleFailTxHashList.isEmpty()) {
-            tobeNotfidyList.addAll(ordersMapper.list4notifySettleFail(settleFailTxHashList));
-        }
-
-        if(!refundFailTxHashList.isEmpty()) {
-            tobeNotfidyList.addAll(ordersMapper.list4notifyRefundFail(refundFailTxHashList));
-        }
-*/
-        //this.doNotify(tobeNotfidyList);
+    public List<RichOrders> listRichOrderWithQrCodeAndLatestStatusToNotify() {
+        return ordersMapper.listRichOrderWithQrCodeAndLatestStatusToNotify();
     }
 
+    public void notifyMerchant(List<RichOrders> richOrderList){
+        richOrderList.sort(
+                Comparator
+                        .comparing(Orders::getMerchantId)
+                        .thenComparing(Orders::getCallbackUrl)
+        );
 
-    private void doNotify(List<Orders> tobeNotfidyList){
-        if(!tobeNotfidyList.isEmpty()) {
-            log.debug("共有：{}记录需要通知回调", tobeNotfidyList.size());
-            // 设置请求头
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
+        String curMerchantId = "";
+        MerchantKey curMerchantKey = null;
+        String curCallbackUrl = "";
 
-            List<Orders> notifiedList = new ArrayList<>();
+        List<RichOrders> groupedOrderList = new ArrayList<>();
 
-            tobeNotfidyList.parallelStream().forEach(order -> {
-                OrderResult result = Converter.convert2OrderResult(order);
-                // 创建请求实体
-                HttpEntity<OrderResult> request = new HttpEntity<>(result, headers);
-                String url = (String)order.getField("callbackUrl");
-                try {
-                    String response = restTemplate.postForObject(url, request, String.class);
-                    log.debug("回调通知成功,URL:{}, data:{}, 响应：{}", url, JSON.toJSONString(result), response);
-                    notifiedList.add(order);
-                }catch (Exception e){
-                    log.error("回调通知失败,URL:{}, data:{}", url, JSON.toJSONString(result), e);
+        for(RichOrders richOrder : richOrderList){
+            if(curMerchantId.equals(richOrder.getMerchantId())){
+                if(curCallbackUrl.equals(richOrder.getCallbackUrl())){
+                    groupedOrderList.add(richOrder);
+                }else{
+                    this.notifyMerchantGroupedOrders(groupedOrderList, curMerchantKey, curCallbackUrl);
+
+                    groupedOrderList.clear();
+                    groupedOrderList.add(richOrder);
+
+                    curCallbackUrl = richOrder.getCallbackUrl();
                 }
-            });
+            }else{
+                this.notifyMerchantGroupedOrders(groupedOrderList, curMerchantKey, curCallbackUrl);
 
-            /*if(!notifiedList.isEmpty() ) {
-                ordersMapper.batchUpdate4notify(notifiedList);
-            }*/
+                groupedOrderList.clear();
+                groupedOrderList.add(richOrder);
+
+                curMerchantId = richOrder.getMerchantId();
+                curCallbackUrl = richOrder.getCallbackUrl();
+                curMerchantKey = merchantService.findMerchantKeyByMerchantId(curMerchantId);
+            }
         }
+
+        this.notifyMerchantGroupedOrders(groupedOrderList, curMerchantKey, curCallbackUrl);
+
+    }
+
+
+    public void notifyMerchantGroupedOrders(List<RichOrders> richOrderList, MerchantKey merchantKey, String callbackUrl) {
+        if(richOrderList == null || richOrderList.isEmpty()){
+            return;
+        }
+
+        List<OrderStatusPojo> orderStatusPojoList = richOrderList.stream().map(OrderStatusPojo::convertFromDynamicFields).toList();
+        ObjectMapper mapper = new ObjectMapper();
+
+        try {
+            String jsonText = mapper.writeValueAsString(orderStatusPojoList);
+            String signBase64 = CipherUtils.signByPrivateKey(jsonText, CipherUtils.decryptByDES(merchantKey.getEsimPrivateKey(), systemConfig.getDesPasswordForRsaPrivateKey()));
+
+
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON_UTF8);
+            headers.set("signature", signBase64);
+
+            HttpEntity<List<OrderStatusPojo>> request = new HttpEntity<>(orderStatusPojoList, headers);
+
+
+            String response = restTemplate.postForObject(callbackUrl, request, String.class);
+            log.debug("回调通知成功,URL:{}, data:{}, 响应：{}", callbackUrl, jsonText, response);
+
+            this.updateOrderNotifyResult(richOrderList);
+        }catch (Exception e){
+            log.error("回调通知失败,URL:{}", callbackUrl, e);
+        }
+     }
+
+    @Transactional
+    public void updateOrderNotifyResult(List<RichOrders> richOrderList){
+        for (RichOrders richOrder : richOrderList) {
+            updateOrderNotifyResult(richOrder);
+        }
+    }
+
+    @Transactional
+    public void updateOrderNotifyResult(RichOrders richOrder){
+        ordersResultNotifyMapper.updateByOrderIdAndMaxNotifyId(richOrder.getId(), richOrder.getMaxNotifyId());
     }
 
 }

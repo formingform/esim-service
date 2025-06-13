@@ -11,32 +11,33 @@
             <result property="chainId" column="chain_id" />
             <result property="symbol" column="symbol" />
             <result property="syncBlockNumber" column="sync_block_number" />
+            <result property="topupContract" column="topup_contract" />
             <result property="createTime" column="create_time" />
             <result property="updateTime" column="update_time" />
     </resultMap>
 
     <sql id="Base_Column_List">
         id,name,http_rpc,chain_id,symbol,sync_block_number,
-        create_time,update_time
+        topup_contract,create_time,update_time
     </sql>
 
-    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List" />
         from network
         where  id = #{id} 
     </select>
 
-    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
         delete from network
         where  id = #{id} 
     </delete>
     <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.Network" useGeneratedKeys="true">
         insert into network
         ( id,name,http_rpc,chain_id,symbol,sync_block_number,
-        create_time,update_time)
+        topup_contract,create_time,update_time)
         values (#{id},#{name},#{httpRpc},#{chainId},#{symbol},#{syncBlockNumber},
-        #{createTime},#{updateTime})
+        #{topupContract},#{createTime},#{updateTime})
     </insert>
     <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.Network" useGeneratedKeys="true">
         insert into network
@@ -47,6 +48,7 @@
                 <if test="chainId != null">chain_id,</if>
                 <if test="symbol != null">symbol,</if>
                 <if test="syncBlockNumber != null">sync_block_number,</if>
+                <if test="topupContract != null">topup_contract,</if>
                 <if test="createTime != null">create_time,</if>
                 <if test="updateTime != null">update_time,</if>
         </trim>
@@ -57,6 +59,7 @@
                 <if test="chainId != null">#{chainId},</if>
                 <if test="symbol != null">#{symbol},</if>
                 <if test="syncBlockNumber != null">#{syncBlockNumber},</if>
+                <if test="topupContract != null">#{topupContract},</if>
                 <if test="createTime != null">#{createTime},</if>
                 <if test="updateTime != null">#{updateTime},</if>
         </trim>
@@ -79,6 +82,9 @@
                 <if test="syncBlockNumber != null">
                     sync_block_number = #{syncBlockNumber},
                 </if>
+                <if test="topupContract != null">
+                    topup_contract = #{topupContract},
+                </if>
                 <if test="createTime != null">
                     create_time = #{createTime},
                 </if>
@@ -96,8 +102,32 @@
             chain_id =  #{chainId},
             symbol =  #{symbol},
             sync_block_number =  #{syncBlockNumber},
+            topup_contract =  #{topupContract},
             create_time =  #{createTime},
             update_time =  #{updateTime}
         where   id = #{id} 
     </update>
+
+
+    <select id="listAll" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from network
+    </select>
+    <select id="findById" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from network
+        where id = #{id,jdbcType=INTEGER}
+    </select>
+
+    <update id="updateSyncBlockNumber">
+        update network
+        set
+            sync_block_number =  #{dbBlock,jdbcType=DECIMAL}
+        where
+            id = #{id,jdbcType=INTEGER}
+    </update>
+
+
 </mapper>

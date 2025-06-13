@@ -1,7 +1,8 @@
 package com.topos.esim.service.chain.impl;
 
-import com.topos.esim.common.SysConfig;
+import com.topos.esim.common.SystemConfig;
 import com.topos.esim.common.config.KmsConfig;
+import com.topos.esim.common.exception.BizException;
 import com.topos.esim.common.exception.SendTxFailed;
 import com.topos.esim.dao.entity.Network;
 import com.topos.esim.service.WalletTransactionService;
@@ -40,7 +41,7 @@ import java.util.List;
 public class ReusableStandardCollateralPaymentContractImpl implements ReusableStandardCollateralPaymentContract {
 
     @Resource
-    private SysConfig sysConfig;
+    private SystemConfig systemConfig;
 
     @Resource
     private KmsConfig kmsConfig;
@@ -80,10 +81,10 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
         String systemKmsAddress = kmsConfig.getKmsAccount(KmsConfig.KmsAccountNames.system.name()).getAddress();
 
 
-        Network network = web3jClient.getNetworkMap().get(sysConfig.getChainNetworkId());
+        Network network = web3jClient.getNetworkMap().get(systemConfig.getNetworkId());
         long chainId = network.getChainId();
 
-        long txNonce = walletTransactionService.getNonce(systemKmsAddress, sysConfig.getChainNetworkId());
+        long txNonce = walletTransactionService.getNonce(systemKmsAddress, systemConfig.getNetworkId());
 
 
         UnsignedTransaction unsignedTransaction = this.getCreateUnsignedTransaction(BigInteger.valueOf(txNonce),
@@ -108,14 +109,14 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
         //发送交易(交易结果在监听事件中处理)
         EthSendTransaction ethSendTransaction = null;
         try {
-            ethSendTransaction = web3jClient.getWeb3j(sysConfig.getChainNetworkId()).ethSendRawTransaction(signedTransaction).sendAsync().get();
+            ethSendTransaction = web3jClient.getWeb3j(systemConfig.getNetworkId()).ethSendRawTransaction(signedTransaction).sendAsync().get();
         } catch (Exception e) {
             log.error("调用充值合约的create方法出错", e);
-            throw new SendTxFailed("调用充值合约的create方法出错");
+            throw new BizException("call topup contract error");
         }
         if (ethSendTransaction.hasError()) {
             log.error("调用充值合约的create方法出错, txHash:{}, errMessage:{}", ethSendTransaction.getTransactionHash(), ethSendTransaction.getError().getMessage());
-            throw new SendTxFailed("调用充值合约的create方法出错");
+            throw new BizException("call topup contract error");
         }
 
         return ethSendTransaction.getTransactionHash();
@@ -130,13 +131,13 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
      */
     @Override
     public String complete(String contractOrderId, String recipient, BigInteger amount) {
-        Network network = web3jClient.getNetworkMap().get(sysConfig.getChainNetworkId());
+        Network network = web3jClient.getNetworkMap().get(systemConfig.getNetworkId());
 
         String systemKmsKeyId = kmsConfig.getKmsAccount(KmsConfig.KmsAccountNames.system.name()).getKeyId();
         String systemKmsAddress = kmsConfig.getKmsAccount(KmsConfig.KmsAccountNames.system.name()).getAddress();
 
-        long nonce = walletTransactionService.getNonce(systemKmsAddress, sysConfig.getChainNetworkId());
-        long chainId = web3jClient.getNetworkMap().get(sysConfig.getChainNetworkId()).getChainId();
+        long nonce = walletTransactionService.getNonce(systemKmsAddress, systemConfig.getNetworkId());
+        long chainId = web3jClient.getNetworkMap().get(systemConfig.getNetworkId()).getChainId();
 
         UnsignedTransaction unsignedTransaction = this.getCompleteUnsignedTransaction(BigInteger.valueOf(nonce),
                 kmsConfig.getGasPrice(), kmsConfig.getGasLimit(), contractOrderId, recipient, amount, chainId, network.getTopupContract());
@@ -157,7 +158,7 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
         //发送交易(交易结果在监听事件中处理)
         EthSendTransaction ethSendTransaction = null;
         try {
-            ethSendTransaction = web3jClient.getWeb3j(sysConfig.getChainNetworkId()).ethSendRawTransaction(signedTransaction).sendAsync().get();
+            ethSendTransaction = web3jClient.getWeb3j(systemConfig.getNetworkId()).ethSendRawTransaction(signedTransaction).sendAsync().get();
         } catch (Exception e) {
             log.error("调用充值合约的complete方法出错", e);
             throw new SendTxFailed("调用充值合约的complete方法出错");
@@ -175,13 +176,13 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
      */
     @Override
     public String cancel(String contractOrderId) {
-        Network network = web3jClient.getNetworkMap().get(sysConfig.getChainNetworkId());
+        Network network = web3jClient.getNetworkMap().get(systemConfig.getNetworkId());
         String systemKmsKeyId = kmsConfig.getKmsAccount(KmsConfig.KmsAccountNames.system.name()).getKeyId();
         String systemKmsAddress = kmsConfig.getKmsAccount(KmsConfig.KmsAccountNames.system.name()).getAddress();
 
 
-        long nonce = walletTransactionService.getNonce(systemKmsAddress, sysConfig.getChainNetworkId());
-        long chainId = web3jClient.getNetworkMap().get(sysConfig.getChainNetworkId()).getChainId();
+        long nonce = walletTransactionService.getNonce(systemKmsAddress, systemConfig.getNetworkId());
+        long chainId = web3jClient.getNetworkMap().get(systemConfig.getNetworkId()).getChainId();
 
         UnsignedTransaction unsignedTransaction = this.getCancelUnsignedTransaction(BigInteger.valueOf(nonce),
                 kmsConfig.getGasPrice(), kmsConfig.getGasLimit(), contractOrderId, chainId, network.getTopupContract());
@@ -201,7 +202,7 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
         //发送交易(交易结果在监听事件中处理)
         EthSendTransaction ethSendTransaction = null;
         try {
-            ethSendTransaction = web3jClient.getWeb3j(sysConfig.getChainNetworkId()).ethSendRawTransaction(signedTransaction).sendAsync().get();
+            ethSendTransaction = web3jClient.getWeb3j(systemConfig.getNetworkId()).ethSendRawTransaction(signedTransaction).sendAsync().get();
         } catch (Exception e) {
             log.error("调用充值合约的cancel方法出错", e);
             throw new SendTxFailed("调用充值合约的cancel方法出错");

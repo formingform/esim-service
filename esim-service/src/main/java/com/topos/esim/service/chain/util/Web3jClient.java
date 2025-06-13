@@ -1,6 +1,6 @@
 package com.topos.esim.service.chain.util;
 
-import com.topos.esim.common.SysConfig;
+import com.topos.esim.common.SystemConfig;
 import com.topos.esim.dao.entity.Network;
 import com.topos.esim.service.chain.enums.CodeEnum;
 import com.topos.esim.service.chain.enums.Web3jProtocolEnum;
@@ -50,7 +50,7 @@ import java.util.stream.Collectors;
 public class Web3jClient {
 
     @Resource
-    private SysConfig sysConfig;
+    private SystemConfig systemConfig;
     @Getter
     private Map<Integer, Network> networkMap = new ConcurrentHashMap<>();
 
@@ -259,25 +259,6 @@ public class Web3jClient {
         }
     }
 
-    /**
-     * 获取交易的回执, 重试6次，每次重试间隔2秒
-     *
-     * @param netWorkId
-     * @param hash
-     * @return
-     */
-    public Optional<TransactionReceipt> waitTransactionReceipt(Integer netWorkId, String hash) {
-        TransactionReceiptProcessor receiptProcessor = new PollingTransactionReceiptProcessor(
-                getWeb3j(netWorkId),
-                2000,
-                sysConfig.getCallChainReceiptTimes());
-        try {
-            return Optional.ofNullable(receiptProcessor.waitForTransactionReceipt(hash));
-        } catch (Exception e) {
-            log.error("wait transaction receipt", e);
-            return Optional.empty();
-        }
-    }
 
     public Optional<org.web3j.protocol.core.methods.response.Transaction> getTransaction(Integer netWorkId, String hash) {
         return queryRpc(() -> getWeb3j(netWorkId).ethGetTransactionByHash(hash)).getTransaction();

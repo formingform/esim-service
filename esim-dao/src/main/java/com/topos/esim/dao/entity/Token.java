@@ -30,6 +30,11 @@ public class Token extends BaseDomain {
     private String symbol;
 
     /**
+     * TOKEN小数位数
+     */
+    private Integer decimals;
+
+    /**
      * TOKEN合约地址
      */
     private String contract;

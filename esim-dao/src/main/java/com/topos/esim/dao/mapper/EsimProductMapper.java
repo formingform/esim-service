@@ -1,6 +1,7 @@
 package com.topos.esim.dao.mapper;
 
 import com.topos.esim.dao.entity.EsimProduct;
+import org.apache.ibatis.annotations.Param;
 
 /**
 * @author joey
@@ -21,5 +22,6 @@ public interface EsimProductMapper {
     int updateByPrimaryKeySelective(EsimProduct record);
 
     int updateByPrimaryKey(EsimProduct record);
+
 
 }
