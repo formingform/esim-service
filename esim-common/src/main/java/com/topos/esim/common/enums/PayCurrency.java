@@ -7,7 +7,7 @@ import java.util.Optional;
 
 @JsonDeserialize(using = PayCurrencyDeserializer.class)
 public enum PayCurrency {
-    USDC("USDC");
+    USDC("USDC"), USDT("USDT");
 
     public final String value;
     PayCurrency(String value) {

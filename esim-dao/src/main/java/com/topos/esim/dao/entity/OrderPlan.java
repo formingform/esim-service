@@ -68,4 +68,8 @@ public class OrderPlan extends BaseDomain {
      * 更新时间
      */
     private LocalDateTime updateTime;
+
+
+
+
 }

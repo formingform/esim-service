@@ -159,6 +159,11 @@ public class EsimController {
         OrderStatusPojo orderStatusPojo = OrderStatusPojo.convert(order, orderQrcode);*/
 
         RichOrders order = notifyService.findRichOrderWithQrCodeAndLatestStatus(merchantId, request.getMerchantOrderRef());
+        if(order==null){
+            log.error("order not found, merchantId:{}, merchantOrderRef:{}", merchantId, request.getMerchantOrderRef());
+            throw new BizException("cannot find order");
+        }
+
         OrderStatusPojo orderStatusPojo = OrderStatusPojo.convertFromDynamicFields(order);
         BaseResp<OrderStatusPojo> resp = new BaseResp<>();
         resp.setData(orderStatusPojo);
@@ -185,7 +190,8 @@ public class EsimController {
 
         OrderPlan orderPlan = orderService.findOrderPlan(order.getId());
         if(orderPlan==null){
-            //todo: 去供应商处查询，并save
+            log.error("order plan not found, merchantId:{}, merchantOrderRef:{}", merchantId, request.getMerchantOrderRef());
+            throw new BizException("cannot find order plan");
         }
 
         OrderPlanPojo orderPlanPojo = OrderPlanPojo.convert(request.getMerchantOrderRef(), orderPlan);

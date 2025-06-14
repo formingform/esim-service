@@ -2,11 +2,16 @@ package com.topos.esim.service;
 
 
 import com.topos.esim.common.enums.PayCurrency;
+import com.topos.esim.common.exception.BizException;
 import com.topos.esim.dao.entity.*;
 import com.topos.esim.dao.mapper.EsimProductMapper;
 import com.topos.esim.dao.mapper.OrderPlanMapper;
 import com.topos.esim.dao.mapper.OrdersMapper;
 import com.topos.esim.dao.mapper.OrderQrcodeMapper;
+import com.topos.esim.service.openapi.OpenApiService;
+import com.topos.esim.service.openapi.request.GetDataPlanStatusRequest;
+import com.topos.esim.service.openapi.response.DataPlanStatus;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.web3j.abi.datatypes.Int;
@@ -16,6 +21,7 @@ import javax.validation.constraints.NotEmpty;
 import java.math.BigDecimal;
 import java.util.List;
 
+@Slf4j
 @Service
 public class OrderService {
 
@@ -31,7 +37,7 @@ public class OrderService {
 
 
     @Resource
-    private EsimProductMapper esimProductMapper;
+    private OpenApiService openApiService;
 
     public Orders findOrder(long orderId) {
         return ordersMapper.selectByPrimaryKey(orderId);
@@ -66,9 +72,51 @@ public class OrderService {
         return orderQrcodeMapper.findOrderQrcodeByOrderId(orderId);
     }
 
+    @Transactional
     public OrderPlan findOrderPlan(Long orderId) {
-        return orderPlanMapper.findOrderPlan(orderId);
+
+        OrderPlan orderPlan = orderPlanMapper.findOrderPlan(orderId);
+        if(orderPlan!=null && orderPlan.getPlanState().equalsIgnoreCase("stoped")){
+            //套餐已经结束
+            return orderPlan;
+        }
+        GetDataPlanStatusRequest request = new GetDataPlanStatusRequest();
+        request.setCustomer_order_ref(String.valueOf(orderId));
+        request.setCustomer_order_line_ref(String.valueOf(orderId));
+        DataPlanStatus dataPlanStatus = null;
+        try {
+            //本地没有套餐信息或者套餐尚未结束，需要从供应商处刷新
+            dataPlanStatus = openApiService.getDataPlanStatus(request);
+        }catch (Exception e){
+            log.error("getDataPlanStatus for supplier error", e);
+        }
+        if(dataPlanStatus==null){
+            //暂时返回本地套餐信息
+            return orderPlan;
+        }else{
+            if(orderPlan==null){
+                orderPlan = new OrderPlan();
+            }
+            orderPlan.setPlanId(dataPlanStatus.getPlan_id());
+            orderPlan.setBuyDate(dataPlanStatus.getBuy_date());
+            orderPlan.setActiveTime(dataPlanStatus.getActive_time());
+            orderPlan.setExpiryTime(dataPlanStatus.getExpiry_time());
+            orderPlan.setDataSize(dataPlanStatus.getData_size());
+            orderPlan.setUsedSize(dataPlanStatus.getUsed_size());
+            orderPlan.setLeftoverSize(dataPlanStatus.getLeftover_size());
+            orderPlan.setPlanState(dataPlanStatus.getPlan_state());
+
+            if(orderPlan.getOrderId()==null){
+                //新增套餐数据
+                orderPlanMapper.insert(orderPlan);
+            }else{
+                //刷新套餐数据
+                orderPlanMapper.updateByPrimaryKey(orderPlan);
+            }
+            return orderPlan;
+        }
     }
+
 
     @Transactional
     public void update(Orders orders) {

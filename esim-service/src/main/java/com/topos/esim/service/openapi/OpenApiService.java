@@ -13,10 +13,7 @@ import com.topos.esim.dao.entity.OriginVariantPrice;
 import com.topos.esim.dao.entity.Supplier;
 import com.topos.esim.service.SupplierService;
 import com.topos.esim.service.openapi.request.*;
-import com.topos.esim.service.openapi.response.CreatePurchaseOrderResponse;
-import com.topos.esim.service.openapi.response.DataResponse;
-import com.topos.esim.service.openapi.response.RedundantResponse;
-import com.topos.esim.service.openapi.response.SaleOrderEsimQrcode;
+import com.topos.esim.service.openapi.response.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Hex;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -208,6 +205,36 @@ public class OpenApiService {
         assert redundantResponse != null;
         if("ok".equalsIgnoreCase(redundantResponse.getStatus())){
             DataResponse<List<SaleOrderEsimQrcode>> dataResponse = JSON.parseObject(redundantResponse.getResult(), new TypeReference<DataResponse<List<SaleOrderEsimQrcode>>>(){}, JSONReader.Feature.SupportSmartMatch);
+            assert dataResponse != null;
+            if("ok".equalsIgnoreCase(dataResponse.getStatus())){
+                return  dataResponse.getData();
+            }else{
+                throw new BizException(dataResponse.getMessage());
+            }
+        }else{
+            throw new BizException(redundantResponse.getResult());
+        }
+    }
+
+
+    /**
+     * 查询套餐状态，
+     * @param request
+     * @return
+     */
+    public DataPlanStatus getDataPlanStatus(GetDataPlanStatusRequest request) {
+        Supplier supplier = supplierService.checkBySupplierId(systemConfig.getSupplierId());
+        String url = supplier.getAccessUrl() + "get_data_plan_status";
+
+        HttpEntity<GetDataPlanStatusRequest> httpEntity = new HttpEntity<GetDataPlanStatusRequest>(request, buildHttpHeaders(request, supplier.getAccessId(), supplier.getAccessKey()));
+
+        ResponseEntity<String> response = restTemplate.postForEntity(url, httpEntity, String.class);
+
+        log.debug("getDataPlanStatus response: {}", response);
+        RedundantResponse redundantResponse = JSON.parseObject(response.getBody(), RedundantResponse.class, JSONReader.Feature.SupportSmartMatch);
+        assert redundantResponse != null;
+        if("ok".equalsIgnoreCase(redundantResponse.getStatus())){
+            DataResponse<DataPlanStatus> dataResponse = JSON.parseObject(redundantResponse.getResult(), new TypeReference<DataResponse<DataPlanStatus>>(){}, JSONReader.Feature.SupportSmartMatch);
             assert dataResponse != null;
             if("ok".equalsIgnoreCase(dataResponse.getStatus())){
                 return  dataResponse.getData();
