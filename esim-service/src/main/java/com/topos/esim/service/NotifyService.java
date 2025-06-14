@@ -101,7 +101,7 @@ public class NotifyService {
 
         try {
             String jsonText = mapper.writeValueAsString(orderStatusPojoList);
-            String signBase64 = CipherUtils.signByPrivateKey(jsonText, CipherUtils.decryptByDES(merchantKey.getEsimPrivateKey(), systemConfig.getDesPasswordForRsaPrivateKey()));
+            String signBase64 = CipherUtils.signByPrivateKey(jsonText, CipherUtils.decryptByDES(merchantKey.getEsimPrivateKey(), systemConfig.getDesPassword()));
 
 
 

@@ -15,8 +15,8 @@
 七、部署的智能合约，需要一个manager角色的账户，可以用yml中esim-topup系统内置的钱包账户
 
 ## 商户接入准备
-1. 商户生成一对RSA密钥（2048位），并把公钥提供给esim服务
-2. esim生成一对RAS密钥，并把公钥提供给商户
+1. 商户生成一对RSA密钥（2048位），并把公钥提供给esim服务。（base64编码）
+2. 从esim服务索要一个RAS公钥（base64编码）
 
 ##  商户接入的费用
 商户接入接入后，发生的上链费用都有esim服务负担。
@@ -41,118 +41,135 @@ JDK version: 17.0+
 
 ## 部署准备：
 
-### KMS的准备(由运营人员，在KMS的控制台操作)
+### 准备一个jasypt加密用密码，用来加密yml中敏感信息
+
+### 准备一个DES加密用密码，最低长度8个字符
+
+###  KMS的准备(由运营人员，在KMS的控制台操作)
 
 esim服务需要接入KMS服务，申请访问KMS服务的AccessKey ID /AccessKey Secret，并申请一个账户，作为esim服务系统内部账户（系统内置账户，需要承担发送充值交易、结算交易、退款交易上链时的LAT手续费,因此，需要预先充值LAT).
 
-申请后，需配置到esim服务的application-prod.yml配置文件中。
 
-```json
+###  供应商相关（目前只有OPEN API)
+#### 供应商提供给esim服务一对access id /access key
+   此access id/ access key，是esim服务访问供应商接口需要的。 
+   - 对access key进行DES加密，待用
 
-# kms配置
-kms:
-  config:
-    access_key_id: "3a3a239779024ff8bb961962820e5151"
-    access_key_secret: "Ki86pRHpdjnjTyoIfQIjCwXLeji9pV0WMfyfNPPNBK8="
-    # kms host
-    host: http://10.2.8.108:8080F
-    # KMS签名接口地址
-    sign_path: /api/v1/keys/{key_id}/sign
-    account_list:
-      # esim-topup系统内置账户
-      - name: system
-        # keyId
-        key-id: 2uZdsy0r7Pjxkj0sYqyGEVExUCg
-        # 地址
-        address: "0xc9e9a0ebc9237b77d52936a66bf95d43acf8bb00"
+#### 为供应商准备一对access id /access key
+   此access id/ access key 是作为供应商访问esim服务准备的。
+   - 对access key进行DES加密，待用
+#### 为供应商提供esim服务的回调接口地址: https://host:port/esim-topup-service/esim/sync
+   此回调地址是供应商主动推送数据给esim时需要
+### 获取供应商出口IP
+   此IP，可以配置到esim服务的nginx的IP白名单
 
-```
+###  商户相关
+#### esim服务为每个商户生成一个商户ID（可以是UUID，或者按一定规则生成，不重复, 如:mid-00001）
+#### 利用sign-tool, esim服务为每个商户生成一对RAS密钥（2048位）
+   - 把生成的公钥提供给商户，商户访问esim服务接口时，可以对响应消息进行验签。
+   - 利用sign-tool工具，把私钥进行DES加密，待用
+#### 每个商户需自己生成一对RAS密钥（2048位）
+   - 商户把公钥提供给esim服务，esim服务可以对商户的请求消息进行验签
 
-### 配置供应商
+#### 准备服务配置文件，修改发布文件：docs/application-prod.yml
+  - 修改数据库名称
+  - 修改服务端口
+  - 修改KMS配置
+  - 对配置的敏感信息，用jasypt加密后配置
 
-
-
-
-### 为接入方准备api key / api secret
-
-- TopWallet
-
- TopWallet是我们的服务接入方
+#### 准备数据库脚本：修改发布文件：ocs/esim-topup-service-v1.0.2-all.sql
+  - 修改数据名
+#### 准备数据库脚本：修改发布文件：ocs/esim-topup-service-v1.0.2-all-init.sql
+  - 修改数据库名
+  - 参考SQL中的说明，根据实际情况，修改相关初始化数据
  
-
-- openApi
-  openApi需要回调esim服务，推送相关数据，因此也算是个接入方。
-
-
-为这两个接入方，各生成一对api-key/api-secret，并配置到 ./doc/esim-topup-service-v1.0.0-all-init.sql中的初始化脚本的app_config表中。
-</br>
-
-生成api-key/api-secret 需要满足的条件是：
-</br>
-每个接入的api-key/api-secret都是唯一的，因此可以用随机数/随机字符串/RAS公私钥等方式来生成，简单的话就是UUID。建议api-key 32个字符，api-secret 64个字符。
-
-
-### 为esim-topup的yml配置文件中的敏感信息准备一个加密密码
-在yml配置文件中，比如数据库链接密码，或者上面提到的KMS配置中的AccessKey Secret等，可以用JASYPT命令行工具加密后，再配置到yml文件中。
-这里需要记住这个加密密码，后面在启动esim-topup服务时，需要输入。
-
-### 其他的配置
-请参考application.yml中的具体说明
-
-
+#### 准备商户商品上架脚本：修改发布文件：ocs/puton_product-v1.0.2.sql
+  - 修改数据库名
+  - 修改商户ID
 
 ## 部署
-- 执行 docs/esim-topup-service-v1.0.2-all.sql
-- 执行 docs/esim-topup-service-v1.0.2-all-init.sql
 - copy发布目录的 docs/manage.sh到esim-topup服务部署目录
 - copy发布目录的 esim-api.jar到esim-topup服务部署目录
-- copy发布目录的 applicaton.yml到esim-topup服务部署目录的子目录config/application-prod.yml
-- 修改config/application-prod.yml中的各配置项
-- 执行 ./manage.sh prod start，并按提示输入JASYPT加密密码
+- 把修改后的application-prod.yml，copy到esim-topup服务部署目录的子目录config
+- 执行修改后的 docs/esim-topup-service-v1.0.2-all.sql
+- 执行修改后的 docs/esim-topup-service-v1.0.2-all-init.sql
+- 执行 ./manage.sh prod start，并按提示输入JASYPT加密密码，DES加密密码
+- 执行查询：select count(1) from esim_product; 如果有数据，则执行修改后文件：docs/puton_product-v1.0.2.sql
 
 
-
-## TopWallet模拟测试
-### 总体步骤
-- 备接口参数（包括header参数）
-  
-1. 按照接口文档中具体接口，组成待摘要的原始数据，比如：${apikey}${nonce}${timestamp}
-
-2. 用docs/sign-tool.jar这个小工具，对接口原始数据用hmac256算法计算摘要，作为header中signature的值
-
- 
-- 调用接口(以getCountry接口为例)
-```shell
-curl http://192.168.16.109:40020/esim-topup-service/esim/getCountry -XPOST -H "Content-Type:application/json" -H "api-key:0x_api_key" -H "nonce:13" -H "timestamp:1741766198587" -H "signature: 0x7002e8e6fc4b10b2681c0edc29814bae9435bcf196fd8d7de092225160e1c162" 
-
-```
-### 如果测试下单接口，接口数据中需要一个签名，作为授权给esim充值合约调用EIP-3009合约的transferWithAuthorization(...)方法的调用数据
-1. 按时间情况，准备transferWithAuthorization(...)方法中需要的参数
-2. 用docs/sign-tool.jar这个小工具，准备授权数据
-
-- 调用接口(以getCountry接口为例)
-```shell
-curl http://192.168.16.109:40020/esim-topup-service/esim/order/create -XPOST -d '{
-  "country_iso": "CN",
-  "receive_authorization": "0x000000000000000000000000d4ca549fcdd2430c0c93134cd0d7cd8424fa7e05000000000000000000000000954879cc1b0c9731ae1b8305a1a0f9155cfaa69e00000000000000000000000000000000000000000000000000000000058b114000000000000000000000000000000000000000000000000000000196d721e16000000000000000000000000000000000000000000000000000000196d72b0920f7aa0b06d4e2b956512e8eec67e554a60323d38e565b465b2cd85db53668cbb5000000000000000000000000000000000000000000000000000000000000001b10d6d86d7e36b07654b038e3390512c3eeed6987572e9758b940f8cb2cfaddf01d229276e17299c9bbd28f6afd668a644268b0afed6bbc7cf7bbe442c292e9e9",
-  "variant_list": [
-    {
-      "variant_code": "93c398f7-735d-4b37-8c54-9278292c29a3",
-      "quantity": 1
-    }
-  ]
-}'
-
--H "Content-Type:application/json" -H "api-key:0x_api_key" -H "nonce:13" -H "timestamp:1741766198587" -H "signature: 0x7002e8e6fc4b10b2681c0edc29814bae9435bcf196fd8d7de092225160e1c162" 
-
-```
-
-### 小工具sign-tool使用方法
+### 工具sign-tool使用方法
 
 进入工具所在路径
 
+
+#### 为ESIM服务生成对应商户的RSA密钥对，用于对返回商户的消息进行签名，或者对推送到商户的消息进行签名
+```shell
+java -cp ./sign-tool-1.0-SNAPSHOT-jar-with-dependencies.jar platon.common.tools.SignTool generateRsaKeys --merchantId custom_merchantId_001
+```
+
+结果：
+
+```shell
+merchantId:
+custom_merchantId_001
+
+public key(Base64):
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoDsQ/OsFTdnmP4O4Zp4IoOKv/pm+FXknGRx07kVgZcM5Vmn22MhnxEL/5hgPa09VzjCxNHDQI26RdUo2p3ZPN/GMeHi3rNl7LQ1Y1E1QSIVWUYv2T84Ag1YSA1WcRkEWrJHwtcWaeva7fbQ8tifIvTbBOQT7XhW3nLAODohicMUBGqS40LpjelDMndeEa0vceNmC3diwRILzK3Oihjaq8mUfJp7bt56Qfw1FFMiZjrJ8zSovVoAgaEEZtMmanoo7gIYf5e0j7O/Zxu3HQ4fHHNU/o49Ja6whz2CXmDUFC45YbvDEONEaQn4KBkYoBbuWDkkKa23EIua5iDXH/btzPQIDAQAB
+
+private key(Base64):
+MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCgOxD86wVN2eY/g7hmngig4q/+mb4VeScZHHTuRWBlwzlWafbYyGfEQv/mGA9rT1XOMLE0cNAjbpF1Sjandk838Yx4eLes2XstDVjUTVBIhVZRi/ZPzgCDVhIDVZxGQRaskfC1xZp69rt9tDy2J8i9NsE5BPteFbecsA4OiGJwxQEapLjQumN6UMyd14RrS9x42YLd2LBEgvMrc6KGNqryZR8mntu3npB/DUUUyJmOsnzNKi9WgCBoQRm0yZqeijuAhh/l7SPs79nG7cdDh8cc1T+jj0lrrCHPYJeYNQULjlhu8MQ40RpCfgoGRigFu5YOSQprbcQi5rmINcf9u3M9AgMBAAECggEAB5QA6m6vePO2kafy7iWIyRqCPON8FkC9N5E9Otyx9wt77X6ZqRNCDHSnwjPpR3JrNOiKz60LPGBucD1C5vov5niIjn+/yM9zZYQqq0XUfM2TnCE8vyBXgrQCKkFftgHo5t9dzVcLxpzfQrjQy0OymTewUqL4mYX47Gf2OOaR6KfmwxbBaBUgn4yRnF2YbJAKfAdWjmh0syd6ZQbU8k8HGohFwAxlct2c0Xgtb3RlbOkBjEB3ts9bNPHOtCltOO1SWuW4WPuy//2RmHeyrQZgAyo6rGcrs6h161iWnE2cmbMTAWcDnywg/jQxiWo/HuZ8UrOTkn4VCtIO18WSAtHOIQKBgQDXVvKRQx8R7AS8viypGKqteR5JlWqap0Ia+uUowBGIwU+FVuLnzditVFjriWssAi5PJf6ZT56VnS6XKQWNHTXZIjBc3HJwBTUs6bghXdtWr+j5JfhBITDEWuw4ooyVpor+/yv9JUIKfn1yxXQqAAp7BVCYS7uohtiNlsYwRHfA3QKBgQC+fEXz603itcRZvmEyBGzNgeWWGIFRxDHCtWL8iFyWX2oxVz+OW9dFgZPdW1aHFC+RCaqg9EkB8QBa5ASiov0vdAefpLhru1uldlaDu+RIKKCNVGH3JYsHy7LHiyFyZ3StA7WiQm36EJAvKjVB+enpB+s6qiXmCwlf7ZM1KNcl4QKBgAHmMGl7kBCWZkxL2RT8tLSm9s9rU+9dPkYCpHbBiuYL3mmspH+q3xhYQBiDs8BFnKbyDNbJTvq+0iRfJj9iXJE3rfmDsDawtRFaVldk/oQ7NPDNluzsIAP7UU4GkPrY5yzsjzTCWVzCVNToTOf57B29pEJTmKoZ1lsZU1IlqHC5AoGBALTimiMI/csdxLlcGjw/C3sTsQsZdiRJZN97E+avLwz0yojUS1xKRmCQrfN0OvTG7GyUe12g3HtlemrVQLmYgUlAq8SjzSUwo9S6TWmHUT5cpinPScBB/IaIntryee6D474wWZkd8AWZGPJQ6IYgZkmN5Yit7pNHQ72+gx3mDHjBAoGASZvf+tPgw++Z3OSOzPBvVojYTwPPIQC7N3LC4h4yG3ayi6/KcYIx9+EQIY7e+GRzZsyDpa2IokpCetpXhbJLdZsZGCrdPczF3mqZHPZ+Kmx0WlKOkqx1FpHpfxgG0pZSSD2YuYOG2ZnR0IRxzyaavHlfyNnX2MC43vTyJtoc1AY=
+
+```
+
+#### 模拟供应商对发送JSON数据签名
+
+假设供应商的私钥(Base64)：
+```shell
+MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCMUU2+lSCWAtRW912sDLAA/4GUxR/2UHrenss9K4RTayF1PBpppqat4ThriDFSkh0nXqlZ8N5kvzED+rLz17cI8AjM9zwN/lFNBAIYGaZMFkKBVp6xc7ACYuyQ8FVssiXc87nOniuZFsLwAS4qa+ClH3Gp1e0ypR40MSY54x475jnpMLzBuzmLCiLzZClwvKAfOIvUJP18B0eBHsg9NMzUq/9wfX+gXMa9is7iwr/Qm/yumfHIdbqjHMpUG+MVqQnxkVXQ4VjmpQVNrWPeVhTqOHgJ9zarkBnwgvP53VOIPPFRP4Otsxtjqr1cZXsxa1vr/y7gRK4oPdYeVJ9okpXBAgMBAAECggEAJausNha+NVfUHvbxIIAVfmcaKFEVyCCKJBs4kBcPQv/3bwxwQN37UKIu7fuV1keg6RFqYNmgMyb7J0jWY02N96nNiw1zA4S72fPSBhtYwIOXXjbdiuF2puVdAnprTK+1J5ENWLGxHbv1IM8IUF4+5MXA06o5sIeQyM1LKG5XjxfVvLgHvFJGB843+XhFFcH2Dikmc0FM9dJs4FONyHt452i6J5d0DRvpCoKHIxi7LI6c6ddGWFirSNcxcK87BBKOK4b05eedp/MmfArbhbruuEqGiizOrvbacmReWYtyhAhLVNuB7bQHfzrua95RbVZxFx68LpJk4g9hNm2ApoRgKwKBgQDAJuB3V0kcAbYAvtxKuUu+bhg8kyAbdw2zs6//NnB2BTCuhi3E9k7Sb7bRnDWTwzOtDGiqxJWYeV1RwLVpURJPAkaGZP5nybYlP+kt7t1iOjw2mDYFFPCJBfh1BpgR/YFYlPRUSbCSEbrnWitflnq1fbxWUpt2SjjRFKdiAXK6TwKBgQC68TgIEWC3Ohmq6g2Rs/hYR6hUIwrcHD/SZnLomXL2bPvKqkDkssVAx60Sv+Sirn5eimwdajhTjYv1vJa/6LkBqT1Jf3pVby/kkZlaS2u98EkYvr2uk4JSZgWzqK7SmxFkhyUWzE/syZFpWinozTgvrhKbtyCdvz4WjTDosUN67wKBgH8z/VrjrKFevJbHwtuwyOS6y06mcxXbfXWeGX+REWf/zZdrejcue0Wx8MvYZlt4WOhRE6Ug2IuEpHNvaGjc44rsTbXAe+5HSU5lfb8LpwDU3nGh1/kLQKTlD/Kgt+EI+iyjBxAZbEt2c02ekqIH4xnsr9ZRf1sSjYRT8O7fWIzfAoGBAIkqq1lIHvXyXJkK6W/qZKOp2Hn7yGEfHTktUM0YosDr0IixCbKE9bUFjhl+0a0IadLGsHOY18F+z548hURE51Kvsjd2oPWFAtgseSBGzMRuRcQxWI56z5nUIATmFXiUrVtcyjsDKPXuJJLvxGZ8Bej+ScsVwInepBj5+lQSlRfjAoGAXaerzIC4Y0ivM6rze+VroJR8ByhjuFU8oX8NBJDA7c5WnwR+l9pGviISqwxqs6MjSqXfxLZjHSxHFCeB6UNFpcZmZ0Y9OC9ro03iJkjT2aqkoJbXbhvNtSCiATog96Is1CTVBYb+PxvwLb4bqBHdgSAuYxoO8ef6Qq1pnyzDvsA=
+```
+假设发送的JSON：
+```json
+{
+  "productCode": "e82e29dd-8fa0-41eb-ad86-db0e0bee6de0"
+}
+```
+
+签名命令，注意要把JSON用单引号前后引起来。
+```shell
+java -cp ./sign-tool-1.0-SNAPSHOT-jar-with-dependencies.jar platon.common.tools.SignTool sign --text '{
+"productCode": "e82e29dd-8fa0-41eb-ad86-db0e0bee6de0"
+}' --priKey MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCMUU2+lSCWAtRW912sDLAA/4GUxR/2UHrenss9K4RTayF1PBpppqat4ThriDFSkh0nXqlZ8N5kvzED+rLz17cI8AjM9zwN/lFNBAIYGaZMFkKBVp6xc7ACYuyQ8FVssiXc87nOniuZFsLwAS4qa+ClH3Gp1e0ypR40MSY54x475jnpMLzBuzmLCiLzZClwvKAfOIvUJP18B0eBHsg9NMzUq/9wfX+gXMa9is7iwr/Qm/yumfHIdbqjHMpUG+MVqQnxkVXQ4VjmpQVNrWPeVhTqOHgJ9zarkBnwgvP53VOIPPFRP4Otsxtjqr1cZXsxa1vr/y7gRK4oPdYeVJ9okpXBAgMBAAECggEAJausNha+NVfUHvbxIIAVfmcaKFEVyCCKJBs4kBcPQv/3bwxwQN37UKIu7fuV1keg6RFqYNmgMyb7J0jWY02N96nNiw1zA4S72fPSBhtYwIOXXjbdiuF2puVdAnprTK+1J5ENWLGxHbv1IM8IUF4+5MXA06o5sIeQyM1LKG5XjxfVvLgHvFJGB843+XhFFcH2Dikmc0FM9dJs4FONyHt452i6J5d0DRvpCoKHIxi7LI6c6ddGWFirSNcxcK87BBKOK4b05eedp/MmfArbhbruuEqGiizOrvbacmReWYtyhAhLVNuB7bQHfzrua95RbVZxFx68LpJk4g9hNm2ApoRgKwKBgQDAJuB3V0kcAbYAvtxKuUu+bhg8kyAbdw2zs6//NnB2BTCuhi3E9k7Sb7bRnDWTwzOtDGiqxJWYeV1RwLVpURJPAkaGZP5nybYlP+kt7t1iOjw2mDYFFPCJBfh1BpgR/YFYlPRUSbCSEbrnWitflnq1fbxWUpt2SjjRFKdiAXK6TwKBgQC68TgIEWC3Ohmq6g2Rs/hYR6hUIwrcHD/SZnLomXL2bPvKqkDkssVAx60Sv+Sirn5eimwdajhTjYv1vJa/6LkBqT1Jf3pVby/kkZlaS2u98EkYvr2uk4JSZgWzqK7SmxFkhyUWzE/syZFpWinozTgvrhKbtyCdvz4WjTDosUN67wKBgH8z/VrjrKFevJbHwtuwyOS6y06mcxXbfXWeGX+REWf/zZdrejcue0Wx8MvYZlt4WOhRE6Ug2IuEpHNvaGjc44rsTbXAe+5HSU5lfb8LpwDU3nGh1/kLQKTlD/Kgt+EI+iyjBxAZbEt2c02ekqIH4xnsr9ZRf1sSjYRT8O7fWIzfAoGBAIkqq1lIHvXyXJkK6W/qZKOp2Hn7yGEfHTktUM0YosDr0IixCbKE9bUFjhl+0a0IadLGsHOY18F+z548hURE51Kvsjd2oPWFAtgseSBGzMRuRcQxWI56z5nUIATmFXiUrVtcyjsDKPXuJJLvxGZ8Bej+ScsVwInepBj5+lQSlRfjAoGAXaerzIC4Y0ivM6rze+VroJR8ByhjuFU8oX8NBJDA7c5WnwR+l9pGviISqwxqs6MjSqXfxLZjHSxHFCeB6UNFpcZmZ0Y9OC9ro03iJkjT2aqkoJbXbhvNtSCiATog96Is1CTVBYb+PxvwLb4bqBHdgSAuYxoO8ef6Qq1pnyzDvsA=
+
+```
+得到签名：
+```shell
+MkfIbBEGWEfyHtwqzLBJr/4D50KOsB2qGodY9b+2IB5Xt5TjWt3HpyXv02wgQouy2FRFxuDlWc6w5FWPfm6n0thIjdjEAVBDJSxYS4jq94o1/gU9kHtiHuBVxqccsFPVtSf3Ki07ewsEcGhtf4K0sTrtaPRKbA2A8HsMetuL59gf+Ebii6YTOGp9ENE6GXtbGluUZYYOc9M8M3wTUKI1KAUjZSh1m4AhRQM7S7TH24PO7JvJa33u8UOpviY0kdlmIvEFL6dAmJPMCLQ8S1p98BI42hWzd0S7S4qIFg9GCWmwxdW5OVzL6759gxTuj43G3nVlNZK1rgOqZ/0uornNzQ==
+```
+
+
+
+
+#### ESIM服务的RSA私钥、供应商分配给ESIM服务的access key, 以及ESIM服务分配给供应商的access key，在数据库表中存储之前，需要用DES加密并Base64编码后存储
+
+```shell
+java -cp ./sign-tool-1.0-SNAPSHOT-jar-with-dependencies.jar platon.common.tools.SignTool encryptByDES --text esim_priKeyBase64 --desPassword myPassword_LengthAtLeast8
+```
+
+结果：
+
+```shell
+encrypted text:
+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
+
+```
+
+
+
 #### 对消息用hmac256算法计算摘要
-java -cp ./sign-tool.jar platon.common.tools.SignTool hmac256 --key 35e1fa3a92533aa251bf2588b0ead910acbae22a7b3d2d2ce21ed0f82aa62e0a --message test
+```shell
+java -cp ./sign-tool-1.0-SNAPSHOT-jar-with-dependencies.jar platon.common.tools.SignTool hmac256 --key 35e1fa3a92533aa251bf2588b0ead910acbae22a7b3d2d2ce21ed0f82aa62e0a --message test
+```
+
 
 结果：
 
@@ -170,23 +187,24 @@ java -cp ./sign-tool.jar platon.common.tools.SignTool hmac256 --key 35e1fa3a9253
 
 
 #### 对实现EIP-3009协议的合约的transferWithAuthorization(...)方法，进行签名，以便其他合约用此签名调用EIP-3009的transferWithAuthorization(...)方法
-java -cp ./sign-tool.jar platon.common.tools.SignTool eip3009 --isPlaton true --private 93054438409200907033496997450434703692907768010865446243996371515953236378607 --contract 0x954879cC1b0C9731ae1B8305A1a0F9155CFaa69E  --amount 93000000 --validAfter 1747366044000  --validBefore 1747366644000
+```shell
+java -cp ./sign-tool-1.0-SNAPSHOT-jar-with-dependencies.jar platon.common.tools.SignTool eip3009 --private 93054438409200907033496997450434703692907768010865446243996371515953236378607 --contract 0x954879cC1b0C9731ae1B8305A1a0F9155CFaa69E  --amount 93000000 --validAfter 1747366044000  --validBefore 1747366644000
+```
+
 
 结果：
 
 0x000000000000000000000000d4ca549fcdd2430c0c93134cd0d7cd8424fa7e05000000000000000000000000954879cc1b0c9731ae1b8305a1a0f9155cfaa69e00000000000000000000000000000000000000000000000000000000058b114000000000000000000000000000000000000000000000000000000196d721e16000000000000000000000000000000000000000000000000000000196d72b09200a0d189f5350f855e71771a6a674af1b88ac2245a2e1df51ee51e960ca88c9ad000000000000000000000000000000000000000000000000000000000000001c774b32ec3adbf704799ed40543ca83cfa8382b38c1cdfa3e1c649fe389e87df31993e421a8ec33f0e77aaec3e666ce652781610075a21f4dbc1ec93c6f796d2b
 
 其中：
-- --isPlaton true
-表示是PlatON主网，如果是开发网，则是false
 
-- --private 709fc72483926e589e92e80410ff5630c1cdbae3c9f9855bbf6b17b67ac45eec
+- --private 93054438409200907033496997450434703692907768010865446243996371515953236378607
 
-表示此私钥做的授权签名，私钥是16进制字符串
+表示此私钥做的授权签名
 
-- --contract 0xC01b812734F6E662b7bAFdfbfA86e643FF2b49C7
+- --contract 0x954879cC1b0C9731ae1B8305A1a0F9155CFaa69E
 
-表示授权给此合约(指链上的esim合约地址)
+表示授权给此合约
 
 - --amount 93000000
 

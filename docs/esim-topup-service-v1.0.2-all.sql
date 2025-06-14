@@ -348,3 +348,5 @@ CREATE TABLE `orders_result_notify`
     UNIQUE KEY (`order_id`, `type`, `status`),
     INDEX (`notify_result`)
 ) COMMENT '订单状态通知记录表';
+
+

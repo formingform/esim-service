@@ -56,7 +56,7 @@ public class CustomResponseBodyAdvice implements ResponseBodyAdvice<Object> {
             if ( returnType.hasMethodAnnotation(ApiUser.class)) {
                 String target = Objects.requireNonNull(returnType.getMethodAnnotation(ApiUser.class)).target();
                 if("merchant".equals(target)) {
-                    String signBase64 = CipherUtils.signByPrivateKey(jsonText, CipherUtils.decryptByDES(merchantKey.getEsimPrivateKey(), systemConfig.getDesPasswordForRsaPrivateKey()));
+                    String signBase64 = CipherUtils.signByPrivateKey(jsonText, CipherUtils.decryptByDES(merchantKey.getEsimPrivateKey(), systemConfig.getDesPassword()));
                     response.getHeaders().add("signature", signBase64);
                 }
             }

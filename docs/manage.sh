@@ -82,14 +82,14 @@ function start() {
         echo "\n"
 
         read -s -p "Please input DES password: " desPwd
-        export JASYPT_ENCRYPTOR_DES_PASSWORD=${desPwd}
+        export DES_PASSWORD=${desPwd}
 
         nohup java ${JAVA_OPTS} -jar -Xmx4G -Xms4G -Xmn2G ${APP_NAME} --spring.profiles.active=${APP_ENV} > /dev/null 2>&1 &
         _echo_green "\n${APP_NAME} start success, PID=$!"
 
         unset JASYPT_ENCRYPTOR_PASSWORD
 
-        unset JASYPT_ENCRYPTOR_DES_PASSWORD
+        unset DES_PASSWORD
     fi
 }
 

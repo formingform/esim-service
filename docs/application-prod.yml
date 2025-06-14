@@ -8,10 +8,13 @@ server:
       min-spare: 800
   servlet:
     context-path: /esim-topup-service
+    encoding:
+      charset: UTF-8
+      force-response: true
 
 # 是否提供API DOC文档访问
 swagger3:
-  enable: true
+  enable: false
 
 # 数据库等密码的加密，加密用的缺省密码是：123456
 jasypt:
@@ -23,6 +26,7 @@ mysql:
   username: polardbroot
   password: ENC(clJkpql5DMdKfII32280FFg+/3XEKqKJ)
   url: jdbc:mysql://al-n9e6z7o3zd1vpbdk4.rwlb.rds.aliyuncs.com:3306/esim_topup?useSSL=false&useServerPrepStmts=true&rewriteBatchedStatements=true&allowMultiQueries=true&useUnicode=true&characterEncoding=UTF-8
+
 
 
 # kms配置
@@ -42,47 +46,30 @@ kms:
         # 地址
         address: "0xc9e9a0ebc9237b77d52936a66bf95d43acf8bb00"
 
-# esm-topup充值渠道openapi相关配置
-esim:
-  openapi:
-    #access_base_url
-    access-url:
-      base-url: "http://openapi.qiaolinkj.top/openapi/v3/"
-    # 访问open-api的 access-id / access-key
-    access-id: "2ac42943-1189-4406-adcd-423bbdce5098"
-    access-key: "7f1d2bfe-5a8d-4560-a639-a479b36b4102"
-    #  restTemplate连接openrecharge的超时设置,单位：秒
-    connect-timeout: 5
-    #  restTemplate读取openrecharge的超时设置,单位：秒
-    read-timeout: 3
-
 # 系统参数配置
 system:
   config:
-    # OTA_CARD("ota-card"), ESIM_CARD("esim-card"), OTA("data"), ESIM("esim"), EXTEND_CARD_PERIOD("effective_date");
-    # 目前只支持ESIM产品,
-    # 要配置成()里面的小写的名称
-    support_esim_product_type:
+    # 网络ID，是NETWORK表中主键，注意和初始化SQL脚本中一致。一般不用修改
+    network_id: 1
+
+    # 供应商ID，需要在Supplier表中存在的。目前只有1个：OpenAPI。
+    supplier_id: 1
+
+    # 供应商的产品类型。目前只支持：esim
+    supplier_product_type:
       - esim
 
-    # 目前话费充值合约支持的token_type， 1:USDT
-    token_type: 1
+    # 充值合约结算时，token的收款人，
+    order_settle_recipient: "0xd4ca549fcdd2430c0c93134cd0d7cd8424fa7e05"
 
-    # 话费充值合约结算时，token的收款人，
-    recipient: "0xd4ca549fcdd2430c0c93134cd0d7cd8424fa7e05"
-
-    # 话费充值交易有效期，单位：秒。（这个在topWallet接入时，没有作用）
-    expire_in: 3600
+    # 充值订单下单后，订单结算有效期，单位：秒。
+    order_settle_expire_in_seconds: 3600
 
     # EIP 3009方法签名，一般不需要修改
     receive_with_authorization_type_hash: "0xd099cc98ef71107a616c4f0f941f04c322d8e254fe26b3c6668db87aae413de8"
 
-    # 查询交易回执重试次数
-    call_chain_receipt_times: 60
-
-    # 网络ID，是NETWORK表中主键，注意和初始化SQL脚本中一致。一般不用修改
-    chain_network_id: 1
-
+    # 系统数据库中敏感信息加密时的DES密码
+    des_password: ${DES_PASSWORD:12345678}
 
 #日志配置
 logging:
@@ -91,6 +78,9 @@ logging:
     root: warn
     org.springframework: warn
     com.topos.esim: debug
+    com:
+      alibaba:
+        fastjson2: trace
   file:
     name: ./logs/esim.log
   pattern:

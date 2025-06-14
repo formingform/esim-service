@@ -37,8 +37,8 @@ public class SystemConfig {
     private String receiveWithAuthorizationTypeHash = "0xd099cc98ef71107a616c4f0f941f04c322d8e254fe26b3c6668db87aae413de8";
 
 
-    //系统数据库中RSA私钥加密时的DES密码
-    private String desPasswordForRsaPrivateKey;
+    //系统数据库中敏感信息加密时的DES密码
+    private String desPassword;
 
 
 }

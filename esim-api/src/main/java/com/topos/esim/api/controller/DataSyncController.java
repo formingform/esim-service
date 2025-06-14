@@ -11,8 +11,6 @@ import com.topos.esim.api.response.SupplierDataSyncResponse;
 import com.topos.esim.api.utils.ApiAuthorizationUtils;
 import com.topos.esim.api.utils.OpenApiConverter;
 import com.topos.esim.common.CipherUtils;
-import com.topos.esim.common.JUnitTestUtils;
-import com.topos.esim.common.SpringUtils;
 import com.topos.esim.common.SystemConfig;
 import com.topos.esim.dao.entity.*;
 import com.topos.esim.service.OrderService;
@@ -173,7 +171,7 @@ public class DataSyncController {
 
         String callbackAccessKey = supplier.getCallbackAccessKey();
         try {
-            CipherUtils.decryptByDES(callbackAccessKey, systemConfig.getDesPasswordForRsaPrivateKey());
+            CipherUtils.decryptByDES(callbackAccessKey, systemConfig.getDesPassword());
         } catch (Exception e) {
             log.error("DES decrypt supplier's callback access key error", e);
         }
