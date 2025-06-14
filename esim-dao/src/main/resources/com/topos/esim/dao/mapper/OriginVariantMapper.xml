@@ -23,36 +23,36 @@
     <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List" />
-        from originVariant
+        from origin_variant
         where  id = #{id} 
     </select>
     <select id="listByProductCode" resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List" />
-        from originVariant
+        from origin_variant
         where  product_code = #{productCode}
         order by id
     </select>
     <select id="findByVariantCode" resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List" />
-        from originVariant
+        from origin_variant
         where  variant_code = #{variantCode}
     </select>
 
     <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
-        delete from originVariant
+        delete from origin_variant
         where  id = #{id} 
     </delete>
     <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.OriginVariant" useGeneratedKeys="true">
-        insert into originVariant
+        insert into origin_variant
         ( id,product_code,variant_name,variant_code,supply_price,currency,create_time,
         update_time)
         values (#{id},#{productCode},#{variantName},#{variantCode},#{supplyPrice},#{currency},#{createTime},
         #{updateTime})
     </insert>
     <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.OriginVariant" useGeneratedKeys="true">
-        insert into originVariant
+        insert into origin_variant
         <trim prefix="(" suffix=")" suffixOverrides=",">
                 <if test="id != null">id,</if>
                 <if test="productCode != null">product_code,</if>
@@ -76,7 +76,7 @@
     </insert>
     <insert id="saveBatch" >
         <if test="list !=null and list.size()>0">
-            insert into originVariant
+            insert into origin_variant
             ( product_code,variant_name,variant_code,supply_price,currency)
             values
             <foreach collection="list" item="item" separator=",">
@@ -95,7 +95,7 @@
         </if>
     </insert>
     <update id="updateByPrimaryKeySelective" parameterType="com.topos.esim.dao.entity.OriginVariant">
-        update originVariant
+        update origin_variant
         <set>
                 <if test="productCode != null">
                     product_code = #{productCode},
@@ -122,7 +122,7 @@
         where   id = #{id} 
     </update>
     <update id="updateByPrimaryKey" parameterType="com.topos.esim.dao.entity.OriginVariant">
-        update originVariant
+        update origin_variant
         set
             product_code = #{productCode},
             variant_name =  #{variantName},
@@ -136,7 +136,7 @@
     <update id="saveVariantPrice">
         <if test="list !=null and list.size()>0">
             <foreach collection="list" item="item" index="index" open="" close="" separator=";">
-                update originVariant
+                update origin_variant
                 <set>
                     supply_price=${item.price},
                     currency = ${item.currency}

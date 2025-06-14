@@ -49,7 +49,7 @@ public class DataSyncController {
     private OrderService orderService;
 
 
-    @Operation(summary = "接受第三方的数据推送", description = "需要给第三方分配并在yml中配置api-key/api-secret, 待签名数据：api-key + timestamp + nonce + action + data")
+    @Operation(summary = "接受供应商的数据推送", description = "需要给供应商分配api-key/api-secret（并配置到供应商表），待签名数据：api-key + timestamp + nonce + action + data")
     @PostMapping("/sync")
     @ApiUser(target = "supplier")
     public SupplierDataSyncResponse sync(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody SyncData request) {

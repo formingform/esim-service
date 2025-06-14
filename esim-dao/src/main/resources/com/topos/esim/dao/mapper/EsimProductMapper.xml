@@ -8,6 +8,7 @@
             <id property="id" column="id" />
             <result property="productCode" column="product_code" />
             <result property="supplierId" column="supplier_id" />
+            <result property="originProductCode" column="origin_product_code" />
             <result property="originVariantCode" column="origin_variant_code" />
             <result property="productName" column="product_name" />
             <result property="supplyPrice" column="supply_price" />
@@ -23,7 +24,7 @@
     </resultMap>
 
     <sql id="Base_Column_List">
-        id,product_code,supplier_id,origin_variant_code,product_name,supply_price,
+        id,product_code,supplier_id,origin_product_code,origin_variant_code,product_name,supply_price,
         currency,days,plan_type,data_size,mcc,
         throttled_speed,off_shelve,create_time,update_time
     </sql>
@@ -41,10 +42,10 @@
     </delete>
     <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.EsimProduct" useGeneratedKeys="true">
         insert into esim_product
-        ( id,product_code,supplier_id,origin_variant_code,product_name,supply_price,
+        ( id,product_code,supplier_id,origin_product_code,origin_variant_code,product_name,supply_price,
         currency,days,plan_type,data_size,mcc,
         throttled_speed,off_shelve,create_time,update_time)
-        values (#{id},#{productCode},#{supplierId},#{originVariantCode},#{productName},#{supplyPrice},
+        values (#{id},#{productCode},#{supplierId},#{originProductCode},#{originVariantCode},#{productName},#{supplyPrice},
         #{currency},#{days},#{planType},#{dataSize},#{mcc},
         #{throttledSpeed},#{offShelve},#{createTime},#{updateTime})
     </insert>
@@ -54,6 +55,7 @@
                 <if test="id != null">id,</if>
                 <if test="productCode != null">product_code,</if>
                 <if test="supplierId != null">supplier_id,</if>
+                <if test="originProductCode != null">origin_product_code,</if>
                 <if test="originVariantCode != null">origin_variant_code,</if>
                 <if test="productName != null">product_name,</if>
                 <if test="supplyPrice != null">supply_price,</if>
@@ -71,6 +73,7 @@
                 <if test="id != null">#{id},</if>
                 <if test="productCode != null">#{productCode},</if>
                 <if test="supplierId != null">#{supplierId},</if>
+                <if test="originProductCode != null">#{originProductCode},</if>
                 <if test="originVariantCode != null">#{originVariantCode},</if>
                 <if test="productName != null">#{productName},</if>
                 <if test="supplyPrice != null">#{supplyPrice},</if>
@@ -85,6 +88,22 @@
                 <if test="updateTime != null">#{updateTime},</if>
         </trim>
     </insert>
+    <insert id="insertBatchIgnore">
+        <if test="esimProductList !=null and esimProductList.size()>0">
+        insert ignore into esim_product
+        ( id,product_code,supplier_id,origin_product_code,origin_variant_code,product_name,supply_price,
+          currency,days,plan_type,data_size,mcc,
+          throttled_speed,off_shelve,create_time,update_time)
+        values
+            <foreach collection="esimProductList" item="item" separator=",">
+               (#{item.id},#{item.productCode},#{item.supplierId},#{item.originProductCode},#{item.originVariantCode},#{item.productName},#{item.supplyPrice},
+                #{item.currency},#{item.days},#{item.planType},#{item.dataSize},#{item.mcc},
+                #{item.throttledSpeed},#{item.offShelve},#{item.createTime},#{item.updateTime})
+            </foreach>
+        </if>
+    </insert>
+
+
     <update id="updateByPrimaryKeySelective" parameterType="com.topos.esim.dao.entity.EsimProduct">
         update esim_product
         <set>
@@ -93,6 +112,9 @@
                 </if>
                 <if test="supplierId != null">
                     supplier_id = #{supplierId},
+                </if>
+                <if test="originProductCode != null">
+                    origin_product_code = #{originProductCode},
                 </if>
                 <if test="originVariantCode != null">
                     origin_variant_code = #{originVariantCode},
@@ -138,6 +160,7 @@
         set 
             product_code =  #{productCode},
             supplier_id =  #{supplierId},
+            origin_product_code = #{originProductCode},
             origin_variant_code =  #{originVariantCode},
             product_name =  #{productName},
             supply_price =  #{supplyPrice},

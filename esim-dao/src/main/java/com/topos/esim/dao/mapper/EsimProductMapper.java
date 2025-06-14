@@ -3,6 +3,8 @@ package com.topos.esim.dao.mapper;
 import com.topos.esim.dao.entity.EsimProduct;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
+
 /**
 * @author joey
 * @description 针对表【esim_product(商品表，如以后需临售其他类型商品，则另外建立相应表)】的数据库操作Mapper
@@ -24,4 +26,5 @@ public interface EsimProductMapper {
     int updateByPrimaryKey(EsimProduct record);
 
 
+    void insertBatchIgnore(@Param("esimProductList")List<EsimProduct> esimProductList);
 }

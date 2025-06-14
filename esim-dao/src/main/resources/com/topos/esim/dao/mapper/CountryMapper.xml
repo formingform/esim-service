@@ -68,21 +68,27 @@
             country_code =  #{countryCode},
             country_name =  #{countryName},
             alias =  #{alias}
-        where   id = #{id} 
+        where  id = #{id}
     </update>
 
 
     <select id="listCountryByMerchantId" resultMap="BaseResultMap">
-        select c.*
+        select DISTINCT c.*
         from country c
-        join product_country pc on c.`country_code` = pc.country_code
-        join merchant_product mp on mp.merchant_id = #{merchantId} and pc.product_id = mp.product_id and mp.off_shelve = false
+         join product_country pc on c.`country_code` = pc.country_code
+         join esim_product ep on pc.origin_product_code = ep.origin_product_code and ep.off_shelve = false
+         join merchant_product mp on mp.product_id = ep.id and mp.merchant_id =  #{merchantId} and mp.off_shelve = false
+        order by c.country_code
     </select>
     <select id="listCountryByMerchantIdCount" resultType="java.lang.Integer">
-        select count(c.id)
-        from country c
-        join product_country pc on c.`country_code` = pc.country_code
-        join merchant_product mp on mp.merchant_id = #{merchantId} and pc.product_id = mp.product_id and mp.off_shelve = false
+        select count(1)
+        from (select DISTINCT c.*
+              from country c
+                       join product_country pc on c.`country_code` = pc.country_code
+                       join esim_product ep on pc.origin_product_code = ep.origin_product_code and ep.off_shelve = false
+                       join merchant_product mp
+                            on mp.product_id = ep.id and mp.merchant_id = #{merchantId} and mp.off_shelve = false
+              ) t
     </select>
     <select id="listCountryByCountryCode" resultMap="BaseResultMap">
         select

@@ -9,14 +9,13 @@ import lombok.Data;
 @Data
 public class ProductCountry extends BaseDomain {
     /**
-     * id
+     * ID
      */
-    private Integer id;
-
+    private Long id;
     /**
-     * esim_product.id
+     * 原始product_code，example: 93c398f7-735d-4b37-8c54-9278292c29a3
      */
-    private Integer productId;
+    private String originProductCode;
 
     /**
      * 商品类别, 目前固定：esim

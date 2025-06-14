@@ -238,7 +238,7 @@ public class CipherUtils {
     }
 
 
-    public static void main(String[] args) throws Exception {
+    public static void mainW(String[] args) throws Exception {
 
         String planType = "";
         String countryCode = "";

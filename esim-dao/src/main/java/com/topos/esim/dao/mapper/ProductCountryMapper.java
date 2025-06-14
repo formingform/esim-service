@@ -26,7 +26,9 @@ public interface ProductCountryMapper {
 
     int updateByPrimaryKey(ProductCountry record);
 
-    List<ProductCountry> listProductCountryByProductId(@Param("productId") Long productId);
+    //List<ProductCountry> listProductCountryByProductId(@Param("productId") Long productId);
 
-    List<Country> listCountryByMerchantId(String merchantId);
+    List<ProductCountry> listProductCountryByOriginProductCode(@Param("originProductCode")  String originProductCode);
+
+    void saveBatch(@Param("productCountryList") List<ProductCountry> productCountryList);
 }

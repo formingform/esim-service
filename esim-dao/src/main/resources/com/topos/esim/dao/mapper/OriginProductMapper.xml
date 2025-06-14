@@ -28,16 +28,16 @@
     <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List" />
-        from originProduct
+        from origin_product
         where  id = #{id} 
     </select>
 
     <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
-        delete from originProduct
+        delete from origin_product
         where  id = #{id} 
     </delete>
     <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.OriginProduct" useGeneratedKeys="true">
-        insert into originProduct
+        insert into origin_product
         ( id,name,product_code,product_type,description_sale,website_description,
         photos_link,off_shelve,required_uid,accessory_data_product,create_time,
         update_time)
@@ -46,7 +46,7 @@
         #{updateTime})
     </insert>
     <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.OriginProduct" useGeneratedKeys="true">
-        insert into originProduct
+        insert into origin_product
         <trim prefix="(" suffix=")" suffixOverrides=",">
                 <if test="id != null">id,</if>
                 <if test="name != null">name,</if>
@@ -79,7 +79,7 @@
 
     <insert id="saveBatch" >
         <if test="list !=null and list.size()>0">
-            insert into originProduct
+            insert into origin_product
             (`name`,product_code,product_type,description_sale,website_description,
             photos_link,off_shelve,required_uid,accessory_data_product)
             values
@@ -108,7 +108,7 @@
     </insert>
 
     <update id="updateByPrimaryKeySelective" parameterType="com.topos.esim.dao.entity.OriginProduct">
-        update originProduct
+        update origin_product
         <set>
                 <if test="name != null">
                     name = #{name},
@@ -147,7 +147,7 @@
         where   id = #{id} 
     </update>
     <update id="updateByPrimaryKey" parameterType="com.topos.esim.dao.entity.OriginProduct">
-        update originProduct
+        update origin_product
         set 
             name =  #{name},
             product_code =  #{productCode},
@@ -165,17 +165,17 @@
 
     <select id="listAll" resultMap="BaseResultMap">
         select p.*
-        from originProduct p
+        from origin_product p
         order by id
     </select>
 
     <select id="listAllCount" resultType="java.lang.Integer">
-        SELECT COUNT(id) FROM originProduct
+        SELECT COUNT(id) FROM origin_product
     </select>
 
     <select id="listByCountryIso" resultMap="BaseResultMap">
         select p.*
-        from originProduct p
+        from origin_product p
         join product_parameter pp on p.off_shelve = false and p.product_code = pp.product_code where pp.`code` = 'country_code' and FIND_IN_SET(#{countryIso}, REPLACE(pp.`value`,";",",")) > 0
     </select>
 

@@ -18,13 +18,13 @@
     <select id="selectByPrimaryKey" resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List" />
-        from product_parameter
+        from origin_product_parameter
         where  product_code = #{productCode} AND code = #{code}
     </select>
     <select id="listByProductCode" resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List" />
-        from product_parameter
+        from origin_product_parameter
         where  product_code = #{productCode}
     </select>
 
@@ -33,12 +33,12 @@
         where  product_code = #{productCode} AND code = #{code}
     </delete>
     <insert id="insert">
-        insert into product_parameter
+        insert into origin_product_parameter
         ( product_code,code,`name`,`value`)
         values (#{productCode},#{code},#{name},#{value})
     </insert>
     <insert id="insertSelective">
-        insert into product_parameter
+        insert into origin_product_parameter
         <trim prefix="(" suffix=")" suffixOverrides=",">
                 <if test="productCode != null">product_code,</if>
                 <if test="code != null">code,</if>
@@ -54,7 +54,7 @@
     </insert>
     <insert id="saveBatch" >
         <if test="list !=null and list.size()>0">
-            insert into product_parameter
+            insert into origin_product_parameter
             ( product_code,code,`name`,`value`)
             values
             <foreach collection="list" item="item" separator=",">
@@ -71,7 +71,7 @@
         </if>
     </insert>
     <update id="updateByPrimaryKeySelective" parameterType="com.topos.esim.dao.entity.OriginProductParameter">
-        update product_parameter
+        update origin_product_parameter
         <set>
                 <if test="name != null">
                     `name` = #{name},
@@ -83,7 +83,7 @@
         where   product_code = #{productCode} AND code = #{code} 
     </update>
     <update id="updateByPrimaryKey" parameterType="com.topos.esim.dao.entity.OriginProductParameter">
-        update product_parameter
+        update origin_product_parameter
         set 
             `name` =  #{name},
             `value` =  #{value}

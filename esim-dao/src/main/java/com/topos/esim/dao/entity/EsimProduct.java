@@ -27,6 +27,12 @@ public class EsimProduct extends BaseDomain {
      */
     private Integer supplierId;
 
+
+    /**
+     * 原始product_code，example: 93c398f7-735d-4b37-8c54-9278292c29a3
+     */
+    private String originProductCode;
+
     /**
      * 原始variant_code，example: 93c398f7-735d-4b37-8c54-9278292c29a3
      */

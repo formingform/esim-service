@@ -68,7 +68,7 @@
             (order_id,type,status,notify_result,retry_times)
             values
             <foreach collection="list" item="item" separator=",">
-                (#{orderId},#{type},#{status},#{notifyResult},#{retryTimes})
+                (#{item.orderId},#{item.type},#{item.status},#{item.notifyResult},#{item.retryTimes})
             </foreach>
         </if>
     </insert>

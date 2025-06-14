@@ -92,13 +92,14 @@ public class OriginProductService {
         List<OriginVariantAttribute> originVariantAttributeList = new ArrayList<>();
 
 
+        List<ProductCountry> productCountryList = new ArrayList<>();
         List<EsimProduct> esimProductList = new ArrayList<>();
 
         for(OriginProduct originProduct : originProductList){
-            originProduct.getOriginProductAttributes().forEach(originProductAttribute -> {
+            originProduct.getProductAttributes().forEach(originProductAttribute -> {
                 originProductAttribute.setProductCode(originProduct.getProductCode());
             });
-            originProductAttributeList.addAll(originProduct.getOriginProductAttributes());
+            originProductAttributeList.addAll(originProduct.getProductAttributes());
 
             String planType = "";
             String countryCode = "";
@@ -106,7 +107,7 @@ public class OriginProductService {
             String mcc = "";
             String throttledSpeed = "";
 
-            for (OriginProductParameter originProductParameter : originProduct.getOriginProductParameters()) {
+            for (OriginProductParameter originProductParameter : originProduct.getProductParameters()) {
                 originProductParameter.setProductCode(originProduct.getProductCode());
 
                 if ("plan_type".equals(originProductParameter.getCode())) {
@@ -135,12 +136,13 @@ public class OriginProductService {
             String[] countryCodeList = countryCode.split(";");
             List<Country> countryList = countryMapper.listCountryByCountryCode(countryCodeList);
 
-            List<ProductCountry> productCountryList = new ArrayList<>();
+
 
 
             for(Country country : countryList){
                 ProductCountry productCountry = new ProductCountry();
                 productCountry.setProductType("esim");
+                productCountry.setOriginProductCode(originProduct.getProductCode());
                 productCountry.setCountryCode(country.getCountryCode());
                 productCountry.setCountryName(country.getCountryName());
                 productCountry.setHotspotSharing(supportHotspotSharing);
@@ -187,17 +189,18 @@ public class OriginProductService {
 
 
 
-            originProductParameterList.addAll(originProduct.getOriginProductParameters());
+            originProductParameterList.addAll(originProduct.getProductParameters());
 
-            for (OriginVariant variant : originProduct.getOriginVariants()) {
+            for (OriginVariant variant : originProduct.getVariants()) {
                 EsimProduct esimProduct = new EsimProduct();
 
 
                 esimProduct.setProductCode(UUID.randomUUID().toString());
                 //区域（国家名称）+ dataSize + days + PlanType
 
-                esimProduct.setProductName(StringUtils.substringBefore(variant.getVariantName(), "-"));
+
                 esimProduct.setSupplierId(systemConfig.getSupplierId());
+                esimProduct.setOriginProductCode(originProduct.getProductCode());
                 esimProduct.setOriginVariantCode(variant.getVariantCode());
                 esimProduct.setProductCode(UUID.randomUUID().toString());
                 esimProduct.setSupplyPrice(variant.getSupplyPrice());
@@ -211,7 +214,7 @@ public class OriginProductService {
 
                 originProduct.setOffShelve(originProduct.getOffShelve());
                 variant.setProductCode(originProduct.getProductCode());
-                for (OriginVariantAttribute originVariantAttribute : variant.getOriginVariantAttributes()) {
+                for (OriginVariantAttribute originVariantAttribute : variant.getVariantAttributes()) {
                     originVariantAttribute.setVariantCode(variant.getVariantCode());
                     if ("billing_period".equals(originVariantAttribute.getCode())) {
                         esimProduct.setDays(Integer.parseInt(originVariantAttribute.getValue()));
@@ -219,13 +222,14 @@ public class OriginProductService {
 
                 }
 
-                originVariantAttributeList.addAll(variant.getOriginVariantAttributes());
+                originVariantAttributeList.addAll(variant.getVariantAttributes());
 
                 //解析后的商品
-                esimProduct.setProductCountryList(productCountryList);
+                esimProduct.setProductName(StringUtils.substringBefore(variant.getVariantName(), "-") + " " + dataSize + " " + esimProduct.getDays() + " " + planType);
+                //esimProduct.setProductCountryList(productCountryList);
                 esimProductList.add(esimProduct);
             }
-            originVariantList.addAll(originProduct.getOriginVariants());
+            originVariantList.addAll(originProduct.getVariants());
         }
         if(!originProductAttributeList.isEmpty()){
             originProductMapper.saveBatch(originProductList);
@@ -253,7 +257,7 @@ public class OriginProductService {
 
 
         if(!esimProductList.isEmpty()){
-            productService.saveProduct(esimProductList);
+            productService.saveProduct(productCountryList, esimProductList);
         }
 
 
@@ -270,13 +274,13 @@ public class OriginProductService {
             originProductList =  originProductMapper.listByCountryIso(countryIso);
         }
         for (OriginProduct originProduct : originProductList) {
-            originProduct.setOriginProductAttributes(originProductAttributeMapper.listByProductCode(originProduct.getProductCode()));
-            originProduct.setOriginProductParameters(originProductParameterMapper.listByProductCode(originProduct.getProductCode()));
+            originProduct.setProductAttributes(originProductAttributeMapper.listByProductCode(originProduct.getProductCode()));
+            originProduct.setProductParameters(originProductParameterMapper.listByProductCode(originProduct.getProductCode()));
 
-            originProduct.setOriginVariants(originVariantMapper.listByProductCode(originProduct.getProductCode()));
+            originProduct.setVariants(originVariantMapper.listByProductCode(originProduct.getProductCode()));
 
-            for (OriginVariant originVariant : originProduct.getOriginVariants()) {
-                originVariant.setOriginVariantAttributes(originVariantAttributeMapper.listByVariantCode(originVariant.getVariantCode()));
+            for (OriginVariant originVariant : originProduct.getVariants()) {
+                originVariant.setVariantAttributes(originVariantAttributeMapper.listByVariantCode(originVariant.getVariantCode()));
                 //展示给用户时，用USDT
                 originVariant.setCurrency(CurrencyConverter.convertToUSDT(originVariant.getCurrency()));
             }

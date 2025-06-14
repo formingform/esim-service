@@ -63,5 +63,5 @@ public class OriginVariant extends BaseDomain {
 
 
     @Schema(title = "产品变体属性列表", description = "", example = "")
-    private List<OriginVariantAttribute> originVariantAttributes;
+    private List<OriginVariantAttribute> variantAttributes;
 }

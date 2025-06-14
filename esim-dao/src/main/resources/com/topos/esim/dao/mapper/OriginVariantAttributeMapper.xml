@@ -18,27 +18,27 @@
     <select id="selectByPrimaryKey" resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List" />
-        from variant_attribute
+        from origin_variant_attribute
         where  variant_code = #{variantCode} AND code = #{code} 
     </select>
     <select id="listByVariantCode" resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List" />
-        from variant_attribute
+        from origin_variant_attribute
         where  variant_code = #{variantCode}
     </select>
 
     <delete id="deleteByPrimaryKey">
-        delete from variant_attribute
+        delete from origin_variant_attribute
         where  variant_code = #{variantCode} AND code = #{code} 
     </delete>
     <insert id="insert">
-        insert into variant_attribute
+        insert into origin_variant_attribute
         ( variant_code,code,`name`,`value`)
         values (#{variantCode},#{code},#{name},#{value})
     </insert>
     <insert id="insertSelective">
-        insert into variant_attribute
+        insert into origin_variant_attribute
         <trim prefix="(" suffix=")" suffixOverrides=",">
                 <if test="variantCode != null">variant_code,</if>
                 <if test="code != null">code,</if>
@@ -54,7 +54,7 @@
     </insert>
     <insert id="saveBatch">
         <if test="list !=null and list.size()>0">
-            insert into variant_attribute
+            insert into origin_variant_attribute
             ( variant_code,`code`,`name`,`value`)
             values
             <foreach collection="list" item="item" separator=",">
@@ -71,7 +71,7 @@
         </if>
     </insert>
     <update id="updateByPrimaryKeySelective" parameterType="com.topos.esim.dao.entity.OriginVariantAttribute">
-        update variant_attribute
+        update origin_variant_attribute
         <set>
                 <if test="name != null">
                     `name` = #{name},
@@ -83,7 +83,7 @@
         where   variant_code = #{variantCode} AND code = #{code} 
     </update>
     <update id="updateByPrimaryKey" parameterType="com.topos.esim.dao.entity.OriginVariantAttribute">
-        update variant_attribute
+        update origin_variant_attribute
         set 
             `name` =  #{name},
             `value` =  #{value}

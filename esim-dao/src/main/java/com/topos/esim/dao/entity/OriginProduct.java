@@ -95,12 +95,12 @@ public class OriginProduct extends BaseDomain {
 
 
     @Schema(title = "产品属性列表", description = "", example = "")
-    private List<OriginProductAttribute> originProductAttributes;
+    private List<OriginProductAttribute> productAttributes;
 
     @Schema(title = "产品参数列表", description = "", example = "")
-    private List<OriginProductParameter> originProductParameters;
+    private List<OriginProductParameter> productParameters;
 
     @Schema(title = "产品变体列表", description = "", example = "")
-    private List<OriginVariant> originVariants;
+    private List<OriginVariant> variants;
 
 }

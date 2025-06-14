@@ -1,6 +1,5 @@
 package com.topos.esim.service;
 
-import com.alibaba.fastjson2.JSON;
 import com.topos.esim.common.AbiUtils;
 import com.topos.esim.common.SystemConfig;
 import com.topos.esim.common.config.KmsConfig;
@@ -17,7 +16,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.reactive.function.client.WebClient;
 import org.web3j.abi.TypeDecoder;
 import org.web3j.abi.datatypes.Address;
 import org.web3j.abi.datatypes.Utf8String;
@@ -29,9 +27,6 @@ import org.web3j.crypto.Sign;
 import org.web3j.utils.Numeric;
 
 import javax.annotation.Resource;
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.NotEmpty;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
@@ -121,7 +116,7 @@ public class MerchantService {
         if(merchantProduct!=null){
             EsimProduct esimProduct = productService.findEsimProductByProductId(merchantProduct.getProductId());
             if(esimProduct!=null){
-                List<ProductCountry> productCountryList = productService.listProductCountryByProductId(merchantProduct.getProductId());
+                List<ProductCountry> productCountryList = productService.listProductCountryByOriginProductCode(esimProduct.getOriginVariantCode());
 
                 esimProduct.setProductCountryList(productCountryList);
                 merchantProduct.setEsimProduct(esimProduct);

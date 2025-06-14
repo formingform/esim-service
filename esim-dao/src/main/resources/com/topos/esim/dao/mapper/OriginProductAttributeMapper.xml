@@ -18,27 +18,27 @@
     <select id="selectByPrimaryKey"  resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List" />
-        from product_attribute
+        from origin_product_attribute
         where  product_code = #{productCode} AND code = #{code}
     </select>
     <select id="listByProductCode" resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List" />
-        from product_attribute
+        from origin_product_attribute
         where  product_code = #{productCode}
     </select>
 
     <delete id="deleteByPrimaryKey">
-        delete from product_attribute
+        delete from origin_product_attribute
         where  product_code = #{productCode} AND code = #{code}
     </delete>
     <insert id="insert">
-        insert into product_attribute
+        insert into origin_product_attribute
         ( product_code,code,`name`,`values`)
         values (#{productCode},#{code},#{name},#{values})
     </insert>
     <insert id="insertSelective">
-        insert into product_attribute
+        insert into origin_product_attribute
         <trim prefix="(" suffix=")" suffixOverrides=",">
                 <if test="productCode != null">product_code,</if>
                 <if test="code != null">code,</if>
@@ -54,7 +54,7 @@
     </insert>
     <insert id="saveBatch" >
         <if test="list !=null and list.size()>0">
-            insert into product_attribute
+            insert into origin_product_attribute
             ( product_code,code,`name`,`values`)
             values
             <foreach collection="list" item="item" separator=",">
@@ -71,7 +71,7 @@
         </if>
     </insert>
     <update id="updateByPrimaryKeySelective" parameterType="com.topos.esim.dao.entity.OriginProductAttribute">
-        update product_attribute
+        update origin_product_attribute
         <set>
                 <if test="name != null">
                     `name` = #{name},
@@ -83,7 +83,7 @@
         where   product_code = #{productCode} AND code = #{code} 
     </update>
     <update id="updateByPrimaryKey" parameterType="com.topos.esim.dao.entity.OriginProductAttribute">
-        update product_attribute
+        update origin_product_attribute
         set 
             `name` =  #{name},
             `values` =  #{values}

@@ -9,19 +9,23 @@ import com.topos.esim.service.MerchantService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.core.MethodParameter;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpInputMessage;
 import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.RequestBodyAdvice;
+import org.springframework.web.servlet.mvc.method.annotation.RequestBodyAdviceAdapter;
 
 import javax.annotation.Resource;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.Type;
 import java.util.Objects;
 
 @RestControllerAdvice
 @Slf4j
-public class CustomRequestBodyAdvice implements RequestBodyAdvice {
+public class CustomRequestBodyAdvice extends RequestBodyAdviceAdapter {
 
 
     @Resource
@@ -67,7 +71,6 @@ public class CustomRequestBodyAdvice implements RequestBodyAdvice {
         byte[] payload = org.springframework.util.StreamUtils.copyToByteArray(inputMessage.getBody());
         log.debug("收到的请求JSON：{}", new String(payload));
 
-
         //如果是商户的请求，则需要验签请求头中签名
 
         if ( parameter.hasMethodAnnotation(ApiUser.class)) {
@@ -81,17 +84,17 @@ public class CustomRequestBodyAdvice implements RequestBodyAdvice {
             }
         }
 
-        return inputMessage;
+        return new HttpInputMessage() {
+            @Override
+            public HttpHeaders getHeaders() {
+                return inputMessage.getHeaders();
+            }
+            @Override
+            public InputStream getBody() throws IOException {
+                // 使用原始数据构建为 ByteArrayInputStream
+                return new ByteArrayInputStream(payload);
+            }
+        };
 
-    }
-
-    @Override
-    public Object afterBodyRead(Object body, HttpInputMessage inputMessage, MethodParameter parameter, Type targetType, Class<? extends HttpMessageConverter<?>> converterType) {
-        return body;
-    }
-
-    @Override
-    public Object handleEmptyBody(Object body, HttpInputMessage inputMessage, MethodParameter parameter, Type targetType, Class<? extends HttpMessageConverter<?>> converterType) {
-        return body;
     }
 }

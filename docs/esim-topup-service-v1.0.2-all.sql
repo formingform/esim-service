@@ -1,11 +1,11 @@
 DROP
-    DATABASE IF EXISTS `esim_topup_v103`;
+    DATABASE IF EXISTS `esim_topup_v104`;
 
 -- 全量SQL脚本
 CREATE
-    DATABASE IF NOT EXISTS `esim_topup_v103` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+    DATABASE IF NOT EXISTS `esim_topup_v104` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE
-    `esim_topup_v103`;
+    `esim_topup_v104`;
 
 
 -- 国家表，这个要先用SQL初始化数据
@@ -202,6 +202,7 @@ CREATE TABLE `esim_product`
     `id`                  int            NOT NULL COMMENT 'ID' AUTO_INCREMENT,
     `product_code`        varchar(40)    NOT NULL COMMENT '自己生成的UUID',
     `supplier_id`         int            NOT NULL COMMENT '供应商ID,supplier.id',
+    `origin_product_code` varchar(40)    NOT NULL COMMENT '原始product_code，example: 93c398f7-735d-4b37-8c54-9278292c29a3',
     `origin_variant_code` varchar(40)    NOT NULL COMMENT '原始variant_code，example: 93c398f7-735d-4b37-8c54-9278292c29a3',
     `product_name`        varchar(128)   NULL COMMENT '商品名称：区域（国家名称）+ dataSize + days + PlanType，从origin_product/origin_variant中解析出来',
     `supply_price`        decimal(20, 4) NOT NULL DEFAULT 0.00 COMMENT '供应商价格, example: 9.9',
@@ -216,7 +217,8 @@ CREATE TABLE `esim_product`
     `update_time`         timestamp      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     PRIMARY KEY (`id`),
     UNIQUE KEY (`origin_variant_code`),
-    UNIQUE KEY (`product_code`)
+    UNIQUE KEY (`product_code`),
+    INDEX (`origin_product_code`)
 ) COMMENT '商品表，如以后需临售其他类型商品，则另外建立相应表';
 
 
@@ -224,18 +226,17 @@ CREATE TABLE `esim_product`
 DROP TABLE IF EXISTS `product_country`;
 CREATE TABLE `product_country`
 (
-    `id`              int         NOT NULL AUTO_INCREMENT COMMENT 'id',
-    `product_id`      int         NOT NULL COMMENT 'esim_product.id',
+    `id`           int            NOT NULL AUTO_INCREMENT COMMENT 'id',
+    `origin_product_code` varchar(40)    NOT NULL COMMENT '原始product_code，example: 93c398f7-735d-4b37-8c54-9278292c29a3',
     `product_type`    varchar(16) NOT NULL COMMENT '商品类别, 目前固定：esim',
     `country_code`    varchar(2)  NOT NULL COMMENT '国家2位ISO代码，从origin_product_parameter来',
     `country_name`    varchar(64) NOT NULL COMMENT '国家名称，根据country_code,从country.name来',
     `provider`        varchar(64) COMMENT '运营商, 从origin_product.website_description中解析而来(配合country.alias)，example：ChinaMobile',
     `network`         varchar(24) COMMENT '网络类型，从origin_product.website_description中解析而来(配合country.alias)，example: 3G/4G/5G',
     `hotspot_sharing` boolean COMMENT '是否支持网络共享，从origin_product.website_description中解析Hotspot sharing:support而来(配合country.alias)，',
-    `apn`             varchar(16) COMMENT 'APN，从origin_product.website_description中解析而来(配合country.alias)，example: cmhk',
+    `apn`             varchar(64) COMMENT 'APN，从origin_product.website_description中解析而来(配合country.alias)，example: cmhk',
     PRIMARY KEY (`id`),
-    UNIQUE KEY (`product_id`, `product_type`, `country_code`),
-    INDEX (`product_id`)
+    UNIQUE KEY (`origin_product_code`, `country_code`)
 ) COMMENT '商品国家关系表';
 
 

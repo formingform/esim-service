@@ -69,7 +69,7 @@ system:
     receive_with_authorization_type_hash: "0xd099cc98ef71107a616c4f0f941f04c322d8e254fe26b3c6668db87aae413de8"
 
     # 系统数据库中RSA私钥加密时的DES密码（至少8个字符）
-    des_password_for_rsa_private_key: 12345678
+    des_password_for_rsa_private_key: ${JASYPT_ENCRYPTOR_DES_PASSWORD:12345678}
 
 #日志配置
 logging:

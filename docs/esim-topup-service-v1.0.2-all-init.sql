@@ -1,5 +1,5 @@
 # 指定数据库
-USE `esim_topup_v1020`;
+USE `esim_topup_v104`;
 
 # 配置对接的PlatON链信息。
 # http_rpc: 链的rpc地址 https://samurai.platon.network
@@ -10,7 +10,9 @@ USE `esim_topup_v1020`;
 # chain_block_number: 链的当前块高
 
 
-insert into `supplier` (`id`, `supplier_name`, `access_url`, `access_id`, `access_key`, `callback_access_id`, `callback_access_key`) values (1, 'OpenAPI', 'http://sg.runnto.com:40768/openapi/v3/', '2ac42943-1189-4406-adcd-423bbdce5098', 'kRk9tkqV+FadnMM9qCFD0ne0BkzWExItksFd6R5QfGcKymXlesKPUw==', 'c17d38da-359f-4daa-9ed4-cb5ccfe601fb', 'RuHWD9SSh/hBNZv9Qjdv01lLwqE4ysEwEbcsMBlzE68xU0bwz8n7Aw==');
+insert into `supplier` (`id`, `supplier_name`, `access_url`, `access_id`, `access_key`, `callback_access_id`, `callback_access_key`) values (1, 'OpenAPI_dev', 'http://sg.runnto.com:40768/openapi/v3/', '2ac42943-1189-4406-adcd-423bbdce5098', 'kRk9tkqV+FadnMM9qCFD0ne0BkzWExItksFd6R5QfGcKymXlesKPUw==', 'c17d38da-359f-4daa-9ed4-cb5ccfe601fb', 'RuHWD9SSh/hBNZv9Qjdv01lLwqE4ysEwEbcsMBlzE68xU0bwz8n7Aw==');
+insert into `supplier` (`id`, `supplier_name`, `access_url`, `access_id`, `access_key`, `callback_access_id`, `callback_access_key`) values (2, 'OpenAPI_prod', 'http://openapi.qiaolinkj.top/openapi/v3/', '2ac42943-1189-4406-adcd-423bbdce5098', 'kRk9tkqV+FadnMM9qCFD0ne0BkzWExItksFd6R5QfGcKymXlesKPUw==', 'c17d38da-359f-4daa-9ed4-cb5ccfe601fb', 'RuHWD9SSh/hBNZv9Qjdv01lLwqE4ysEwEbcsMBlzE68xU0bwz8n7Aw==');
+
 
 INSERT INTO `network` (`id`, `name`, `http_rpc`, `chain_id`, `symbol`, `sync_block_number`, `topup_contract`) VALUES (1, 'PlatON开发网', 'https://devnet2openapi.platon.network/rpc', 2206132, 'LAT', 81177048, '0x954879cC1b0C9731ae1B8305A1a0F9155CFaa69E');
 
@@ -18,265 +20,411 @@ INSERT INTO `token` (`id`, `network_id`, `name`, `symbol`, `decimals`, `contract
 INSERT INTO `token` (`id`, `network_id`, `name`, `symbol`, `decimals`, `contract`) VALUES (2, 1, 'USDC', 'USDC',  6,'0x11111');
 
 
+INSERT INTO merchant (`merchant_id`, `merchant_name`, `enable`, `description`, `create_time`, `update_time`) VALUES ('eip3009_kHxy1m', 'TopWallet', 1, 'TopWallet钱包接入，实际上是TopWallet后端服务接入', '2025-06-12 10:22:52', '2025-06-12 10:22:52');
+
 insert into `merchant_key` (`id`, `merchant_id`, `merchant_public_key`, `esim_private_key`) values (1, 'eip3009_kHxy1m', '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');
 insert into `merchant_key` (`id`, `merchant_id`, `merchant_public_key`, `esim_private_key`) values (2, 'prepay_r1wmDGn', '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');
 
-insert into `merchant_prepay_account` (`id`, `merchant_id`, `token_id`, `prepay_address`) values (1, 'EYcA6kJUv1wTqq-kHxy1m', 1, '0x82b935a78ed0b85949f146be984c48cde3acdd52');
+insert into `merchant_prepay_account` (`id`, `merchant_id`, `token_id`, `prepay_address`) values (1, 'prepay_r1wmDGn', 1, '0x82b935a78ed0b85949f146be984c48cde3acdd52');
 
 
 
 
-insert into `countryPojo` ( `name`, cn_name, `iso`) values
-                                                   ('Afghanistan', '阿富汗', 'AF'),
-                                                   ('Aland Islands', '奥兰群岛', 'AX'),
-                                                   ('Albania', '阿尔巴尼亚', 'AL'),
-                                                   ('Algeria', '阿尔及利亚', 'DZ'),
-                                                   ('American Samoa', '美属萨摩亚', 'AS'),
-                                                   ('Andorra', '安道尔', 'AD'),
-                                                   ('Angola', '安哥拉', 'AO'),
-                                                   ('Anguilla', '安圭拉', 'AI'),
-                                                   ('Antarctica', '南极洲', 'AQ'),
-                                                   ('Antigua and Barbuda', '安提瓜和巴布达', 'AG'),
-                                                   ('Argentina', '阿根廷', 'AR'),
-                                                   ('Armenia', '亚美尼亚', 'AM'),
-                                                   ('Aruba', '阿鲁巴', 'AW'),
-                                                   ('Australia', '澳大利亚', 'AU'),
-                                                   ('Austria', '奥地利', 'AT'),
-                                                   ('Azerbaijan', '阿塞拜疆', 'AZ'),
-                                                   ('Bahamas', '巴哈马', 'BS'),
-                                                   ('Bahrain', '巴林', 'BH'),
-                                                   ('Bangladesh', '孟加拉国', 'BD'),
-                                                   ('Barbados', '巴巴多斯', 'BB'),
-                                                   ('Belarus', '白俄罗斯', 'BY'),
-                                                   ('Belgium', '比利时', 'BE'),
-                                                   ('Belize', '伯利兹', 'BZ'),
-                                                   ('Benin', '贝宁', 'BJ'),
-                                                   ('Bermuda', '百慕大', 'BM'),
-                                                   ('Bhutan', '不丹', 'BT'),
-                                                   ('Bolivia', '玻利维亚', 'BO'),
-                                                   ('Bosnia and Herzegovina', '波黑', 'BA'),
-                                                   ('Botswana', '博茨瓦纳', 'BW'),
-                                                   ('Bouvet Island', '布韦岛', 'BV'),
-                                                   ('Brazil', '巴西', 'BR'),
-                                                   ('British Indian Ocean Territory', '英属印度洋领地', 'IO'),
-                                                   ('British Virgin Islands', '英属维尔京群岛', 'VG'),
-                                                   ('Brunei', '文莱', 'BN'),
-                                                   ('Bulgaria', '保加利亚', 'BG'),
-                                                   ('Burkina Faso', '布基纳法索', 'BF'),
-                                                   ('Burundi', '布隆迪', 'BI'),
-                                                   ('Cambodia', '柬埔寨', 'KH'),
-                                                   ('Cameroon', '喀麦隆', 'CM'),
-                                                   ('Canada', '加拿大', 'CA'),
-                                                   ('Cape Verde', '佛得角', 'CV'),
-                                                   ('Cayman Islands', '开曼群岛', 'KY'),
-                                                   ('Central African Republic', '中非共和国', 'CF'),
-                                                   ('Chad', '乍得', 'TD'),
-                                                   ('Chile', '智利', 'CL'),
-                                                   ('China', '中国', 'CN'),
-                                                   ('Christmas Island', '圣诞岛', 'CX'),
-                                                   ('Cocos (Keeling) Islands', '科科斯群岛', 'CC'),
-                                                   ('Colombia', '哥伦比亚', 'CO'),
-                                                   ('Comoros', '科摩罗', 'KM'),
-                                                   ('Congo (Brazzaville)', '刚果（布）', 'CG'),
-                                                   ('Congo, (Kinshasa)', '刚果（金）', 'CD'),
-                                                   ('Cook Islands', '库克群岛', 'CK'),
-                                                   ('Costa Rica', '哥斯达黎加', 'CR'),
-                                                   ("Côte d'Ivoire", '科特迪瓦', 'CI'),
-                                                   ('Croatia', '克罗地亚', 'HR'),
-                                                   ('Cuba', '古巴', 'CU'),
-                                                   ('Cyprus', '塞浦路斯', 'CY'),
-                                                   ('Czech Republic', '捷克', 'CZ'),
-                                                   ('Denmark', '丹麦', 'DK'),
-                                                   ('Djibouti', '吉布提', 'DJ'),
-                                                   ('Dominica', '多米尼克', 'DM'),
-                                                   ('Dominican Republic', '多米尼加共和国', 'DO'),
-                                                   ('Ecuador', '厄瓜多尔', 'EC'),
-                                                   ('Egypt', '埃及', 'EG'),
-                                                   ('El Salvador', '萨尔瓦多', 'SV'),
-                                                   ('Equatorial Guinea', '赤道几内亚', 'GQ'),
-                                                   ('Eritrea', '厄立特里亚', 'ER'),
-                                                   ('Estonia', '爱沙尼亚', 'EE'),
-                                                   ('Ethiopia', '埃塞俄比亚', 'ET'),
-                                                   ('Falkland Islands (Malvinas)', '福克兰群岛（马尔维纳斯群岛）', 'FK'),
-                                                   ('Faroe Islands', '法罗群岛', 'FO'),
-                                                   ('Fiji', '斐济', 'FJ'),
-                                                   ('Finland', '芬兰', 'FI'),
-                                                   ('France', '法国', 'FR'),
-                                                   ('French Guiana', '法属圭亚那', 'GF'),
-                                                   ('French Polynesia', '法属波利尼西亚', 'PF'),
-                                                   ('French Southern Territories', '法属南部领地', 'TF'),
-                                                   ('Gabon', '加蓬', 'GA'),
-                                                   ('Gambia', '冈比亚', 'GM'),
-                                                   ('Georgia', '格鲁吉亚', 'GE'),
-                                                   ('Germany', '德国', 'DE'),
-                                                   ('Ghana', '加纳', 'GH'),
-                                                   ('Gibraltar', '直布罗陀', 'GI'),
-                                                   ('Greece', '希腊', 'GR'),
-                                                   ('Greenland', '格陵兰', 'GL'),
-                                                   ('Grenada', '格林纳达', 'GD'),
-                                                   ('Guadeloupe', '瓜德罗普', 'GP'),
-                                                   ('Guam', '关岛', 'GU'),
-                                                   ('Guatemala', '危地马拉', 'GT'),
-                                                   ('Guernsey', '根西岛', 'GG'),
-                                                   ('Guinea', '几内亚', 'GN'),
-                                                   ('Guinea - Bissau', '几内亚比绍', 'GW'),
-                                                   ('Guyana', '圭亚那', 'GY'),
-                                                   ('Haiti', '海地', 'HT'),
-                                                   ('Heard and McDonald Islands', '赫德岛和麦克唐纳群岛', 'HM'),
-                                                   ('Holy See (Vatican City State)', '梵蒂冈城国', 'VA'),
-                                                   ('Honduras', '洪都拉斯', 'HN'),
-                                                   ('Hungary', '匈牙利', 'HU'),
-                                                   ('Iceland', '冰岛', 'IS'),
-                                                   ('India', '印度', 'IN'),
-                                                   ('Indonesia', '印度尼西亚', 'ID'),
-                                                   ('Iran, Islamic Republic of', '伊朗伊斯兰共和国', 'IR'),
-                                                   ('Iraq', '伊拉克', 'IQ'),
-                                                   ('Ireland', '爱尔兰', 'IE'),
-                                                   ('Isle of Man', '马恩岛', 'IM'),
-                                                   ('Israel', '以色列', 'IL'),
-                                                   ('Italy', '意大利', 'IT'),
-                                                   ('Jamaica', '牙买加', 'JM'),
-                                                   ('Japan', '日本', 'JP'),
-                                                   ('Jersey', '泽西岛', 'JE'),
-                                                   ('Jordan', '约旦', 'JO'),
-                                                   ('Kazakhstan', '哈萨克斯坦', 'KZ'),
-                                                   ('Kenya', '肯尼亚', 'KE'),
-                                                   ('Kiribati', '基里巴斯', 'KI'),
-                                                   ('Korea (North)', '朝鲜', 'KP'),
-                                                   ('Korea (South)', '韩国', 'KR'),
-                                                   ('Kuwait', '科威特', 'KW'),
-                                                   ('Kyrgyzstan', '吉尔吉斯斯坦', 'KG'),
-                                                   ('Lao PDR', '老挝', 'LA'),
-                                                   ('Latvia', '拉脱维亚', 'LV'),
-                                                   ('Lebanon', '黎巴嫩', 'LB'),
-                                                   ('Lesotho', '莱索托', 'LS'),
-                                                   ('Liberia', '利比里亚', 'LR'),
-                                                   ('Libya', '利比亚', 'LY'),
-                                                   ('Liechtenstein', '列支敦士登', 'LI'),
-                                                   ('Lithuania', '立陶宛', 'LT'),
-                                                   ('Luxembourg', '卢森堡', 'LU'),
-                                                   ('Macao, SAR China', '中国澳门', 'MO'),
-                                                   ('Madagascar', '马达加斯加', 'MG'),
-                                                   ('Malawi', '马拉维', 'MW'),
-                                                   ('Malaysia', '马来西亚', 'MY'),
-                                                   ('Maldives', '马尔代夫', 'MV'),
-                                                   ('Mali', '马里', 'ML'),
-                                                   ('Malta', '马耳他', 'MT'),
-                                                   ('Marshall Islands', '马绍尔群岛', 'MH'),
-                                                   ('Martinique', '马提尼克', 'MQ'),
-                                                   ('Mauritania', '毛里塔尼亚', 'MR'),
-                                                   ('Mauritius', '毛里求斯', 'MU'),
-                                                   ('Mayotte', '马约特', 'YT'),
-                                                   ('Mexico', '墨西哥', 'MX'),
-                                                   ('Micronesia, Federated States of', '密克罗尼西亚联邦', 'FM'),
-                                                   ('Moldova', '摩尔多瓦', 'MD'),
-                                                   ('Monaco', '摩纳哥', 'MC'),
-                                                   ('Mongolia', '蒙古', 'MN'),
-                                                   ('Montenegro', '黑山', 'ME'),
-                                                   ('Montserrat', '蒙特塞拉特', 'MS'),
-                                                   ('Morocco', '摩洛哥', 'MA'),
-                                                   ('Mozambique', '莫桑比克', 'MZ'),
-                                                   ('Myanmar', '缅甸', 'MM'),
-                                                   ('Namibia', '纳米比亚', 'NA'),
-                                                   ('Nauru', '瑙鲁', 'NR'),
-                                                   ('Nepal', '尼泊尔', 'NP'),
-                                                   ('Netherlands', '荷兰', 'NL'),
-                                                   ('Netherlands Antilles', '荷属安的列斯', 'AN'),
-                                                   ('New Caledonia', '新喀里多尼亚', 'NC'),
-                                                   ('New Zealand', '新西兰', 'NZ'),
-                                                   ('Nicaragua', '尼加拉瓜', 'NI'),
-                                                   ('Niger', '尼日尔', 'NE'),
-                                                   ('Nigeria', '尼日利亚', 'NG'),
-                                                   ('Niue', '纽埃', 'NU'),
-                                                   ('Norfolk Island', '诺福克岛', 'NF'),
-                                                   ('Northern Mariana Islands', '北马里亚纳群岛', 'MP'),
-                                                   ('Norway', '挪威', 'NO'),
-                                                   ('Oman', '阿曼', 'OM'),
-                                                   ('Pakistan', '巴基斯坦', 'PK'),
-                                                   ('Palau', '帕劳', 'PW'),
-                                                   ('Palestinian Territory', '巴勒斯坦领土', 'PS'),
-                                                   ('Panama', '巴拿马', 'PA'),
-                                                   ('Papua New Guinea', '巴布亚新几内亚', 'PG'),
-                                                   ('Paraguay', '巴拉圭', 'PY'),
-                                                   ('Peru', '秘鲁', 'PE'),
-                                                   ('Philippines', '菲律宾', 'PH'),
-                                                   ('Pitcairn', '皮特凯恩群岛', 'PN'),
-                                                   ('Poland', '波兰', 'PL'),
-                                                   ('Portugal', '葡萄牙', 'PT'),
-                                                   ('Puerto Rico', '波多黎各', 'PR'),
-                                                   ('Qatar', '卡塔尔', 'QA'),
-                                                   ('Réunion', '留尼汪', 'RE'),
-                                                   ('Romania', '罗马尼亚', 'RO'),
-                                                   ('Russian Federation', '俄罗斯联邦', 'RU'),
-                                                   ('Rwanda', '卢旺达', 'RW'),
-                                                   ('Saint Barthélemy', '圣巴泰勒米岛', 'BL'),
-                                                   ('Saint Helena', '圣赫勒拿岛', 'SH'),
-                                                   ('Saint Kitts and Nevis', '圣基茨和尼维斯', 'KN'),
-                                                   ('Saint Lucia', '圣卢西亚', 'LC'),
-                                                   ('Saint - Martin (French part)', '圣马丁岛（法属部分）', 'MF'),
-                                                   ('Saint Pierre and Miquelon', '圣皮埃尔和密克隆群岛', 'PM'),
-                                                   ('Saint Vincent and the Grenadines', '圣文森特和格林纳丁斯', 'VC'),
-                                                   ('Samoa', '萨摩亚', 'WS'),
-                                                   ('San Marino', '圣马力诺', 'SM'),
-                                                   ('Sao Tome and Principe', '圣多美和普林西比', 'ST'),
-                                                   ('Saudi Arabia', '沙特阿拉伯', 'SA'),
-                                                   ('Senegal', '塞内加尔', 'SN'),
-                                                   ('Serbia', '塞尔维亚', 'RS'),
-                                                   ('Seychelles', '塞舌尔', 'SC'),
-                                                   ('Sierra Leone', '塞拉利昂', 'SL'),
-                                                   ('Singapore', '新加坡', 'SG'),
-                                                   ('Slovakia', '斯洛伐克', 'SK'),
-                                                   ('Slovenia', '斯洛文尼亚', 'SI'),
-                                                   ('Solomon Islands', '所罗门群岛', 'SB'),
-                                                   ('Somalia', '索马里', 'SO'),
-                                                   ('South Africa', '南非', 'ZA'),
-                                                   ('South Sudan', '南苏丹', 'SS'),
-                                                   ('Spain', '西班牙', 'ES'),
-                                                   ('Sri Lanka', '斯里兰卡', 'LK'),
-                                                   ('Sudan', '苏丹', 'SD'),
-                                                   ('Suriname', '苏里南', 'SR'),
-                                                   ('Svalbard and Jan Mayen', '斯瓦尔巴群岛和扬马延岛', 'SJ'),
-                                                   ('Swaziland', '斯威士兰', 'SZ'),
-                                                   ('Sweden', '瑞典', 'SE'),
-                                                   ('Switzerland', '瑞士', 'CH'),
-                                                   ('Syrian Arab Republic', '叙利亚', 'SY'),
-                                                   ('Taiwan, Province of China', '中国台湾', 'TW'),
-                                                   ('Tajikistan', '塔吉克斯坦', 'TJ'),
-                                                   ('Tanzania', '坦桑尼亚', 'TZ'),
-                                                   ('Thailand', '泰国', 'TH'),
-                                                   ('Timor - Leste', '东帝汶', 'TL'),
-                                                   ('Togo', '多哥', 'TG'),
-                                                   ('Tokelau', '托克劳', 'TK'),
-                                                   ('Tonga', '汤加', 'TO'),
-                                                   ('Trinidad and Tobago', '特立尼达和多巴哥', 'TT'),
-                                                   ('Tunisia', '突尼斯', 'TN'),
-                                                   ('Turkey', '土耳其', 'TR'),
-                                                   ('Turkmenistan', '土库曼斯坦', 'TM'),
-                                                   ('Turks and Caicos Islands', '特克斯和凯科斯群岛', 'TC'),
-                                                   ('Tuvalu', '图瓦卢', 'TV'),
-                                                   ('Uganda', '乌干达', 'UG'),
-                                                   ('Ukraine', '乌克兰', 'UA'),
-                                                   ('United Arab Emirates', '阿拉伯联合酋长国', 'AE'),
-                                                   ('United Kingdom', '英国', 'GB'),
-                                                   ('United States', '美国', 'US'),
-                                                   ('Uruguay', '乌拉圭', 'UY'),
-                                                   ('Uzbekistan', '乌兹别克斯坦', 'UZ'),
-                                                   ('Vanuatu', '瓦努阿图', 'VU'),
-                                                   ('Vatican City State (Holy See)', '梵蒂冈城国', 'VA'),
-                                                   ('Venezuela', '委内瑞拉', 'VE'),
-                                                   ('Vietnam', '越南', 'VN'),
-                                                   ('Virgin Islands (U.S.)', '美属维尔京群岛', 'VI'),
-                                                   ('Wallis and Futuna', '瓦利斯和富图纳群岛', 'WF'),
-                                                   ('Western Sahara', '西撒哈拉', 'EH'),
-                                                   ('Yemen', '也门', 'YE'),
-                                                   ('Zambia', '赞比亚', 'ZM'),
-                                                   ('Zimbabwe', '津巴布韦', 'ZW');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (1, 'AF', 'Afghanistan', 'AF,Afghanistan');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (2, 'AX', 'Aland Islands', 'AX,Aland Islands');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (3, 'AL', 'Albania', 'AL,Albania');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (4, 'DZ', 'Algeria', 'DZ,Algeria');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (5, 'AS', 'American Samoa', 'AS,American Samoa');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (6, 'AD', 'Andorra', 'AD,Andorra');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (7, 'AO', 'Angola', 'AO,Angola');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (8, 'AI', 'Anguilla', 'AI,Anguilla');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (9, 'AQ', 'Antarctica', 'AQ,Antarctica');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (10, 'AG', 'Antigua and Barbuda', 'AG,Antigua and Barbuda');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (11, 'AR', 'Argentina', 'AR,Argentina');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (12, 'AM', 'Armenia', 'AM,Armenia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (13, 'AW', 'Aruba', 'AW,Aruba');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (14, 'AU', 'Australia', 'AU,Australia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (15, 'AT', 'Austria', 'AT,Austria');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (16, 'AZ', 'Azerbaijan', 'AZ,Azerbaijan');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (17, 'BS', 'Bahamas', 'BS,Bahamas');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (18, 'BH', 'Bahrain', 'BH,Bahrain');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (19, 'BD', 'Bangladesh', 'BD,Bangladesh');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (20, 'BB', 'Barbados', 'BB,Barbados');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (21, 'BY', 'Belarus', 'BY,Belarus');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (22, 'BE', 'Belgium', 'BE,Belgium');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (23, 'BZ', 'Belize', 'BZ,Belize');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (24, 'BJ', 'Benin', 'BJ,Benin');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (25, 'BM', 'Bermuda', 'BM,Bermuda');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (26, 'BT', 'Bhutan', 'BT,Bhutan');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (27, 'BO', 'Bolivia', 'BO,Bolivia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (28, 'BA', 'Bosnia and Herzegovina', 'BA,Bosnia and Herzegovina');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (29, 'BW', 'Botswana', 'BW,Botswana');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (30, 'BV', 'Bouvet Island', 'BV,Bouvet Island');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (31, 'BR', 'Brazil', 'BR,Brazil');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (32, 'IO', 'British Indian Ocean Territory', 'IO,British Indian Ocean Territory');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (33, 'VG', 'British Virgin Islands', 'VG,British Virgin Islands');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (34, 'BN', 'Brunei', 'BN,Brunei');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (35, 'BG', 'Bulgaria', 'BG,Bulgaria');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (36, 'BF', 'Burkina Faso', 'BF,Burkina Faso');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (37, 'BI', 'Burundi', 'BI,Burundi');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (38, 'KH', 'Cambodia', 'KH,Cambodia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (39, 'CM', 'Cameroon', 'CM,Cameroon');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (40, 'CA', 'Canada', 'CA,Canada');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (41, 'CV', 'Cape Verde', 'CV,Cape Verde');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (42, 'KY', 'Cayman Islands', 'KY,Cayman Islands');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (43, 'CF', 'Central African Republic', 'CF,Central African Republic');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (44, 'TD', 'Chad', 'TD,Chad');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (45, 'CL', 'Chile', 'CL,Chile');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (46, 'CN', 'China', 'CN,China');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (47, 'CX', 'Christmas Island', 'CX,Christmas Island');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (48, 'CC', 'Cocos (Keeling) Islands', 'CC,Cocos (Keeling) Islands');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (49, 'CO', 'Colombia', 'CO,Colombia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (50, 'KM', 'Comoros', 'KM,Comoros');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (51, 'CG', 'Congo (Brazzaville)', 'CG,Congo (Brazzaville)');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (52, 'CD', 'Congo, (Kinshasa)', 'CD,Congo, (Kinshasa)');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (53, 'CK', 'Cook Islands', 'CK,Cook Islands');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (54, 'CR', 'Costa Rica', 'CR,Costa Rica');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (55, 'CI', 'Côte d,Ivoire', 'CI,Côte d,Ivoire');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (56, 'HR', 'Croatia', 'HR,Croatia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (57, 'CU', 'Cuba', 'CU,Cuba');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (58, 'CY', 'Cyprus', 'CY,Cyprus');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (59, 'CZ', 'Czech', 'CZ,Czech Republic,The Czech Republic,Czechia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (60, 'DK', 'Denmark', 'DK,Denmark');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (61, 'DJ', 'Djibouti', 'DJ,Djibouti');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (62, 'DM', 'Dominica', 'DM,Dominica');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (63, 'DO', 'Dominican', 'DO,Dominican,Dominican Republic');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (64, 'EC', 'Ecuador', 'EC,Ecuador');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (65, 'EG', 'Egypt', 'EG,Egypt');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (66, 'SV', 'El Salvador', 'SV,El Salvador,Salvador');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (67, 'GQ', 'Equatorial Guinea', 'GQ,Equatorial Guinea');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (68, 'ER', 'Eritrea', 'ER,Eritrea');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (69, 'EE', 'Estonia', 'EE,Estonia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (70, 'ET', 'Ethiopia', 'ET,Ethiopia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (71, 'FK', 'Falkland Islands (Malvinas)', 'FK,Falkland Islands (Malvinas)');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (72, 'FO', 'Faroe Islands', 'FO,Faroe Islands');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (73, 'FJ', 'Fiji', 'FJ,Fiji');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (74, 'FI', 'Finland', 'FI,Finland');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (75, 'FR', 'France', 'FR,France');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (76, 'GF', 'French Guiana', 'GF,French Guiana');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (77, 'PF', 'French Polynesia', 'PF,French Polynesia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (78, 'TF', 'French Southern Territories', 'TF,French Southern Territories');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (79, 'GA', 'Gabon', 'GA,Gabon');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (80, 'GM', 'Gambia', 'GM,Gambia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (81, 'GE', 'Georgia', 'GE,Georgia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (82, 'DE', 'Germany', 'DE,Germany');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (83, 'GH', 'Ghana', 'GH,Ghana');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (84, 'GI', 'Gibraltar', 'GI,Gibraltar');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (85, 'GR', 'Greece', 'GR,Greece');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (86, 'GL', 'Greenland', 'GL,Greenland');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (87, 'GD', 'Grenada', 'GD,Grenada');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (88, 'GP', 'Guadeloupe', 'GP,Guadeloupe');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (89, 'GU', 'Guam', 'GU,Guam');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (90, 'GT', 'Guatemala', 'GT,Guatemala');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (91, 'GG', 'Guernsey', 'GG,Guernsey');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (92, 'GN', 'Guinea', 'GN,Guinea');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (93, 'GW', 'Guinea - Bissau', 'GW,Guinea - Bissau');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (94, 'GY', 'Guyana', 'GY,Guyana');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (95, 'HT', 'Haiti', 'HT,Haiti');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (96, 'HM', 'Heard and McDonald Islands', 'HM,Heard and McDonald Islands');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (97, 'VA', 'Holy See (Vatican City State)', 'VA,Holy See (Vatican City State)');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (98, 'HN', 'Honduras', 'HN,Honduras');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (99, 'HU', 'Hungary', 'HU,Hungary');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (100, 'IS', 'Iceland', 'IS,Iceland');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (101, 'IN', 'India', 'IN,India');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (102, 'ID', 'Indonesia', 'ID,Indonesia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (103, 'IR', 'Iran, Islamic Republic of', 'IR,Iran, Islamic Republic of');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (104, 'IQ', 'Iraq', 'IQ,Iraq');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (105, 'IE', 'Ireland', 'IE,Ireland,Republic of Ireland');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (106, 'IM', 'Isle of Man', 'IM,Isle of Man');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (107, 'IL', 'Israel', 'IL,Israel');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (108, 'IT', 'Italy', 'IT,Italy');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (109, 'JM', 'Jamaica', 'JM,Jamaica');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (110, 'JP', 'Japan', 'JP,Japan');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (111, 'JE', 'Jersey', 'JE,Jersey');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (112, 'JO', 'Jordan', 'JO,Jordan');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (113, 'KZ', 'Kazakhstan', 'KZ,Kazakhstan');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (114, 'KE', 'Kenya', 'KE,Kenya');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (115, 'KI', 'Kiribati', 'KI,Kiribati');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (116, 'KP', 'Korea (North)', 'KP,Korea (North)');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (117, 'KR', 'Korea (South)', 'KR,Korea (South)');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (118, 'KW', 'Kuwait', 'KW,Kuwait');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (119, 'KG', 'Kyrgyzstan', 'KG,Kyrgyzstan');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (120, 'LA', 'Lao PDR', 'LA,Lao PDR');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (121, 'LV', 'Latvia', 'LV,Latvia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (122, 'LB', 'Lebanon', 'LB,Lebanon');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (123, 'LS', 'Lesotho', 'LS,Lesotho');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (124, 'LR', 'Liberia', 'LR,Liberia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (125, 'LY', 'Libya', 'LY,Libya');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (126, 'LI', 'Liechtenstein', 'LI,Liechtenstein');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (127, 'LT', 'Lithuania', 'LT,Lithuania,Republic of Lithuania');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (128, 'LU', 'Luxembourg', 'LU,Luxembourg');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (129, 'MO', 'Macao, SAR China', 'MO,Macao, SAR China');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (130, 'MG', 'Madagascar', 'MG,Madagascar');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (131, 'MW', 'Malawi', 'MW,Malawi');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (132, 'MY', 'Malaysia', 'MY,Malaysia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (133, 'MV', 'Maldives', 'MV,Maldives');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (134, 'ML', 'Mali', 'ML,Mali');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (135, 'MT', 'Malta', 'MT,Malta');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (136, 'MH', 'Marshall Islands', 'MH,Marshall Islands');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (137, 'MQ', 'Martinique', 'MQ,Martinique');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (138, 'MR', 'Mauritania', 'MR,Mauritania');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (139, 'MU', 'Mauritius', 'MU,Mauritius');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (140, 'YT', 'Mayotte', 'YT,Mayotte');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (141, 'MX', 'Mexico', 'MX,Mexico');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (142, 'FM', 'Micronesia, Federated States of', 'FM,Micronesia, Federated States of');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (143, 'MD', 'Moldova', 'MD,Moldova');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (144, 'MC', 'Monaco', 'MC,Monaco');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (145, 'MN', 'Mongolia', 'MN,Mongolia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (146, 'ME', 'Montenegro', 'ME,Montenegro');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (147, 'MS', 'Montserrat', 'MS,Montserrat');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (148, 'MA', 'Morocco', 'MA,Morocco');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (149, 'MZ', 'Mozambique', 'MZ,Mozambique');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (150, 'MM', 'Myanmar', 'MM,Myanmar');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (151, 'NA', 'Namibia', 'NA,Namibia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (152, 'NR', 'Nauru', 'NR,Nauru');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (153, 'NP', 'Nepal', 'NP,Nepal');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (154, 'NL', 'Netherlands', 'NL,Netherlands');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (155, 'AN', 'Netherlands Antilles', 'AN,Netherlands Antilles');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (156, 'NC', 'New Caledonia', 'NC,New Caledonia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (157, 'NZ', 'New Zealand', 'NZ,New Zealand');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (158, 'NI', 'Nicaragua', 'NI,Nicaragua');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (159, 'NE', 'Niger', 'NE,Niger');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (160, 'NG', 'Nigeria', 'NG,Nigeria');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (161, 'NU', 'Niue', 'NU,Niue');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (162, 'NF', 'Norfolk Island', 'NF,Norfolk Island');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (163, 'MP', 'Northern Mariana Islands', 'MP,Northern Mariana Islands');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (164, 'NO', 'Norway', 'NO,Norway');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (165, 'OM', 'Oman', 'OM,Oman');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (166, 'PK', 'Pakistan', 'PK,Pakistan');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (167, 'PW', 'Palau', 'PW,Palau');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (168, 'PS', 'Palestinian Territory', 'PS,Palestinian Territory');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (169, 'PA', 'Panama', 'PA,Panama');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (170, 'PG', 'Papua New Guinea', 'PG,Papua New Guinea');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (171, 'PY', 'Paraguay', 'PY,Paraguay');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (172, 'PE', 'Peru', 'PE,Peru');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (173, 'PH', 'Philippines', 'PH,Philippines');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (174, 'PN', 'Pitcairn', 'PN,Pitcairn');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (175, 'PL', 'Poland', 'PL,Poland');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (176, 'PT', 'Portugal', 'PT,Portugal');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (177, 'PR', 'Puerto Rico', 'PR,Puerto Rico');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (178, 'QA', 'Qatar', 'QA,Qatar');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (179, 'RE', 'Réunion', 'RE,Réunion');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (180, 'RO', 'Romania', 'RO,Romania');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (181, 'RU', 'Russian Federation', 'RU,Russian Federation');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (182, 'RW', 'Rwanda', 'RW,Rwanda');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (183, 'BL', 'Saint Barthélemy', 'BL,Saint Barthélemy');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (184, 'SH', 'Saint Helena', 'SH,Saint Helena');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (185, 'KN', 'Saint Kitts and Nevis', 'KN,Saint Kitts and Nevis');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (186, 'LC', 'Saint Lucia', 'LC,Saint Lucia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (187, 'MF', 'Saint - Martin (French part)', 'MF,Saint - Martin (French part)');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (188, 'PM', 'Saint Pierre and Miquelon', 'PM,Saint Pierre and Miquelon');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (189, 'VC', 'Saint Vincent and the Grenadines', 'VC,Saint Vincent and the Grenadines');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (190, 'WS', 'Samoa', 'WS,Samoa');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (191, 'SM', 'San Marino', 'SM,San Marino');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (192, 'ST', 'Sao Tome and Principe', 'ST,Sao Tome and Principe');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (193, 'SA', 'Saudi Arabia', 'SA,Saudi Arabia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (194, 'SN', 'Senegal', 'SN,Senegal');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (195, 'RS', 'Serbia', 'RS,Serbia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (196, 'SC', 'Seychelles', 'SC,Seychelles');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (197, 'SL', 'Sierra Leone', 'SL,Sierra Leone');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (198, 'SG', 'Singapore', 'SG,Singapore');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (199, 'SK', 'Slovakia', 'SK,Slovakia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (200, 'SI', 'Slovenia', 'SI,Slovenia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (201, 'SB', 'Solomon Islands', 'SB,Solomon Islands');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (202, 'SO', 'Somalia', 'SO,Somalia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (203, 'ZA', 'South Africa', 'ZA,South Africa');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (204, 'SS', 'South Sudan', 'SS,South Sudan');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (205, 'ES', 'Spain', 'ES,Spain,Espana');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (206, 'LK', 'Sri Lanka', 'LK,Sri Lanka');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (207, 'SD', 'Sudan', 'SD,Sudan');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (208, 'SR', 'Suriname', 'SR,Suriname');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (209, 'SJ', 'Svalbard and Jan Mayen', 'SJ,Svalbard and Jan Mayen');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (210, 'SZ', 'Swaziland', 'SZ,Swaziland');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (211, 'SE', 'Sweden', 'SE,Sweden');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (212, 'CH', 'Switzerland', 'CH,Switzerland');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (213, 'SY', 'Syrian Arab Republic', 'SY,Syrian Arab Republic');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (214, 'TW', 'Taiwan, Province of China', 'TW,Taiwan, Province of China,Taiwan (China)');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (215, 'TJ', 'Tajikistan', 'TJ,Tajikistan');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (216, 'TZ', 'Tanzania', 'TZ,Tanzania');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (217, 'TH', 'Thailand', 'TH,Thailand');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (218, 'TL', 'Timor - Leste', 'TL,Timor - Leste');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (219, 'TG', 'Togo', 'TG,Togo');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (220, 'TK', 'Tokelau', 'TK,Tokelau');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (221, 'TO', 'Tonga', 'TO,Tonga');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (222, 'TT', 'Trinidad and Tobago', 'TT,Trinidad and Tobago');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (223, 'TN', 'Tunisia', 'TN,Tunisia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (224, 'TR', 'Turkey', 'TR,Turkey');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (225, 'TM', 'Turkmenistan', 'TM,Turkmenistan');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (226, 'TC', 'Turks and Caicos Islands', 'TC,Turks and Caicos Islands');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (227, 'TV', 'Tuvalu', 'TV,Tuvalu');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (228, 'UG', 'Uganda', 'UG,Uganda');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (229, 'UA', 'Ukraine', 'UA,Ukraine');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (230, 'AE', 'United Arab Emirates', 'AE,United Arab Emirates');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (231, 'GB', 'United Kingdom', 'GB,United Kingdom,England');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (232, 'US', 'United States', 'US,United States,USA');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (233, 'UY', 'Uruguay', 'UY,Uruguay');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (234, 'UZ', 'Uzbekistan', 'UZ,Uzbekistan');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (235, 'VU', 'Vanuatu', 'VU,Vanuatu');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (236, 'VA', 'Vatican City State (Holy See)', 'VA,Vatican City State (Holy See)');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (237, 'VE', 'Venezuela', 'VE,Venezuela');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (238, 'VN', 'Vietnam', 'VN,Vietnam');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (239, 'VI', 'Virgin Islands (U.S.)', 'VI,Virgin Islands (U.S.)');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (240, 'WF', 'Wallis and Futuna', 'WF,Wallis and Futuna');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (241, 'EH', 'Western Sahara', 'EH,Western Sahara');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (242, 'YE', 'Yemen', 'YE,Yemen');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (243, 'ZM', 'Zambia', 'ZM,Zambia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (244, 'ZW', 'Zimbabwe', 'ZW,Zimbabwe');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (245, 'HK', 'Hong Kong', 'HK,Hong Kong');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (246, 'MO', 'Macao', 'MO,Macao');
 
-# 配置 TopWallet接入访问api-key / api-secret
-INSERT INTO `esim_topup`.`app_config` (`api_key`, `app_name`, `api_secret`, `prepaid_address`, `call_back_url`)
-VALUES ('64df7cba-8a8a-48b5-9751-cdcfe19b3cc5', 'TopWallet', 'c9db44b4-da40-4ad7-8d8c-0aae238598f0', '', NULL);
 
-# 配置 OpenApi接入访问api-key / api-secret
-INSERT INTO `esim_topup`.`app_config` (`api_key`, `app_name`, `api_secret`, `prepaid_address`, `call_back_url`)
-VALUES ('c17d38da-359f-4daa-9ed4-cb5ccfe601fb', 'OpenApi', 'f4f27059-329a-47cb-ac5b-ddc485448e36', '', NULL);
 
+insert into temp(`origin_variant_code`, `retail_price`) values ('3d376bb1-535b-4a66-9a41-9a85971567c9', 1.29  );
+insert into temp(`origin_variant_code`, `retail_price`) values ('182f298a-e719-44bd-9604-6ce0203ef293', 1.90  );
+insert into temp(`origin_variant_code`, `retail_price`) values ('17962259-86c7-4cfd-a4f7-4629336e9ea9', 2.90  );
+insert into temp(`origin_variant_code`, `retail_price`) values ('cdb16f0d-584e-48a5-b93d-9079e0973715', 3.90  );
+insert into temp(`origin_variant_code`, `retail_price`) values ('aed290ab-72c4-4a5d-982e-bb17c7d01060', 4.90  );
+insert into temp(`origin_variant_code`, `retail_price`) values ('b88d3931-4da8-4660-98cc-ee5d140cd16d', 5.90  );
+insert into temp(`origin_variant_code`, `retail_price`) values ('ec96fcd7-e7cb-453b-a617-58aefb2700d6', 6.90  );
+insert into temp(`origin_variant_code`, `retail_price`) values ('162288c5-7c39-414d-b763-cad6c73d44e0', 7.90  );
+insert into temp(`origin_variant_code`, `retail_price`) values ('14b04fd3-6f2b-4dcd-a5bc-1726074de107', 8.90  );
+insert into temp(`origin_variant_code`, `retail_price`) values ('d78f5ee1-739e-4f19-a150-82a7894a1e24', 9.90  );
+insert into temp(`origin_variant_code`, `retail_price`) values ('7f35adb7-f827-4427-9eaf-78eff1f63af9', 11.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('5756696e-b9f8-4078-86cd-576b6d340fc8', 13.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('a8d7936b-8057-4885-9412-3eb59f814615', 2.90  );
+insert into temp(`origin_variant_code`, `retail_price`) values ('02dfb3d4-7944-4a7b-a64d-475c1b1591ef', 3.90  );
+insert into temp(`origin_variant_code`, `retail_price`) values ('820f5de5-8a06-4793-b7c5-4b620f122e8f', 4.90  );
+insert into temp(`origin_variant_code`, `retail_price`) values ('0614a223-0ccc-4423-9e37-127a9f39b2fe', 5.90  );
+insert into temp(`origin_variant_code`, `retail_price`) values ('934746e7-9c3d-44eb-9b7d-a55dae0086af', 6.90  );
+insert into temp(`origin_variant_code`, `retail_price`) values ('21930abe-15b0-441d-b805-abf64a2642e9', 8.90  );
+insert into temp(`origin_variant_code`, `retail_price`) values ('baa95b39-513f-4175-9c35-564c4b899ebc', 9.90  );
+insert into temp(`origin_variant_code`, `retail_price`) values ('d126e8ef-6d76-4d31-97b7-9f561db8334e', 10.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('b14dd97d-4eab-4588-80d0-9a4ff5165a75', 12.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('a1beaa8c-5680-4762-a9db-dea06db1e895', 14.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('035301f3-ef1f-4582-a9c1-4b1aa6dcbd4a', 17.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('9dcee142-39b9-4bf1-a295-158f3a4b10a8', 20.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('a92979d1-1472-4d6c-8af8-c918ab2efa61', 2.90  );
+insert into temp(`origin_variant_code`, `retail_price`) values ('edbb3232-21ce-498c-876c-0a5d9f214a61', 4.90  );
+insert into temp(`origin_variant_code`, `retail_price`) values ('48f2d4fb-d412-41ae-954b-0bbee62e9574', 6.90  );
+insert into temp(`origin_variant_code`, `retail_price`) values ('67a9427d-60fc-40d5-b5f2-908ffc08644d', 8.90  );
+insert into temp(`origin_variant_code`, `retail_price`) values ('7931d90e-e06b-4ef8-9234-ce1e7b674670', 10.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('808a1742-3042-4741-85b5-31972659db85', 12.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('bab6925d-86cf-468f-aa48-e7998ebab6d0', 14.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('54383f0d-988b-402e-b2f1-36e08f5b4666', 16.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('388db335-9f6e-410f-af55-73e70efecd3a', 18.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('b31c3189-bf60-4640-b682-966f178d55c3', 20.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('6cb6d316-e738-4b7d-bdf0-d906a42c65dd', 24.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('2b4b0d11-0966-422a-b009-e90261bbd2c2', 30.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('1facc41d-7409-4807-aa21-fd48596107fc', 14.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('ac395ad6-b21d-41e8-bbef-e4cb4990afb3', 16.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('d360b745-8b9d-44cf-a6c0-ab2ac3f2ba2c', 18.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('8fb299d5-d22c-4fa3-b532-62eec3cc564c', 20.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('85d13870-1a2b-48a3-93ba-62e8903845d3', 23.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('6c888dcb-b14e-4a93-95d7-28a531594163', 25.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('9b0b7fba-6f05-4216-b65e-4189ea966275', 28.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('84c1db0c-452d-4c52-859b-9f3623f76f68', 31.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('9eba4b2e-e4bf-4751-b513-e4be321a4d82', 34.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('8e635186-cac2-41ad-a071-015f8dc2c105', 37.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('2f3ce804-4326-4ee0-922e-7c95637d4f3a', 42.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('8a821b54-bba9-4ef5-bd89-d1c599464a8a', 49.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('5b17223b-d9a7-44c0-82a1-ef894a83e913', 5.90  );
+insert into temp(`origin_variant_code`, `retail_price`) values ('13d06a97-0e9c-4c76-b715-377df18d4711', 9.90  );
+insert into temp(`origin_variant_code`, `retail_price`) values ('f3910ae4-5331-4e46-ad33-5446822c0df6', 13.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('f4e46af1-53c6-40b5-92ca-0aedf5f37408', 17.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('26397256-4562-4fb7-8a61-a7b00e928e04', 21.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('0c012508-8b61-4864-bfd1-54071bd47d92', 25.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('8be11193-dd0a-4b31-84ba-a1966bed0825', 29.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('892925c9-3cfa-483c-aa11-1582ddf1ee9a', 33.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('0e965639-eabf-4c7f-9117-1d3714cf1b95', 37.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('be450605-c677-4b85-a8af-a352099b6560', 41.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('fc1d3b0f-b581-49c3-b26a-6380e3769539', 45.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('d5ebe2aa-b10e-40fd-856c-3d3f5c572893', 49.90 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('c71df0ce-3601-429e-83fc-7a80f9588fe5', 62.90 );
+
+insert into temp(`origin_variant_code`, `retail_price`) values ('692a8d4b-d6b4-4453-9d67-1eabe8c7eb67', 11.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('1d820f0a-b9f5-4bec-8736-626bf4a07bbb', 12.2 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('6cf8a480-d30c-48d7-b239-a0bc1ed5309f', 20.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('ba06591c-bfc9-42ef-887a-a1920cfdfc87', 23.5 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('1e2ea989-3c3c-4dcd-9aa2-64ae6ac0478c', 6.5 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('aad68c7a-52bf-41cc-b96b-08f1db169769', 6.9 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('b9db6a6a-cddb-469a-a429-a794704dc1d4', 17.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('fbbb92d4-b07a-411e-89c8-ef3d96b7003e', 22.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('15cb59c4-0596-482a-aa31-40198a2442ba', 29.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('1125bfcf-9424-4787-9357-1982930d4921', 35.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('7ba98f74-4683-4c88-9898-30186990c8a0', 6.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('32e64c80-718d-4653-b5f7-a5b60d514217', 7.4 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('79f57d85-84f8-4a7e-9c8b-df5b3d94a3f5', 9.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('063763fe-d21b-4dc3-9c48-d33d8a4fb2f7', 11.5 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('b3139828-8e52-44d3-bf78-dfc2e036ea6b', 16.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('69646169-36ef-4984-bb5d-07ef3cb04620', 21.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('5e856d6b-ed93-4ecd-be45-2e860ef49884', 29.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('ffccd464-a918-41d4-84c5-4581beba584c', 35.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('89ae620f-7adc-4495-b319-671d061125d3', 5.2 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('6503d4ff-704f-4231-b584-1425faf916fc', 7.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('1ac7d047-2483-4598-8ca1-a31716e18957', 9.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('945a4a19-725d-4af2-9447-cfc9c5bb3d80', 11.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('b639e403-d701-4874-8fdd-a73fa86ce499', 12.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('e0cbbcf7-488e-46e5-a626-991878959ee6', 15.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('41474f74-bce9-45f3-ac12-23c1644a6d4c', 22.5 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('fc20e015-8a9c-45ba-a006-a72f46b0b70e', 27.5 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('eb1bb7eb-3cde-423d-a53b-a25dcf18e238', 4.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('a97c0770-39c3-4404-9d7f-6c7ce63ea49c', 5.5 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('d29589c0-028c-44ce-b114-3cd32c9871f7', 6.5 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('9fb6617e-9198-43ec-92d1-2dae2f2eeb88', 8.5 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('d766de31-76ff-41e7-9f26-0b60c5c63400', 11.5 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('d4122950-8b34-40c3-80f1-ea2650a34ce2', 13.5 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('05ecda23-4440-4978-8184-e4dfe23114a0', 22.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('efef5976-9c60-42ca-973f-ad9511ae6555', 23.9 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('f4c25cc8-e3c0-49f3-b532-35797cc4a9c0', 4.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('7dc01d1c-07f1-4a22-aaf9-6472b40424d5', 5.2 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('e0c61ecd-9873-4e73-b692-5c66bbc02429', 5.8 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('a17aa28c-34c5-4a80-ba30-1eb409956aa5', 8.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('e13c2b2a-b058-48d1-8a62-644d31d049ff', 12.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('9913f063-a076-4392-a97a-2ded310ffb51', 16.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('52f1fca0-e36e-41d2-9664-40f49b9aadd8', 19.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('7c7a7b15-3d2a-488c-8c30-feeeddd32530', 23.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('9c98b51c-5b0d-4917-bb62-fd50739ae458', 6.2 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('1be03783-39e5-479d-aad5-684d88095422', 7.3 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('0452dc98-9131-454e-855a-54ffa555d5ae', 8.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('a240d9de-0725-49d6-9df4-3f06b75545c1', 10.3 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('1a3b9063-e474-4830-9799-11a5f133a873', 9.6 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('f2d06d06-c7c0-4986-bee7-6a92a5460422', 12.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('2643a3c6-e026-4387-a201-5f0c18841f5e', 16.4 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('1ad56528-a938-47ea-9b42-afa8d9d8a48c', 19.5 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('a18126e7-b124-46ec-ac97-210178258906', 3.4 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('0e7f8f72-9a17-46c5-acec-679b6a0a2705', 4.8 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('8ebcb619-3a2f-4fdb-b11f-61ce14d229e7', 5.5 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('e0b1e497-8f1d-4b26-9519-d8a461cf896e', 7.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('31d0c183-274c-48ee-bcc7-d3bfd00b6462', 32.5 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('4ebf3d6e-8c96-48c8-ac33-fa94fe15dad6', 37.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('1853cd7e-b238-4d67-9f7f-adc5e9714859', 17.5 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('8ed7e2a5-51c9-4199-a0eb-0cd5fc158dee', 19.5 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('521b9109-f5c3-4e2e-8ce5-0157bf08cd79', 11.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('3724db2f-0d21-49cb-8d77-ba0886077bf2', 14.5 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('1e853a69-dfd3-48aa-afa1-81fcfd301cc6', 18.5 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('451ddf1a-900d-463c-a74a-d989de4d719a', 24.5 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('b816e1b5-a3a4-498f-82d2-11737d441426', 4.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('c6565380-498f-4a7d-8e4e-0aa740ac7ca5', 5.5 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('8c5ddbe8-e902-4a4d-9db6-ed5d1d4eba9d', 6.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('6e6d4012-26e3-4fab-9197-60ab3e12540b', 8.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('31aa1a6f-f2f9-465a-bc59-6df57cce3ecf', 14.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('1f8856c1-e0b0-437a-8b63-b2127ea9dbf3', 16.5 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('6b8a463b-4939-4917-ab74-4c63e7f3be36', 24.5 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('5df72f35-a54e-4879-b327-220b4d02c381', 28.5 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('73558f57-6ed5-43b5-a9e8-ad6ae341e954', 5.2 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('d890e61c-9305-4ca1-9c98-0f6aa2064b82', 6.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('371fb7e3-632a-43c3-abd2-5daadf1f2b78', 7.5 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('b5a12fb5-d9ed-4d6e-8f51-ea703f5238eb', 9.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('4bec2e84-1710-443c-b891-f02726e63f10', 9.5 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('dc08a52a-07a4-47a2-b8f2-787782589399', 12.5 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('045b674b-b283-4a6b-bc0d-2f3f157cdb9d', 17.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('212909ed-7e69-4847-a675-3d8fd36ffe9e', 21.3 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('4d24b35e-af86-45b5-ab65-b5d75a245fed', 4.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('aba7e6df-dbb9-44ca-8a58-cac4465dcb6b', 5.0 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('3fd20d39-88e6-4c32-ae5b-904ae7672ab0', 5.6 );
+insert into temp(`origin_variant_code`, `retail_price`) values ('4faff367-415b-464b-9c35-96035433080b', 7.0 );
+
+insert into merchant_product (merchant_id, product_id, product_type, retail_price, off_shelve)
+select 'eip3009_kHxy1m', em.id, 'esim', t.retail_price, false
+from esim_product em
+join temp t on em.origin_variant_code = t.origin_variant_code;
