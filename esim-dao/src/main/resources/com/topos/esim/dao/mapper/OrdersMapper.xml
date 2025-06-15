@@ -83,7 +83,7 @@
         order by m.max_notify_id
     </select>
 
-    <select id="findRichOrderWithQrCodeAndLatestStatus" resultMap="ResultMapForRichOrders">
+    <select id="listRichOrderWithQrCodeAndLatestStatus" resultMap="ResultMapForRichOrders">
         select o.*, oq.qrcode_content, oq.valid_time, m.latest_status, m.max_notify_id
         from orders o
                  left join order_qrcode oq on o.id
@@ -94,7 +94,10 @@
             GROUP BY order_id
             order by max_notify_id
         ) m on o.id = m.order_id
-        where o.merchant_id = #{merchantId} and o.merchant_order_ref = #{merchantOrderRef}
+        where o.merchant_id = #{merchantId} and o.merchant_order_ref IN
+        <foreach collection="merchantOrderRefList" item="merchantOrderRef" index="index" open="(" close=")" separator=",">
+            #{merchantOrderRef}
+        </foreach>
         order by m.max_notify_id
     </select>
 

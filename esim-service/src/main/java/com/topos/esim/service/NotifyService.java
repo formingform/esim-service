@@ -40,8 +40,8 @@ public class NotifyService {
     private SystemConfig systemConfig;
 
 
-    public RichOrders findRichOrderWithQrCodeAndLatestStatus(String merchantId, String merchantOrderRef) {
-        return ordersMapper.findRichOrderWithQrCodeAndLatestStatus(merchantId, merchantOrderRef);
+    public List<RichOrders> listRichOrderWithQrCodeAndLatestStatus(String merchantId, List<String> merchantOrderRef) {
+        return ordersMapper.listRichOrderWithQrCodeAndLatestStatus(merchantId, merchantOrderRef);
     }
 
 

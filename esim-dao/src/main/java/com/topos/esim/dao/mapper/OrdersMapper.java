@@ -50,5 +50,5 @@ public interface OrdersMapper {
 
     List<RichOrders> listRichOrderWithQrCodeAndLatestStatusToNotify();
 
-    RichOrders findRichOrderWithQrCodeAndLatestStatus(@Param("merchantId")String merchantId, @Param("merchantOrderRef")String merchantOrderRef);
+    List<RichOrders> listRichOrderWithQrCodeAndLatestStatus(@Param("merchantId")String merchantId, @Param("merchantOrderRefList")List<String> merchantOrderRefList);
 }

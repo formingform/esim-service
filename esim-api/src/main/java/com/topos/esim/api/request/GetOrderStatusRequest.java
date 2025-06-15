@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 
 @Data
 public class GetOrderStatusRequest {
-    @Schema(description = "商户的订单编号，每个商户的每个订单必须唯一 ", example = "mer_order_001")
-    @NotEmpty(message = "merchantOrderRef cannot be empty")
-    private String merchantOrderRef;
+    @Schema(description = "商户订单编号列表，每个商户的每个订单必须唯一 ")
+    @NotEmpty(message = "merchantOrderRef list cannot be empty")
+    private List<String> merchantOrderRef;
 }

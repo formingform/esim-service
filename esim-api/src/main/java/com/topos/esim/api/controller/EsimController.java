@@ -4,7 +4,6 @@ package com.topos.esim.api.controller;
 import com.topos.esim.api.request.*;
 import com.topos.esim.api.response.BaseResp;
 import com.topos.esim.api.response.PagingData;
-import com.topos.esim.common.exception.BizException;
 import com.topos.esim.common.exception.OderPlanNotFound;
 import com.topos.esim.common.exception.OrderNotFound;
 import com.topos.esim.service.NotifyService;
@@ -145,7 +144,7 @@ public class EsimController {
     @Operation(summary = "查询订单状态", description = "查询订单状态.")
     @PostMapping("/order/getStatus")
     @ApiUser(target = "merchant")
-    public BaseResp<OrderStatusPojo> getStatus(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody GetOrderStatusRequest request) {
+    public BaseResp<List<OrderStatusPojo>> getStatus(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody GetOrderStatusRequest request) {
         log.debug("start getOrderStatus");
 
         String merchantId = headers.get("merchant-id");
@@ -160,17 +159,20 @@ public class EsimController {
 
         OrderStatusPojo orderStatusPojo = OrderStatusPojo.convert(order, orderQrcode);*/
 
-        RichOrders order = notifyService.findRichOrderWithQrCodeAndLatestStatus(merchantId, request.getMerchantOrderRef());
-        if(order==null){
-            log.error("order not found, merchantId:{}, merchantOrderRef:{}", merchantId, request.getMerchantOrderRef());
+        List<RichOrders> richOrderList = notifyService.listRichOrderWithQrCodeAndLatestStatus(merchantId, request.getMerchantOrderRef());
+        if(richOrderList.isEmpty()){
+            log.error("no order found, merchantId:{}, merchantOrderRef:{}", merchantId, request.getMerchantOrderRef());
             throw new OrderNotFound();
         }
 
-        OrderStatusPojo orderStatusPojo = OrderStatusPojo.convertFromDynamicFields(order);
-        BaseResp<OrderStatusPojo> resp = new BaseResp<>();
-        resp.setData(orderStatusPojo);
 
-        notifyService.updateOrderNotifyResult(order);
+        List<OrderStatusPojo> orderStatusPojoList = richOrderList.stream().map(OrderStatusPojo::convertFromDynamicFields).toList();
+
+        //OrderStatusPojo orderStatusPojo = OrderStatusPojo.convertFromDynamicFields(order);
+        BaseResp<List<OrderStatusPojo>> resp = new BaseResp<>();
+        resp.setData(orderStatusPojoList);
+
+        notifyService.updateOrderNotifyResult(richOrderList);
         return resp;
 
     }
@@ -179,7 +181,7 @@ public class EsimController {
     @Operation(summary = "查询订单中产品的套餐状态", description = "查询订单中产品的套餐状态.")
     @PostMapping("/order/getPlanStatus")
     @ApiUser(target = "merchant")
-    public BaseResp<OrderPlanPojo> getPlanStatus(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody GetOrderStatusRequest request) {
+    public BaseResp<OrderPlanPojo> getPlanStatus(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody GetOrderPlanStatusRequest request) {
         log.debug("start getPlanStatus");
 
         String merchantId = headers.get("merchant-id");
