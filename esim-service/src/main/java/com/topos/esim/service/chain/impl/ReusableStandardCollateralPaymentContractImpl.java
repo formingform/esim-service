@@ -3,7 +3,6 @@ package com.topos.esim.service.chain.impl;
 import com.topos.esim.common.SystemConfig;
 import com.topos.esim.common.config.KmsConfig;
 import com.topos.esim.common.exception.BizException;
-import com.topos.esim.common.exception.SendTxFailed;
 import com.topos.esim.dao.entity.Network;
 import com.topos.esim.service.WalletTransactionService;
 import com.topos.esim.service.chain.ReusableStandardCollateralPaymentContract;
@@ -161,11 +160,11 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
             ethSendTransaction = web3jClient.getWeb3j(systemConfig.getNetworkId()).ethSendRawTransaction(signedTransaction).sendAsync().get();
         } catch (Exception e) {
             log.error("调用充值合约的complete方法出错", e);
-            throw new SendTxFailed("调用充值合约的complete方法出错");
+            throw new BizException("调用充值合约的complete方法出错");
         }
         if (ethSendTransaction.hasError()) {
             log.error("调用充值合约的complete方法出错, txHash:{}, errMessage:{}", ethSendTransaction.getTransactionHash(), ethSendTransaction.getError().getMessage());
-            throw new SendTxFailed("调用充值合约的complete方法出错");
+            throw new BizException("调用充值合约的complete方法出错");
         }
         return ethSendTransaction.getTransactionHash();
     }
@@ -205,11 +204,11 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
             ethSendTransaction = web3jClient.getWeb3j(systemConfig.getNetworkId()).ethSendRawTransaction(signedTransaction).sendAsync().get();
         } catch (Exception e) {
             log.error("调用充值合约的cancel方法出错", e);
-            throw new SendTxFailed("调用充值合约的cancel方法出错");
+            throw new BizException("调用充值合约的cancel方法出错");
         }
         if (ethSendTransaction.hasError()) {
             log.error("调用充值合约的cancel方法出错, txHash:{}, errMessage:{}", ethSendTransaction.getTransactionHash(), ethSendTransaction.getError().getMessage());
-            throw new SendTxFailed("调用充值合约的cancel方法出错");
+            throw new BizException("调用充值合约的cancel方法出错");
         }
 
         return ethSendTransaction.getTransactionHash();

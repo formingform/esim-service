@@ -5,7 +5,7 @@ import com.topos.esim.common.SystemConfig;
 import com.topos.esim.common.config.KmsConfig;
 import com.topos.esim.common.enums.PayCurrency;
 import com.topos.esim.common.enums.PayType;
-import com.topos.esim.common.exception.BizException;
+import com.topos.esim.common.exception.*;
 import com.topos.esim.dao.entity.*;
 import com.topos.esim.dao.mapper.*;
 import com.topos.esim.service.chain.ReusableStandardCollateralPaymentContract;
@@ -87,8 +87,13 @@ public class MerchantService {
         return merchantMapper.selectByPrimaryKey(merchantId);
     }
 
-    public MerchantPrepayAccount findMerchantPrepayAccount(String merchantId, PayCurrency payCurrency) {
-        return merchantPrepayAccountMapper.findMerchantPrepayAccount(merchantId, systemConfig.getNetworkId(), payCurrency);
+    public MerchantPrepayAccount checkMerchantPrepayAccount(String merchantId, PayCurrency payCurrency) {
+        MerchantPrepayAccount merchantPrepayAccount = merchantPrepayAccountMapper.findMerchantPrepayAccount(merchantId, systemConfig.getNetworkId(), payCurrency);
+        if(merchantPrepayAccount == null) {
+            log.error("merchant prepay account not found, merchantId:{}, currency:{}", merchantId, payCurrency);
+            throw new MerchantPrepayAccountNotFound();
+        }
+        return merchantPrepayAccount;
     }
 
 
@@ -120,12 +125,18 @@ public class MerchantService {
 
                 esimProduct.setProductCountryList(productCountryList);
                 merchantProduct.setEsimProduct(esimProduct);
+            }else{
+                // 这里不抛异常，至少跳过此商品详细
+                // throw new ProductNotFound();
             }
         }
     }
 
-    public MerchantProduct findMerchantProductDetailByMerchantIdAndProductCode(String merchantId, String productCode) {
+    public MerchantProduct checkMerchantProductDetailByMerchantIdAndProductCode(String merchantId, String productCode) {
         MerchantProduct merchantProduct = merchantProductMapper.findMerchantProductByMerchantIdAndProductCode(merchantId, productCode);
+        if(merchantProduct == null) {
+            throw new ProductNotFound();
+        }
         this.loadMerchantProductDetail(merchantProduct);
         return merchantProduct;
     }
@@ -148,22 +159,13 @@ public class MerchantService {
 
 
         //校验，商户是否上架了productCode;
-        MerchantProduct merchantProduct = this.findMerchantProductDetailByMerchantIdAndProductCode(merchantId, productCode);
-        if(merchantProduct==null){
-            log.error("cannot find merchant product:{}",productCode);
-            throw new BizException("cannot find merchant product");
+        MerchantProduct merchantProduct = this.checkMerchantProductDetailByMerchantIdAndProductCode(merchantId, productCode);
+
+        if(merchantProduct.getEsimProduct()==null){
+            throw new ProductNotFound();
+        }else if(!merchantProduct.getEsimProduct().getCurrency().equals(payCurrency.name())){
+            throw new PayCurrencyNotMatchWithProduct();
         }
-
-
-        Token token = tokenService.findToken(payCurrency);
-
-        if(token==null){
-            log.error("cannot find token for current network: {}", payCurrency);
-            throw new BizException("cannot find token for current network");
-        }
-
-
-        BigDecimal totalAmount = BigDecimal.ZERO;
 
 
         String fromAddress = null;
@@ -175,14 +177,16 @@ public class MerchantService {
             fromAddress = TypeDecoder.decode(receiveAuthorization, Address.class).toString();
         }else{
             //可以支持交易所的预存话费模式
-            MerchantPrepayAccount merchantPrepayAccount = findMerchantPrepayAccount(merchantId, payCurrency);
-            if(merchantPrepayAccount==null){
-                log.error("cannot find merchantId:{} token prepay account:{}", merchantId, payCurrency);
-                throw new BizException("merchantPrepayAccount not found");
-            }
+            MerchantPrepayAccount merchantPrepayAccount = checkMerchantPrepayAccount(merchantId, payCurrency);
             fromAddress = merchantPrepayAccount.getPrepayAddress();
         }
 
+        Token token = tokenService.checkToken(payCurrency);
+
+        BigDecimal balance = getBalance(token, fromAddress);
+        if(merchantProduct.getRetailPrice().compareTo(balance) > 0){
+            throw new InsufficientBalance();
+        }
 
         Orders orders = orderService.createOrder(merchantProduct,fromAddress, merchantOrderRef, payCurrency, callBackUrl);
 
@@ -349,24 +353,20 @@ public class MerchantService {
      */
     public String getBalance(String merchantId, PayCurrency currency) {
 
-        MerchantPrepayAccount merchantPrepayAccount = findMerchantPrepayAccount(merchantId, currency);
-        if(merchantPrepayAccount==null){
-            log.error("cannot find merchantId:{} token prepay account:{}", merchantId, currency);
-            throw new BizException("merchantPrepayAccount not found");
-        }
+        Token token = tokenService.checkToken(currency);
+
+        MerchantPrepayAccount merchantPrepayAccount = checkMerchantPrepayAccount(merchantId, currency);
         String fromAddress = merchantPrepayAccount.getPrepayAddress();
 
-        Token token = tokenService.findToken(currency);
+        return getBalance(token, fromAddress).toString();
+    }
 
-        if(token==null){
-            log.error("cannot find token for current network: {}", currency);
-            throw new BizException("cannot find token for current network");
-        }
 
+    private BigDecimal getBalance(Token token, String fromAddress) {
         try {
             BigInteger balance = web3jClient.getERC20Balance(systemConfig.getNetworkId(), token.getContract(), fromAddress);
-            log.debug("address: {} {} balance: {}", fromAddress, currency, balance);
-            return new BigDecimal(balance).movePointLeft(token.getDecimals()).toString();
+            log.debug("Token: {} address: {}  balance: {}", token.getName(), fromAddress, balance);
+            return new BigDecimal(balance).movePointLeft(token.getDecimals());
         } catch (Exception e) {
             log.error("getERC20Balance error", e);
             throw new BizException("get ERC20Balance error");

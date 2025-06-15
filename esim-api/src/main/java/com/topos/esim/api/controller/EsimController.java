@@ -5,6 +5,8 @@ import com.topos.esim.api.request.*;
 import com.topos.esim.api.response.BaseResp;
 import com.topos.esim.api.response.PagingData;
 import com.topos.esim.common.exception.BizException;
+import com.topos.esim.common.exception.OderPlanNotFound;
+import com.topos.esim.common.exception.OrderNotFound;
 import com.topos.esim.service.NotifyService;
 import com.topos.esim.service.OrderService;
 import com.topos.esim.service.pojo.OrderStatusPojo;
@@ -79,7 +81,7 @@ public class EsimController {
         log.debug("start findProduct");
         String merchantId = headers.get("merchant-id");
         BaseResp<ProductPojo> resp = new BaseResp<>();
-        MerchantProduct merchantProduct = merchantService.findMerchantProductDetailByMerchantIdAndProductCode(merchantId, request.getProductCode());
+        MerchantProduct merchantProduct = merchantService.checkMerchantProductDetailByMerchantIdAndProductCode(merchantId, request.getProductCode());
 
         resp.setData(ProductPojo.convert(merchantProduct));
         return resp;
@@ -161,7 +163,7 @@ public class EsimController {
         RichOrders order = notifyService.findRichOrderWithQrCodeAndLatestStatus(merchantId, request.getMerchantOrderRef());
         if(order==null){
             log.error("order not found, merchantId:{}, merchantOrderRef:{}", merchantId, request.getMerchantOrderRef());
-            throw new BizException("cannot find order");
+            throw new OrderNotFound();
         }
 
         OrderStatusPojo orderStatusPojo = OrderStatusPojo.convertFromDynamicFields(order);
@@ -185,13 +187,13 @@ public class EsimController {
         Orders order = merchantService.findOrderByMerchantIdAndMerchantOrderRef(merchantId, request.getMerchantOrderRef());
         if(order==null){
             log.error("order not found, merchantId:{}, merchantOrderRef:{}", merchantId, request.getMerchantOrderRef());
-            throw new BizException("cannot find order");
+            throw new OrderNotFound();
         }
 
         OrderPlan orderPlan = orderService.findOrderPlan(order.getId());
         if(orderPlan==null){
             log.error("order plan not found, merchantId:{}, merchantOrderRef:{}", merchantId, request.getMerchantOrderRef());
-            throw new BizException("cannot find order plan");
+            throw new OderPlanNotFound();
         }
 
         OrderPlanPojo orderPlanPojo = OrderPlanPojo.convert(request.getMerchantOrderRef(), orderPlan);
