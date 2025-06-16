@@ -158,8 +158,12 @@ insert into temp(`origin_variant_code`, `retail_price`) values ('3fd20d39-88e6-4
 insert into temp(`origin_variant_code`, `retail_price`) values ('4faff367-415b-464b-9c35-96035433080b', 7.0 );
 
 # merchant_id：预先生成的商户id
---上级商户的商品
+-- 上级商户的商品
 insert into merchant_product (merchant_id, product_id, product_type, retail_price, off_shelve)
 select 'eip3009_kHxy1m', em.id, 'esim', t.retail_price, false
 from esim_product em
 join temp t on em.origin_variant_code = t.origin_variant_code;
+
+
+--  删除临时库
+DROP TABLE IF EXISTS `temp`;
