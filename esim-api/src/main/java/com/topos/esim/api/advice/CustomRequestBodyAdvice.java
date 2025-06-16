@@ -58,7 +58,9 @@ public class CustomRequestBodyAdvice extends RequestBodyAdviceAdapter {
         }
 
         try {
-            if (CipherUtils.verifyByPublicKey(requestJson, signature, merchantKey.getMerchantPublicKey())) {
+            if (!CipherUtils.verifyByPublicKey(requestJson, signature, merchantKey.getMerchantPublicKey())) {
+                log.debug("header signature: {}", signature);
+                log.debug("public key: {}", merchantKey.getMerchantPublicKey());
                 throw new BizException(-1, "invalid signature");
             }
 
