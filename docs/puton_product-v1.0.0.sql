@@ -1,5 +1,5 @@
 # 指定数据库
-USE `esim_topup_v104`;
+USE `esim_topup`;
 
 
 -- 上架商品临时表

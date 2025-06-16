@@ -1,11 +1,11 @@
 DROP
-    DATABASE IF EXISTS `esim_topup_v104`;
+    DATABASE IF EXISTS `esim_topup`;
 
 -- 全量SQL脚本
 CREATE
-    DATABASE IF NOT EXISTS `esim_topup_v104` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+    DATABASE IF NOT EXISTS `esim_topup` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE
-    `esim_topup_v104`;
+    `esim_topup`;
 
 
 -- 国家表，这个要先用SQL初始化数据
