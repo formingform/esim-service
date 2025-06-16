@@ -129,8 +129,7 @@ public class OriginProductService {
                 supportHotspotSharing = true;
             }
 
-            throttledSpeed = StringUtils.substringBetween(websiteDescription, "throttled into", "kbps").trim() + "kbps";
-
+            throttledSpeed = StringUtils.substringBetween(websiteDescription, "throttled into ", " ");
 
 
             String[] countryCodeList = countryCode.split(";");
@@ -160,7 +159,17 @@ public class OriginProductService {
                             //Taiwan (China)-Chunghwa，Network-4G/5G，APN-mobile.three.com.hk
                             eachCountryDesc = websiteDescription.substring(start, end);
 
-                            String[] dataGroup = eachCountryDesc.split("，");
+
+                            String provider = StringUtils.substringBetween(eachCountryDesc, "-", "，");
+                            productCountry.setProvider(provider);
+
+                            String network = StringUtils.substringBetween(eachCountryDesc, "Network-", "，");
+                            productCountry.setNetwork(network);
+
+                            String apn = StringUtils.substringAfter(eachCountryDesc, "APN-");
+                            productCountry.setApn(apn);
+
+                            /*String[] dataGroup = eachCountryDesc.split("，");
                             for(String data : dataGroup){
                                 String[] pair = data.split("-");
                                 if(pair.length != 2){
@@ -177,7 +186,7 @@ public class OriginProductService {
                                     String apn = pair[1];
                                     productCountry.setApn(apn);
                                 }
-                            }
+                            }*/
                             break;
                         }
                     }
