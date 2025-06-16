@@ -7,7 +7,7 @@ import lombok.Data;
  * @TableName product_parameter
  */
 @Data
-public class OriginProductParameter extends BaseDomain {
+public class OriginProductParameter {
     /**
      * 产品编号，example: 93c398f7-735d-4b37-8c54-9278292c29a3
      */

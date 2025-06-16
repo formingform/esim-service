@@ -16,7 +16,7 @@ import java.util.List;
  * @TableName product
  */
 @Data
-public class OriginProduct extends BaseDomain {
+public class OriginProduct {
     /**
      * id
      */

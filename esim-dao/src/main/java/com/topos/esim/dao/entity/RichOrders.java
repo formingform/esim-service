@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
  * @TableName orders
  */
 @Data
-public class RichOrders extends Orders {
+public class RichOrders {
     private String qrcodeContent;
     private String qrcodeValidTime;
     private String latestStatus;

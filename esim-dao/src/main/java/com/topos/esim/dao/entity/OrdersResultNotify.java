@@ -8,7 +8,7 @@ import lombok.Data;
  * @TableName orders_final_result_notify
  */
 @Data
-public class OrdersResultNotify extends BaseDomain {
+public class OrdersResultNotify {
     /**
      * ID
      */

@@ -8,7 +8,7 @@ import lombok.Data;
  * @TableName merchant
  */
 @Data
-public class Merchant extends BaseDomain {
+public class Merchant  {
     /**
      * 商户id，可以是UUID
      */

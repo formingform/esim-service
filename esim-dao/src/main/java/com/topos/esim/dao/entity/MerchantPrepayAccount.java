@@ -8,7 +8,7 @@ import lombok.Data;
  * @TableName merchant_prepay_account
  */
 @Data
-public class MerchantPrepayAccount extends BaseDomain {
+public class MerchantPrepayAccount {
     /**
      * ID
      */

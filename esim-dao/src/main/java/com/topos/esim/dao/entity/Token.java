@@ -8,7 +8,7 @@ import lombok.Data;
  * @TableName token
  */
 @Data
-public class Token extends BaseDomain {
+public class Token {
     /**
      * ID，注意：在充值合约中，支持的token是用uint8标识的。刚好可以应用此ID
      */

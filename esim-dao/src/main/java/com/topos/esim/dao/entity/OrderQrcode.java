@@ -8,7 +8,7 @@ import lombok.Data;
  * @TableName order_qrcode
  */
 @Data
-public class OrderQrcode extends BaseDomain {
+public class OrderQrcode {
     /**
      * ID
      */

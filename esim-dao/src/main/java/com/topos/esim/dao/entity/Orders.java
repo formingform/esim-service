@@ -11,7 +11,7 @@ import lombok.Data;
  * @TableName orders
  */
 @Data
-public class Orders extends BaseDomain {
+public class Orders {
     /**
      * ID
      */

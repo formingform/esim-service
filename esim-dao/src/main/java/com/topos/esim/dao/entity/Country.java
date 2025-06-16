@@ -8,7 +8,7 @@ import lombok.Data;
  * @TableName country
  */
 @Data
-public class Country extends BaseDomain {
+public class Country {
     /**
      * id
      */

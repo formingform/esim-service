@@ -13,7 +13,7 @@ import javax.annotation.Resource;
  * @TableName merchant_key
  */
 @Data
-public class MerchantKey extends BaseDomain {
+public class MerchantKey  {
 
     /**
      * id

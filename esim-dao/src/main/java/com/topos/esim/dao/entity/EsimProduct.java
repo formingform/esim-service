@@ -11,7 +11,7 @@ import lombok.Data;
  * @TableName esim_product
  */
 @Data
-public class EsimProduct extends BaseDomain {
+public class EsimProduct  {
     /**
      * ID
      */

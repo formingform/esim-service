@@ -8,7 +8,7 @@ import lombok.Data;
  * @TableName network
  */
 @Data
-public class Network extends BaseDomain {
+public class Network {
     /**
      * id
      */

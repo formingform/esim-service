@@ -8,7 +8,7 @@ import lombok.Data;
  * @TableName supplier
  */
 @Data
-public class Supplier extends BaseDomain {
+public class Supplier {
     /**
      * ID
      */

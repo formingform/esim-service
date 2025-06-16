@@ -7,7 +7,7 @@ import lombok.Data;
  * @TableName product_country
  */
 @Data
-public class ProductCountry extends BaseDomain {
+public class ProductCountry {
     /**
      * ID
      */

@@ -12,7 +12,7 @@ import java.util.List;
  * @TableName variant
  */
 @Data
-public class OriginVariant extends BaseDomain {
+public class OriginVariant {
     /**
      * id
      */
