@@ -11,7 +11,7 @@ CREATE TABLE `temp`
     PRIMARY KEY (`origin_variant_code`)
 ) COMMENT '上架商品临时表';
 
--- 初始化商品临售价格
+-- 初始化商品临售价格（生产环境)
 insert into temp(`origin_variant_code`, `retail_price`) values ('3d376bb1-535b-4a66-9a41-9a85971567c9', 1.29  );
 insert into temp(`origin_variant_code`, `retail_price`) values ('182f298a-e719-44bd-9604-6ce0203ef293', 1.90  );
 insert into temp(`origin_variant_code`, `retail_price`) values ('17962259-86c7-4cfd-a4f7-4629336e9ea9', 2.90  );
@@ -158,7 +158,7 @@ insert into temp(`origin_variant_code`, `retail_price`) values ('3fd20d39-88e6-4
 insert into temp(`origin_variant_code`, `retail_price`) values ('4faff367-415b-464b-9c35-96035433080b', 7.0 );
 
 # merchant_id：预先生成的商户id
--- 上级商户的商品
+-- 上架商户的商品
 insert into merchant_product (merchant_id, product_id, product_type, retail_price, off_shelve)
 select 'eip3009_kHxy1m', em.id, 'esim', t.retail_price, false
 from esim_product em

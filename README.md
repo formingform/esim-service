@@ -77,13 +77,13 @@ esim服务需要接入KMS服务，申请访问KMS服务的AccessKey ID /AccessKe
   - 修改KMS配置
   - 对配置的敏感信息，用jasypt加密后配置
 
-#### 准备数据库脚本：修改发布文件：ocs/esim-topup-service-v1.0.0-all.sql
+#### 准备数据库脚本：修改发布文件：docs/esim-topup-service-v1.0.0-all.sql
   - 修改数据名
-#### 准备数据库脚本：修改发布文件：ocs/esim-topup-service-v1.0.0-all-init.sql
+#### 准备数据库脚本：修改发布文件：docs/esim-topup-service-v1.0.0-all-init.sql
   - 修改数据库名
   - 参考SQL中的说明，根据实际情况，修改相关初始化数据
  
-#### 准备商户商品上架脚本：修改发布文件：ocs/puton_product-v1.0.0.sql
+#### 准备商户商品上架脚本：修改发布文件：docs/puton_product-v1.0.0.prod.sql（生产环境）， 或者docs/puton_product-v1.0.0.prod.sql（测试环境）
   - 修改数据库名
   - 修改商户ID
 
@@ -94,7 +94,9 @@ esim服务需要接入KMS服务，申请访问KMS服务的AccessKey ID /AccessKe
 - 执行修改后的 docs/esim-topup-service-v1.0.0-all.sql
 - 执行修改后的 docs/esim-topup-service-v1.0.0-all-init.sql
 - 执行 ./manage.sh prod start，并按提示输入JASYPT加密密码，DES加密密码
-- 执行查询：select count(1) from esim_product; 如果有数据，则执行修改后文件：docs/puton_product-v1.0.0.sql
+- 执行查询：select count(1) from esim_product; 如果有数据，
+  1. 如果是生产环境，则执行修改后文件：docs/puton_product-v1.0.0.prod.sql 
+  2. 如果是测试环境，则执行修改后文件：docs/puton_product-v1.0.0.test.sql
 
 
 ### 工具sign-tool使用方法
