@@ -114,7 +114,7 @@ INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (55
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (56, 'HR', 'Croatia', 'HR,Croatia');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (57, 'CU', 'Cuba', 'CU,Cuba');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (58, 'CY', 'Cyprus', 'CY,Cyprus');
-INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (59, 'CZ', 'Czech', 'CZ,Czech Republic,The Czech Republic,Czechia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (59, 'CZ', 'Czech', 'CZ,Czech,Czech Republic,The Czech Republic,Czechia');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (60, 'DK', 'Denmark', 'DK,Denmark');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (61, 'DJ', 'Djibouti', 'DJ,Djibouti');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (62, 'DM', 'Dominica', 'DM,Dominica');
@@ -171,8 +171,8 @@ INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (11
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (113, 'KZ', 'Kazakhstan', 'KZ,Kazakhstan');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (114, 'KE', 'Kenya', 'KE,Kenya');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (115, 'KI', 'Kiribati', 'KI,Kiribati');
-INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (116, 'KP', 'Korea (North)', 'KP,Korea (North)');
-INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (117, 'KR', 'Korea (South)', 'KR,Korea (South)');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (116, 'KP', 'Korea (North)', 'KP,Korea (North),N.Korea');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (117, 'KR', 'Korea (South)', 'KR,Korea (South),S.Korea');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (118, 'KW', 'Kuwait', 'KW,Kuwait');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (119, 'KG', 'Kyrgyzstan', 'KG,Kyrgyzstan');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (120, 'LA', 'Lao PDR', 'LA,Lao PDR');
@@ -287,7 +287,7 @@ INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (22
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (229, 'UA', 'Ukraine', 'UA,Ukraine');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (230, 'AE', 'United Arab Emirates', 'AE,United Arab Emirates');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (231, 'GB', 'United Kingdom', 'GB,United Kingdom,England');
-INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (232, 'US', 'United States', 'US,United States,USA');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (232, 'US', 'United States', 'US,United States,USA,U.S.A');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (233, 'UY', 'Uruguay', 'UY,Uruguay');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (234, 'UZ', 'Uzbekistan', 'UZ,Uzbekistan');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (235, 'VU', 'Vanuatu', 'VU,Vanuatu');
@@ -300,5 +300,5 @@ INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (24
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (242, 'YE', 'Yemen', 'YE,Yemen');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (243, 'ZM', 'Zambia', 'ZM,Zambia');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (244, 'ZW', 'Zimbabwe', 'ZW,Zimbabwe');
-INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (245, 'HK', 'Hong Kong', 'HK,Hong Kong');
-INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (246, 'MO', 'Macao', 'MO,Macao');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (245, 'HK', 'Hong Kong', 'HK,Hong Kong,Hong Kong (China)');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (246, 'MO', 'Macao', 'MO,Macao,Macau (China)');
