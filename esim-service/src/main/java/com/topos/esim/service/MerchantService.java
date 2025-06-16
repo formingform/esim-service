@@ -163,9 +163,10 @@ public class MerchantService {
 
         if(merchantProduct.getEsimProduct()==null){
             throw new ProductNotFound();
-        }else if(!merchantProduct.getEsimProduct().getCurrency().equals(payCurrency.name())){
-            throw new PayCurrencyNotMatchWithProduct();
         }
+        /*else if(!merchantProduct.getEsimProduct().getCurrency().equals(payCurrency.name())){
+            throw new PayCurrencyNotMatchWithProduct();
+        }*/
 
 
         String fromAddress = null;

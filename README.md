@@ -87,6 +87,10 @@ esim服务需要接入KMS服务，申请访问KMS服务的AccessKey ID /AccessKe
   - 修改数据库名
   - 修改商户ID
 
+#### 把esim-topup-service-v1.0.0-all-init.sql配置的token ID（1,2, 分别对应USDT, USDC），配置到充值合约（ReusableStandardCollateralPaymentV1）中
+- 修改数据库名
+- 修改商户ID
+
 ## 部署
 - copy发布目录的 docs/manage.sh到esim-topup服务部署目录
 - copy发布目录的 esim-api.jar到esim-topup服务部署目录

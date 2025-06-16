@@ -21,7 +21,7 @@ INSERT INTO `network` (`id`, `name`, `http_rpc`, `chain_id`, `symbol`, `sync_blo
 -- 供应商初始化
 insert into `supplier` (`id`, `supplier_name`, `access_url`, `access_id`, `access_key`, `callback_access_id`, `callback_access_key`) values (1, 'OpenAPI_prod', 'http://sg.runnto.com:40768/openapi/v3/', '2ac42943-1189-4406-adcd-423bbdce5098', 'kRk9tkqV+FadnMM9qCFD0ne0BkzWExItksFd6R5QfGcKymXlesKPUw==', 'c17d38da-359f-4daa-9ed4-cb5ccfe601fb', 'RuHWD9SSh/hBNZv9Qjdv01lLwqE4ysEwEbcsMBlzE68xU0bwz8n7Aw==');
 
-# 配置TOKEN
+# 配置TOKEN，配置完成后，token.ID(1和2，要配置到充值合约中)
 # network_id: 参考network表中的初始化ID
 # name：USDT或者USDC
 # symbol：USDT或者USDC
@@ -29,7 +29,7 @@ insert into `supplier` (`id`, `supplier_name`, `access_url`, `access_id`, `acces
 # contract：token合约地址
 -- token初始化
 INSERT INTO `token` (`id`, `network_id`, `name`, `symbol`, `decimals`, `contract`) VALUES (1, 1, 'USDT', 'USDT',  6, '0x877149B4428A731fF08A301103EBFB7BE7ad4183');
-INSERT INTO `token` (`id`, `network_id`, `name`, `symbol`, `decimals`, `contract`) VALUES (2, 1, 'USDC', 'USDC',  6,'0x11111');
+INSERT INTO `token` (`id`, `network_id`, `name`, `symbol`, `decimals`, `contract`) VALUES (2, 1, 'USDC', 'USDC',  6,'0xb9c7Ea17e70Ca9F4BfF7F1c11D8AE1deBb2c5fCF');
 
 
 # 配置商户

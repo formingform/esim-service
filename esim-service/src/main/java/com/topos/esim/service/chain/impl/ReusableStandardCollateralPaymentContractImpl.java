@@ -64,7 +64,7 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
 
     /**
      * @param userAddress
-     * @param tokenType
+     * @param tokenId
      * @param amount
      * @param expire
      * @param metadata
@@ -74,7 +74,7 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
      */
 
     @Override
-    public String create(String userAddress, int tokenType, BigInteger amount, long expire, String metadata, byte[] receiveAuthorization) {
+    public String create(String userAddress, int tokenId, BigInteger amount, long expire, String metadata, byte[] receiveAuthorization) {
         //交易发送都使用system wallet
         String systemKmsKeyId = kmsConfig.getKmsAccount(KmsConfig.KmsAccountNames.system.name()).getKeyId();
         String systemKmsAddress = kmsConfig.getKmsAccount(KmsConfig.KmsAccountNames.system.name()).getAddress();
@@ -87,7 +87,7 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
 
 
         UnsignedTransaction unsignedTransaction = this.getCreateUnsignedTransaction(BigInteger.valueOf(txNonce),
-                kmsConfig.getGasPrice(), kmsConfig.getGasLimit(), userAddress, tokenType, amount, expire, metadata, receiveAuthorization, chainId, network.getTopupContract());
+                kmsConfig.getGasPrice(), kmsConfig.getGasLimit(), userAddress, tokenId, amount, expire, metadata, receiveAuthorization, chainId, network.getTopupContract());
 
         String txHashForSign = unsignedTransaction.getTxHashForSign();
 
@@ -265,12 +265,12 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
     }
 
 
-    private UnsignedTransaction getCreateUnsignedTransaction(BigInteger nonce, BigInteger gasPrice, BigInteger gasLimit, String userAddress, int tokenType, BigInteger amount, Long expire, String metadata, byte[] receiveAuthorization, Long chainId, String paymentContract) {
+    private UnsignedTransaction getCreateUnsignedTransaction(BigInteger nonce, BigInteger gasPrice, BigInteger gasLimit, String userAddress, int tokenId, BigInteger amount, Long expire, String metadata, byte[] receiveAuthorization, Long chainId, String paymentContract) {
         Function function = new Function(
                 ReusableStandardCollateralPaymentV1.FUNC_CREATE,
                 Arrays.<Type>asList(
                         new Utf8String(userAddress),
-                        new Uint8(tokenType),
+                        new Uint8(tokenId),
                         new Uint256(amount),
                         new Uint256(expire),
                         new Utf8String(metadata),

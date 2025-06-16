@@ -9,7 +9,7 @@ import java.math.BigInteger;
 
 public interface ReusableStandardCollateralPaymentContract {
 
-    String create(String userAddress, int tokenType, BigInteger amount, long expire, String metadata, byte[] receiveAuthorization);
+    String create(String userAddress, int tokenId, BigInteger amount, long expire, String metadata, byte[] receiveAuthorization);
 
     String complete(String contractOrderId, String recipient, BigInteger amount) ;
 
