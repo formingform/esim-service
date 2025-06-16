@@ -1,6 +1,4 @@
 spring:
-  profiles:
-    active: test
   #这个配置解决 sprint boot 2.6+ 整合 swagger 3.0出现的 "this.condition" is null 异常
   # http://localhost:8080/swagger-ui/index.html
   mvc:
@@ -34,6 +32,7 @@ spring:
       initial-size: 100
       max-active: 200
       min-idle: 20
+      # 从连接池获取连接的最大等待时间,单位ms，默认-1，即会一直等待下去
       max-wait: 60000
       connection-init-sqls: set names utf8mb4
       pool-prepared-statements: true
@@ -64,15 +63,23 @@ mybatis:
   type-aliases-package: com.topos.esim.dao.entity
 
 
+
+# 向供应商提交订单
 SubmitChannelTask:
   initDelay: 2000
   fixedDelay: 2000
 
+# 从供应商查询订单状态
 QueryChannelTask:
   initDelay: 30000
   fixedDelay: 30000
 
+# 根据供应商订单状态，调用充值合约的结算/退款接口
 CallbackContractTask:
   initDelay: 4000
   fixedDelay: 2000
 
+# 主动push通知商户订单的状态
+OrderStatusNotifyTask:
+  initDelay: 1000
+  fixedDelay: 500

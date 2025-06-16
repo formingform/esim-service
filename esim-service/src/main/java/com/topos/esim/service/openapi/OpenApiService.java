@@ -69,7 +69,7 @@ public class OpenApiService {
 
         headers.add("Content-Type", "application/json");
         headers.add("X-Channel-Id", accessId);
-        headers.add("X-Channel-Language", "zh_CN");
+        headers.add("X-Channel-Language", "en_US");
         headers.add("X-sign-Method", "md5");
         headers.add("X-Sign-Value", digest);
 

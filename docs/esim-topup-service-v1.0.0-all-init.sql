@@ -13,7 +13,7 @@ INSERT INTO `network` (`id`, `name`, `http_rpc`, `chain_id`, `symbol`, `sync_blo
 
 
 # 配置供应商(OPEN API)信息
-# access_url: 供应商接口地址
+# access_url: 供应商接口地址(测试环境：http://sg.runnto.com:40768/openapi/v3/   生产环境：http://openapi.qiaolinkj.top/openapi/v3/)
 # access_id：供应商给esim的access id
 # access_key：供应商给esim的access key（需DES加密）
 # callback_access_id：esim给供应商的回调用access id

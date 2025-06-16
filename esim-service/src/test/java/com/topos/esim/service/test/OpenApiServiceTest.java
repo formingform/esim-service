@@ -76,7 +76,7 @@ public class OpenApiServiceTest {
             System.out.println("product size:" + originProductList.size());
 
             for(OriginProduct originProduct : originProductList){
-                for(OriginProductParameter originProductParameter : originProduct.getOriginProductParameters()){
+                for(OriginProductParameter originProductParameter : originProduct.getProductParameters()){
                     if(originProductParameter.getValue().length()>maxWebsiteLength){
                         maxWebsiteLength = originProductParameter.getValue().length();
                     }
