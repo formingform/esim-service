@@ -2,9 +2,7 @@ package com.topos.esim.service;
 
 
 import com.topos.esim.common.enums.PayCurrency;
-import com.topos.esim.common.exception.BizException;
 import com.topos.esim.dao.entity.*;
-import com.topos.esim.dao.mapper.EsimProductMapper;
 import com.topos.esim.dao.mapper.OrderPlanMapper;
 import com.topos.esim.dao.mapper.OrdersMapper;
 import com.topos.esim.dao.mapper.OrderQrcodeMapper;
@@ -14,10 +12,8 @@ import com.topos.esim.service.openapi.response.DataPlanStatus;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.web3j.abi.datatypes.Int;
 
 import javax.annotation.Resource;
-import javax.validation.constraints.NotEmpty;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -47,6 +43,8 @@ public class OrderService {
     @Transactional
     public Orders createOrder(MerchantProduct merchantProduct, String fromAddress, String merchantOrderRef, PayCurrency currency, String callBackUrl) {
         Orders orders = new Orders();
+        orders.setProductId(merchantProduct.getProductId());
+        orders.setProductType(merchantProduct.getProductType());
         orders.setMerchantId(merchantProduct.getMerchantId());
         orders.setFromAccount(fromAddress);
         orders.setMerchantOrderRef(merchantOrderRef);
@@ -75,6 +73,7 @@ public class OrderService {
     @Transactional
     public OrderPlan findOrderPlan(Long orderId) {
 
+        log.debug("findOrderPlan, orderId:{}", orderId);
         OrderPlan orderPlan = orderPlanMapper.findOrderPlan(orderId);
         if(orderPlan!=null && orderPlan.getPlanState().equalsIgnoreCase("stoped")){
             //套餐已经结束
@@ -96,6 +95,7 @@ public class OrderService {
         }else{
             if(orderPlan==null){
                 orderPlan = new OrderPlan();
+                orderPlan.setOrderId(orderId);
             }
             orderPlan.setPlanId(dataPlanStatus.getPlan_id());
             orderPlan.setBuyDate(dataPlanStatus.getBuy_date());
@@ -131,9 +131,16 @@ public class OrderService {
 
 
     @Transactional
-    public void batchUpdate4submit(List<Orders> submitSuccessList) {
+    public void batchUpdate4submitSuccess(List<Orders> submitSuccessList) {
         if(!submitSuccessList.isEmpty()) {
-            ordersMapper.batchUpdate4submit(submitSuccessList);
+            ordersMapper.batchUpdate4submitSuccess(submitSuccessList);
+        }
+    }
+
+    @Transactional
+    public void batchUpdate4submitFailed(List<Orders> submitFailedList) {
+        if(!submitFailedList.isEmpty()) {
+            ordersMapper.batchUpdate4submitFailed(submitFailedList);
         }
     }
 
@@ -166,5 +173,17 @@ public class OrderService {
         if(!orderQrcodeList.isEmpty()){
             orderQrcodeMapper.saveOrderQrCode(orderQrcodeList);
         }
+    }
+
+    public Orders findByCreateTxHash(String createTxHash) {
+        return ordersMapper.findByCreateTxHash(createTxHash);
+    }
+
+    public Orders findBySettleTxHash(String settleTxHash) {
+        return ordersMapper.findBySettleTxHash(settleTxHash);
+    }
+
+    public Orders findByRefundTxHash(String refundTxHash) {
+        return ordersMapper.findByRefundTxHash(refundTxHash);
     }
 }

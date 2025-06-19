@@ -1,6 +1,8 @@
 package com.topos.esim.api.task;
 
+
 import com.topos.esim.common.exception.BizException;
+import com.topos.esim.common.exception.SubmitFailedCauseOderIdExist;
 import com.topos.esim.dao.entity.EsimProduct;
 import com.topos.esim.dao.entity.Orders;
 import com.topos.esim.service.OrderService;
@@ -10,6 +12,7 @@ import com.topos.esim.service.openapi.request.CreateEsimOrderRequest;
 import com.topos.esim.service.openapi.request.OrderLine;
 import com.topos.esim.service.openapi.response.CreatePurchaseOrderResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -41,11 +44,16 @@ public class SubmitChannelTask {
             return;
         }
 
-        List<Orders> submitList = new ArrayList<>();
+        List<Orders> submitSuccessList = new ArrayList<>();
+        List<Orders> submitFailedList = new ArrayList<>();
 
         for(Orders orders : ordersList){
             try {
 
+                if (StringUtils.equalsIgnoreCase(orders.getStatusDesc(), new SubmitFailedCauseOderIdExist().getMessage())){
+                    //单号重复的不重复提交
+                    continue;
+                }
                 EsimProduct esimProduct = productService.findEsimProductByProductId(orders.getProductId());
 
                 CreateEsimOrderRequest request = new CreateEsimOrderRequest();
@@ -65,18 +73,25 @@ public class SubmitChannelTask {
                 orders.setSupplyAmount(response.getAmount_total());
                 orders.setStatus(Orders.Status.SUBMIT_SUCCESS);
 
-                submitList.add(orders);
+                submitSuccessList.add(orders);
             }catch (BizException e){
                 orders.setStatus(Orders.Status.SUBMIT_FAIL);
-                submitList.add(orders);
+                if(StringUtils.length(e.getMessage())>256){
+                    orders.setStatusDesc(StringUtils.substring(e.getMessage(), 0, 255));
+                }else{
+                    orders.setStatusDesc(e.getMessage());
+                }
+                submitFailedList.add(orders);
             }catch (Exception e){
-
                 log.error("call open openapi(create_purchase_order) failed", e);
             }
         }
 
-        if(!submitList.isEmpty()){
-            orderService.batchUpdate4submit(submitList);
+        if(!submitSuccessList.isEmpty()){
+            orderService.batchUpdate4submitSuccess(submitSuccessList);
+        }
+        if(!submitFailedList.isEmpty()){
+            orderService.batchUpdate4submitFailed(submitFailedList);
         }
 
     }

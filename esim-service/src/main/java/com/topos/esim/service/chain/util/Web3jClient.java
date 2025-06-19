@@ -1,6 +1,8 @@
 package com.topos.esim.service.chain.util;
 
+import com.alibaba.fastjson2.JSON;
 import com.topos.esim.common.SystemConfig;
+import com.topos.esim.common.exception.BizException;
 import com.topos.esim.dao.entity.Network;
 import com.topos.esim.service.chain.enums.CodeEnum;
 import com.topos.esim.service.chain.enums.Web3jProtocolEnum;
@@ -8,6 +10,7 @@ import com.topos.esim.service.chain.exception.AppException;
 import com.topos.esim.service.chain.function.ExceptionSupplier;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.type.EnumTypeHandler;
 import org.springframework.stereotype.Component;
 import org.web3j.abi.FunctionEncoder;
 import org.web3j.abi.FunctionReturnDecoder;
@@ -128,7 +131,7 @@ public class Web3jClient {
                 .getTransactionReceipt();
     }
 
-    public Optional<byte[]> getDomainSeparator(Integer netWorkId, String eip7212Contract, String from) {
+    public Optional<byte[]> getDomainSeparator(Integer netWorkId, String eip7212Contract) {
         String methodName = "DOMAIN_SEPARATOR";
         byte[] _domainSeparator = null;
 
@@ -142,13 +145,19 @@ public class Web3jClient {
         Function function = new Function(methodName, inputParameters, outputParameters);
 
         String data = FunctionEncoder.encode(function);
-        Transaction transaction = Transaction.createEthCallTransaction(from, eip7212Contract, data);
+        Transaction transaction = Transaction.createEthCallTransaction(systemConfig.getTempEoaAddress(), eip7212Contract, data);
 
         EthCall ethCall;
         try {
             ethCall = getWeb3j(netWorkId).ethCall(transaction, DefaultBlockParameterName.LATEST).sendAsync().get();
 
-            log.debug("getDomainSeparator ethCall raw response:{}, result:{}, value:{}, error:{}", ethCall.getRawResponse(), ethCall.getResult(), ethCall.getResult(), ethCall.hasError()?ethCall.getError().getMessage():"no error");
+            log.debug("getDomainSeparator ethCall, response:{}", JSON.toJSONString(ethCall));
+
+            if(ethCall.hasError()){
+                log.debug("getDomainSeparator ethCal, error:{}", ethCall.getError().getMessage());
+                return Optional.empty();
+            }
+
             List<Type> results = FunctionReturnDecoder.decode(ethCall.getValue(), function.getOutputParameters());
             Bytes32 _domainSeparatorBytes32 = (Bytes32) results.get(0);
 
@@ -174,8 +183,15 @@ public class Web3jClient {
                 Arrays.asList(new TypeReference<Uint256>() {}));
 
         String encode = FunctionEncoder.encode(function);
-        Transaction ethCallTransaction = Transaction.createEthCallTransaction(address, erc20ContractAddress, encode);
+        Transaction ethCallTransaction = Transaction.createEthCallTransaction(systemConfig.getTempEoaAddress(), erc20ContractAddress, encode);
         EthCall ethCall = getWeb3j(netWorkId).ethCall(ethCallTransaction, DefaultBlockParameterName.LATEST).sendAsync().get();
+
+        log.debug("getERC20Balance ethCall, response:{}", JSON.toJSONString(ethCall));
+
+        if(ethCall.hasError()){
+            log.debug("getERC20Balance ethCal, error:{}", ethCall.getError().getMessage());
+            throw new BizException("cannot get ERC20Balance");
+        }
 
         List<Type> results = FunctionReturnDecoder.decode( ethCall.getValue(), function.getOutputParameters());
 
@@ -186,7 +202,7 @@ public class Web3jClient {
         return value;
     }
 
-    public static String getERC20Balance(Web3j web3j, String address, String contractAddress) throws ExecutionException, InterruptedException {
+    public String getERC20Balance(Web3j web3j, String address, String contractAddress) throws ExecutionException, InterruptedException {
         String methodName = "balanceOf";
         List<Type> inputParameters = new ArrayList<>();
         List<TypeReference<?>> outputParameters = new ArrayList<>();
@@ -198,7 +214,7 @@ public class Web3jClient {
         outputParameters.add(typeReference);
         Function function = new Function(methodName, inputParameters, outputParameters);
         String data = FunctionEncoder.encode(function);
-        Transaction transaction = Transaction.createEthCallTransaction(address, contractAddress, data);
+        Transaction transaction = Transaction.createEthCallTransaction(systemConfig.getTempEoaAddress(), contractAddress, data);
 
         EthCall ethCall;
         BigDecimal balanceValue = BigDecimal.ZERO;

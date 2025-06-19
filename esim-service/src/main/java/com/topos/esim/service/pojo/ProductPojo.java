@@ -46,8 +46,10 @@ public class ProductPojo {
         ProductPojo pojo = new ProductPojo();
         pojo.productCode = merchantProductDomain.getEsimProduct().getProductCode();
         pojo.productName = merchantProductDomain.getEsimProduct().getProductName();
-        pojo.currency = merchantProductDomain.getEsimProduct().getCurrency();
+        //pojo.currency = merchantProductDomain.getEsimProduct().getCurrency();
 
+        //TODO: 先固定，后续在merchant_product中，增加一个字段：currency
+        pojo.currency = "USDC";
         pojo.retailPrice = merchantProductDomain.getRetailPrice();
         pojo.days =  merchantProductDomain.getEsimProduct().getDays();
         pojo.dataSize =  merchantProductDomain.getEsimProduct().getDataSize();

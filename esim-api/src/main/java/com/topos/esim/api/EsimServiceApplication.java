@@ -1,10 +1,12 @@
 package com.topos.esim.api;
 
 import com.topos.esim.common.JUnitTestUtils;
+import com.topos.esim.service.KmsAccountService;
 import com.topos.esim.service.NotifyService;
 import com.topos.esim.service.OriginProductService;
 import com.topos.esim.service.SysManager;
 import com.topos.esim.service.chain.BlockSyncService;
+import com.topos.esim.service.kms.KmsService;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +41,9 @@ public class EsimServiceApplication implements ApplicationRunner {
 
     @Resource
     private OriginProductService originProductService;
+    @Resource
+    private KmsAccountService kmsAccountService;
+
 
     @Resource
     private NotifyService notifyService;
@@ -72,5 +77,7 @@ public class EsimServiceApplication implements ApplicationRunner {
             return;
         }
         blockSyncService.startSync();
+
+        kmsAccountService.initKmsAccountService();
     }
 }

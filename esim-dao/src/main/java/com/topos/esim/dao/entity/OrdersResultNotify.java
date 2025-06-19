@@ -74,26 +74,12 @@ public class OrdersResultNotify {
     }
 
 
-    public enum NotifyResult {
-        TOBE(0),
-        DONE(1),
-        IGNORE(2);
 
-        private int value = 0;
-        NotifyResult(int value) {
-            this.value = value;
-        }
-        public int getValue() {
-            return value;
-        }
-        public static NotifyResult valueOf(int value) {
-            return switch (value) {
-                case 0 -> TOBE;
-                case 1 -> DONE;
-                case 2 -> IGNORE;
-                default -> null;
-            };
-        }
+
+    public enum NotifyResult {
+        TOBE,
+        DONE,
+        IGNORE;
     }
 
 }

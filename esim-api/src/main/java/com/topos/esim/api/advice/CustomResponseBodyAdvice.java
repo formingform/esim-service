@@ -1,5 +1,6 @@
 package com.topos.esim.api.advice;
 
+import com.alibaba.fastjson2.JSON;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.topos.esim.api.request.ApiUser;
 import com.topos.esim.common.CipherUtils;
@@ -14,6 +15,7 @@ import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.http.server.ServerHttpRequest;
 import org.springframework.http.server.ServerHttpResponse;
 import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 
 import javax.annotation.Resource;
@@ -50,7 +52,7 @@ public class CustomResponseBodyAdvice implements ResponseBodyAdvice<Object> {
             // 把响应体序列化为 JSON 字符串
             String jsonText = this.objectMapper.writeValueAsString(body);
 
-            log.debug("返回的响应JSON：{}", jsonText);
+            log.debug("请求：{} 响应JSON：{}",  request.getURI().getPath(), jsonText);
 
             //如果是商户的请求，响应头中需增加签名
             if ( returnType.hasMethodAnnotation(ApiUser.class)) {

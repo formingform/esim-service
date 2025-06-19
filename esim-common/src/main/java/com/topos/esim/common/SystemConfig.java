@@ -17,6 +17,8 @@ public class SystemConfig {
     //网络ID，是NETWORK表中主键，注意和初始化SQL脚本中一致。一般不用修改
     private Integer networkId = 1;
 
+    private String tempEoaAddress;
+
     //供应商ID，需要在Supplier表中存在的。目前只有1个：OpenAPI。
     private int supplierId;
 

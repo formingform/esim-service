@@ -2,7 +2,9 @@ package com.topos.esim.service;
 
 
 import cn.hutool.core.lang.UUID;
+import cn.hutool.core.util.HashUtil;
 import com.topos.esim.common.CurrencyConverter;
+import com.topos.esim.common.Hash;
 import com.topos.esim.common.SystemConfig;
 import com.topos.esim.dao.entity.*;
 import com.topos.esim.dao.mapper.*;
@@ -161,12 +163,22 @@ public class OriginProductService {
 
 
                             String provider = StringUtils.substringBetween(eachCountryDesc, "-", "，");
+                            if(StringUtils.isEmpty(provider)){
+                                provider = StringUtils.substringBetween(eachCountryDesc, "运营商为", "，");
+                            }
                             productCountry.setProvider(provider);
 
                             String network = StringUtils.substringBetween(eachCountryDesc, "Network-", "，");
+                            if(StringUtils.isEmpty(network)){
+                                network = StringUtils.substringBetween(eachCountryDesc, "网络为", "，");
+                            }
                             productCountry.setNetwork(network);
 
                             String apn = StringUtils.substringAfter(eachCountryDesc, "APN-");
+                            if(StringUtils.isEmpty(apn)){
+                                apn = StringUtils.substringBetween(eachCountryDesc, "APN：", "，");
+                            }
+
                             productCountry.setApn(apn);
 
                             /*String[] dataGroup = eachCountryDesc.split("，");
@@ -204,14 +216,13 @@ public class OriginProductService {
                 EsimProduct esimProduct = new EsimProduct();
 
 
-                esimProduct.setProductCode(UUID.randomUUID().toString());
+                esimProduct.setProductCode(Hash.MD5.checksum(variant.getVariantCode()));
                 //区域（国家名称）+ dataSize + days + PlanType
 
 
                 esimProduct.setSupplierId(systemConfig.getSupplierId());
                 esimProduct.setOriginProductCode(originProduct.getProductCode());
                 esimProduct.setOriginVariantCode(variant.getVariantCode());
-                esimProduct.setProductCode(UUID.randomUUID().toString());
                 esimProduct.setSupplyPrice(variant.getSupplyPrice());
                 esimProduct.setCurrency(variant.getCurrency());
                 esimProduct.setThrottledSpeed(throttledSpeed);

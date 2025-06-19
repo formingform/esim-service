@@ -38,19 +38,16 @@ kms:
     host: http://10.2.8.108:8080
     # KMS签名接口地址
     sign_path: /api/v1/keys/{key_id}/sign
-    account_list:
-      # esim-topup内置系统账户
-      - name: system
-        # keyId
-        key-id: 2uZdsy0r7Pjxkj0sYqyGEVExUCg
-        # 地址
-        address: "0xc9e9a0ebc9237b77d52936a66bf95d43acf8bb00"
+
 
 # 系统参数配置
 system:
   config:
     # 网络ID，是NETWORK表中主键，注意和初始化SQL脚本中一致。一般不用修改
     network_id: 1
+
+    # 随机EOA账户地址，用户发送某些只能有EOA地址发起的CALL调用
+    temp_eoa_address: 0x463118eb1d62eb3ef6382e7958d497b89735cdff
 
     # 供应商ID，需要在Supplier表中存在的。目前只有1个：OpenAPI。
     supplier_id: 1
@@ -62,8 +59,8 @@ system:
     # 充值合约结算时，token的收款人，
     order_settle_recipient: "0xd4ca549fcdd2430c0c93134cd0d7cd8424fa7e05"
 
-    # 充值订单下单后，订单结算有效期，单位：秒。
-    order_settle_expire_in_seconds: 3600
+    # 充值订单下单后，订单结算有效期(24小时），单位：秒。
+    order_settle_expire_in_seconds: 86400
 
     # EIP 3009方法签名，一般不需要修改
     receive_with_authorization_type_hash: "0xd099cc98ef71107a616c4f0f941f04c322d8e254fe26b3c6668db87aae413de8"

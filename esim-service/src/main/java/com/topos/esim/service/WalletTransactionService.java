@@ -21,26 +21,19 @@ public class WalletTransactionService {
     @Resource
     private Web3jClient web3jClient;
 
-
-    //todo: 按userAddress + netwrokId作为同步锁
-    @Synchronized
-    public long getNonce(String userAddress, Integer networkId) {
+    public BigInteger getNonce(String userAddress, Integer networkId) {
         //查链上的nonce
-        int nonce = 0;
-        EthGetTransactionCount ethGetTransactionCount;
+
         try {
-            ethGetTransactionCount = web3jClient.getWeb3j(networkId).ethGetTransactionCount(userAddress, DefaultBlockParameterName.PENDING).send();
+            EthGetTransactionCount ethGetTransactionCount = web3jClient.getWeb3j(networkId).ethGetTransactionCount(userAddress, DefaultBlockParameterName.PENDING).send();
+            if (ethGetTransactionCount.getTransactionCount().intValue() == 0) {
+                ethGetTransactionCount = web3jClient.getWeb3j(networkId).ethGetTransactionCount(userAddress, DefaultBlockParameterName.LATEST).send();
+            }
+            return ethGetTransactionCount.getTransactionCount();
         } catch (Exception e) {
             log.error("get nonce by userAddress:{} error,error message:{}", userAddress, e.getMessage(), e);
             throw new RuntimeException(e);
         }
-        BigInteger chainNonce = ethGetTransactionCount.getTransactionCount();
-        if (chainNonce.compareTo(BigInteger.valueOf(nonce)) > 0) {
-            return chainNonce.longValue();
-        }
-        return nonce;
     }
-
-
 
 }

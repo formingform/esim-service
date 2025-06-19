@@ -6,11 +6,13 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
 
 @Data
 public class GetBalanceRequest {
 
-    @NotEmpty(message = "currency cannot be empty")
+
+    @NotNull(message = "currency cannot be empty")
     @Schema(description = "币种", example = "USDC")
     private PayCurrency currency;
 

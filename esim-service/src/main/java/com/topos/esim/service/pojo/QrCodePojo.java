@@ -14,9 +14,9 @@ public class QrCodePojo {
 
 
     public static QrCodePojo convert(String qrcodeContent, String validTime) {
-        if(StringUtils.isAnyEmpty(qrcodeContent, validTime)) {
+        /*if(StringUtils.isAnyEmpty(qrcodeContent, validTime)) {
             return null;
-        }
+        }*/
         QrCodePojo pojo = new QrCodePojo();
         pojo.setQrcodeContent(qrcodeContent);
         pojo.setValidTime(validTime);

@@ -133,6 +133,21 @@ CREATE TABLE `network`
 ) COMMENT '网络信息表';
 
 
+-- KMS账户表
+DROP TABLE IF EXISTS `kms_account`;
+CREATE TABLE `kms_account`
+(
+    `id`                int       NOT NULL AUTO_INCREMENT COMMENT 'id',
+    `kms_key_id`        varchar(64)  NOT NULL COMMENT 'KMS key id',
+    `address`           varchar(42)  NOT NULL COMMENT '账户地址',
+    `create_time`       timestamp    NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time`       timestamp    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY (`kms_key_id`),
+    UNIQUE KEY (`address`)
+) COMMENT 'KMS账户表';
+
+
 -- 充值合约支持的token配置表
 DROP TABLE IF EXISTS `token`;
 CREATE TABLE `token`
@@ -157,6 +172,8 @@ CREATE TABLE `merchant`
     `merchant_name`  varchar(128) NOT NULL COMMENT '商户名称，如：TopWallet, KuCoin',
     `enable`      boolean COMMENT '是否允许接入, true / false',
     `description`  varchar(256) COMMENT '说明',
+    `email` varchar(256) COMMENT 'email地址',
+    `phone` varchar(256) COMMENT '联系电话',
     `create_time` timestamp   NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `update_time` timestamp   NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     PRIMARY KEY (`merchant_id`),
@@ -185,6 +202,7 @@ CREATE TABLE `merchant_prepay_account`
     `id`             int       NOT NULL AUTO_INCREMENT COMMENT 'ID',
     `merchant_id`         varchar(40)        NOT NULL COMMENT 'merchant.merchant_id',
     `token_id`       int       NOT NULL COMMENT 'token.id',
+    `kms_key_id`     varchar(30) COMMENT '商户的预付费账户的KMS_id',
     `prepay_address` varchar(42) COMMENT '商户的预付费账户',
     `create_time`    timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `update_time`    timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
@@ -339,8 +357,8 @@ CREATE TABLE `orders_result_notify`
     `id`            int         NOT NULL AUTO_INCREMENT COMMENT 'ID',
     `order_id`      int         NOT NULL COMMENT 'orders.id',
     `type`          varchar(10) NOT NULL COMMENT '通知类型：order',
-    `status`        varchar(16) NOT NULL COMMENT '需要通知的订单状态,通知类型=order时：FAILED_PAY_FAILED：失败（支付失败，无需退款）<br/>FAILED_REFUNDED：失败（完成退款） <br/>SUCCESS',
-    `notify_result` int         NOT NULL DEFAULT 0 COMMENT '通知状态, 0=未通知, 1=已通知, 2=忽略',
+    `status`        varchar(18) NOT NULL COMMENT '需要通知的订单状态,通知类型=order时：FAILED_PAY_FAILED：失败（支付失败，无需退款）<br/>FAILED_REFUNDED：失败（完成退款） <br/>SUCCESS',
+    `notify_result` varchar(18) NOT NULL DEFAULT 0 COMMENT '通知状态, TOBE=未通知, DONE=已通知, IGNORE=忽略',
     `retry_times`   int         NOT NULL DEFAULT 0 COMMENT '通知次数',
     `create_time`   timestamp   NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `update_time`   timestamp   NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',

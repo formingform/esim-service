@@ -45,7 +45,7 @@ public class KmsConfig {
 
 
 
-    private List<KmsAccount> accountList;
+ /*   private List<KmsAccount> accountList;
 
 
     private Map<String, KmsAccount> kmsAccountMap;
@@ -77,6 +77,6 @@ public class KmsConfig {
             throw e;
         }
         log.info("KMS configuration information parsing ended...\n{}", JSON.toJSONString(kmsAccountMap));
-    }
+    }*/
 
 }

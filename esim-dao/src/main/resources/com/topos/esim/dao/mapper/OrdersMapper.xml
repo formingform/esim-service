@@ -79,24 +79,24 @@
             join (
                  select orn.order_id, max(id) as max_notify_id
                  from orders_result_notify orn
-                 where orn.notify_result = 0
+                 where orn.notify_result = 'TOBE'
                  GROUP BY orn.order_id
              ) t2 on t1.order_id= t2.order_id
         ) m on o.id = m.order_id
+        WHERE o.callback_url is not null or o.callback_url !=''
         order by m.max_notify_id
     </select>
 
     <select id="listRichOrderWithQrCodeAndLatestStatus" resultMap="ResultMapForRichOrders">
         select o.*, oq.qrcode_content, oq.valid_time, m.latest_status, m.max_notify_id
         from orders o
-        left join order_qrcode oq o.id = oq.order_id
-        join (
+        left join order_qrcode oq on o.id = oq.order_id
+        left join (
             select t1.order_id, t2.max_notify_id, t1.`status` as latest_status
             from orders_result_notify t1
             join (
                 select orn.order_id, max(id) as max_notify_id
                 from orders_result_notify orn
-                where orn.notify_result = 0
                 GROUP BY orn.order_id
             ) t2 on t1.order_id= t2.order_id
         ) m on o.id = m.order_id
@@ -105,6 +105,24 @@
             #{merchantOrderRef}
         </foreach>
         order by m.max_notify_id
+    </select>
+    <select id="findByCreateTxHash" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from orders
+        where  create_tx_hash = #{createTxHash}
+    </select>
+    <select id="findBySettleTxHash" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from orders
+        where  settle_tx_hash = #{settleTxHash}
+    </select>
+    <select id="findByRefundTxHash" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from orders
+        where  refund_tx_hash = #{refundTxHash}
     </select>
 
     <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
@@ -291,7 +309,7 @@
     <update id="batchUpdate4prepayFail">
         <foreach collection="prepayFailList" item="item" index="index" open="" close="" separator=";">
             update `orders`
-            set `status` = #{item.status}
+            set `status` = #{item.status}, `status_desc` = #{item.statusDesc}
             where `create_tx_hash` =  #{item.createTxHash}
         </foreach>
     </update>
@@ -307,7 +325,7 @@
     <update id="batchUpdate4completeFail">
         <foreach collection="completeFailList" item="item" index="index" open="" close="" separator=";">
             update `orders`
-            set `status` = #{item.status}
+            set `status` = #{item.status},  `status_desc` = #{item.statusDesc}
             where `settle_tx_hash` =  #{item.settleTxHash}
         </foreach>
     </update>
@@ -324,7 +342,7 @@
     <update id="batchUpdate4cancelFail">
         <foreach collection="cancelFailList" item="item" index="index" open="" close="" separator=";">
             update `orders`
-            set `status` = #{item.status}
+            set `status` = #{item.status},  `status_desc` = #{item.statusDesc}
             where `refund_tx_hash` =  #{item.refundTxHash}
         </foreach>
     </update>
@@ -347,11 +365,24 @@
             </foreach>
         </if>
     </update>
-    <update id="batchUpdate4submit">
-        <foreach collection="submittedList" item="item" index="index" open="" close="" separator=";">
-            update `orders`
-            set `status` = #{item.status},  supply_amount =  #{item.supplyAmount}
-            where `id` =  #{item.id}
-        </foreach>
+    <update id="batchUpdate4submitSuccess">
+        <if test="submitSuccessList !=null and submitSuccessList.size()>0">
+            <foreach collection="submitSuccessList" item="item" index="index" open="" close="" separator=";">
+                update `orders`
+                set `status` = #{item.status},  supply_amount =  #{item.supplyAmount}
+                where `id` =  #{item.id}
+            </foreach>
+        </if>
     </update>
+
+    <update id="batchUpdate4submitFailed">
+        <if test="submitFailedList !=null and submitFailedList.size()>0">
+            <foreach collection="submitFailedList" item="item" index="index" open="" close="" separator=";">
+                update `orders`
+                set `status` = #{item.status}
+                where `id` =  #{item.id}
+            </foreach>
+        </if>
+    </update>
+
 </mapper>

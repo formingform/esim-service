@@ -1,6 +1,7 @@
 package com.topos.esim.api.controller;
 
 
+import com.alibaba.fastjson2.JSON;
 import com.topos.esim.api.request.*;
 import com.topos.esim.api.response.BaseResp;
 import com.topos.esim.api.response.PagingData;
@@ -21,6 +22,8 @@ import org.springframework.web.bind.annotation.*;
 import springfox.documentation.annotations.ApiIgnore;
 
 import javax.annotation.Resource;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -86,15 +89,35 @@ public class EsimController {
         return resp;
     }
 
+
+    @Operation(summary = "查询上架商品的概要数据", description = "统计商户支持的国家的上架商品数量")
+    @PostMapping("/listProductSummary")
+    @ApiUser(target = "merchant")
+    public BaseResp<List<ProductSummaryPojo>> listProduct(@ApiIgnore @RequestHeader Map<String, String> headers, @RequestBody Object temp) {
+        log.debug("start listProductSummary");
+        String merchantId = headers.get("merchant-id");
+
+        List<Map<String, Object>> merchantProductMapList = merchantService.listMerchantProductSummaryByMerchantId(merchantId);
+
+
+        List<ProductSummaryPojo> productSummaryPojoList  = ProductSummaryPojo.convert(merchantProductMapList);
+
+        BaseResp<List<ProductSummaryPojo>> resp = new BaseResp<>();
+        resp.setData(productSummaryPojoList);
+
+        return resp;
+    }
+
+
     @Operation(summary = "查询上架商品列表", description = "只会返回上架的商品")
     @PostMapping("/listProduct")
     @ApiUser(target = "merchant")
-    public BaseResp<PagingData<ProductPojo>> listProduct(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody PagingRequest request) {
+    public BaseResp<PagingData<ProductPojo>> listProduct(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody ListProductRequest request) {
         log.debug("start listProduct");
         String merchantId = headers.get("merchant-id");
         BaseResp<PagingData<ProductPojo>> resp = new BaseResp<>();
-        List<MerchantProduct> merchantProductList = merchantService.listMerchantProductDetailByMerchantId(merchantId, request.getStartRowNo(), request.getPageSize());
-        int total = merchantService.listMerchantProductDetailByMerchantIdCount(merchantId);
+        List<MerchantProduct> merchantProductList = merchantService.listMerchantProductDetailByMerchantId(merchantId, request.getCountryCode(), request.getStartRowNo(), request.getPageSize());
+        int total = merchantService.listMerchantProductDetailByMerchantIdCount(merchantId, request.getCountryCode());
 
         List<ProductPojo> productPojoList  = ProductPojo.convert(merchantProductList);
         resp.setData(new PagingData<ProductPojo>(productPojoList, total, request));
@@ -116,10 +139,6 @@ public class EsimController {
     public BaseResp<CreateOrderResultPojo> create(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody CreateOrderRequest request) {
 
         log.debug("start orderCreate");
-
-        //
-        //  todo: 解析代码中先做from余额是否足够，以及授权金额是否和price一致。
-        //
 
         String merchantId = headers.get("merchant-id");
 
@@ -145,7 +164,7 @@ public class EsimController {
     @PostMapping("/order/getStatus")
     @ApiUser(target = "merchant")
     public BaseResp<List<OrderStatusPojo>> getStatus(@ApiIgnore @RequestHeader Map<String, String> headers, @Validated @RequestBody GetOrderStatusRequest request) {
-        log.debug("start getOrderStatus");
+        log.debug("start getOrderStatus:");
 
         String merchantId = headers.get("merchant-id");
         //Orders order = merchantService.findOrderByMerchantIdAndMerchantOrderRef(merchantId, request.getMerchantOrderRef());
@@ -161,7 +180,7 @@ public class EsimController {
 
         List<RichOrders> richOrderList = notifyService.listRichOrderWithQrCodeAndLatestStatus(merchantId, request.getMerchantOrderRef());
         if(richOrderList.isEmpty()){
-            log.error("no order found, merchantId:{}, merchantOrderRef:{}", merchantId, request.getMerchantOrderRef());
+            log.error("no order found, merchantId:{}, merchantOrderRef:{}", merchantId, request);
             throw new OrderNotFound();
         }
 

@@ -64,7 +64,7 @@
 
     <insert id="insertBatch" >
         <if test="list !=null and list.size()>0">
-            insert into orders_result_notify
+            insert ignore into orders_result_notify
             (order_id,type,status,notify_result,retry_times)
             values
             <foreach collection="list" item="item" separator=",">
@@ -114,11 +114,11 @@
     </update>
     <update id="updateByOrderIdAndMaxNotifyId">
         update orders_result_notify
-        set notify_result = 1, retry_times = retry_times + 1
-        where id = #{maxNotifyId} and order_id = #{orderId} and notify_result = 0;
+        set notify_result = 'DONE', retry_times = retry_times + 1
+        where id = #{maxNotifyId} and order_id = #{orderId} and notify_result = 'TOBE';
 
         update orders_result_notify
-        set notify_result = 2
-        where id <![CDATA[ < ]]> #{maxNotifyId} and order_id = #{orderId} and notify_result = 0;
+        set notify_result = 'IGNORE'
+        where id <![CDATA[ < ]]> #{maxNotifyId} and order_id = #{orderId} and notify_result = 'TOBE';
     </update>
 </mapper>

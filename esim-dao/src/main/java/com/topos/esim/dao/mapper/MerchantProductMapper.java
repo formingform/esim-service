@@ -4,6 +4,7 @@ import com.topos.esim.dao.entity.MerchantProduct;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
+import java.util.Map;
 
 /**
 * @author joey
@@ -27,6 +28,8 @@ public interface MerchantProductMapper {
 
     MerchantProduct findMerchantProductByMerchantIdAndProductCode(@Param("merchantId") String merchantId, @Param("productCode") String productCode);
 
-    List<MerchantProduct> listMerchantProductByMerchantId(@Param("merchantId")String merchantId, @Param("startRowNo")int startRowNo, @Param("pageSize")int pageSize);
-    int listMerchantProductByMerchantIdCount(@Param("merchantId")String merchantId);
+    List<MerchantProduct> listMerchantProductByMerchantId(@Param("merchantId")String merchantId, @Param("countryCode")String countryCode, @Param("startRowNo")int startRowNo, @Param("pageSize")int pageSize);
+    int listMerchantProductByMerchantIdCount(@Param("merchantId")String merchantId, @Param("countryCode")String countryCode);
+
+    List<Map<String, Object>> listMerchantProductSummaryByMerchantId(@Param("merchantId") String merchantId);
 }

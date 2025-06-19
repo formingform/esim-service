@@ -6,6 +6,7 @@ import com.topos.esim.common.JsonUtils;
 import com.topos.esim.common.SystemConfig;
 import com.topos.esim.common.TimeUtils;
 import com.topos.esim.common.config.KmsConfig;
+import com.topos.esim.common.exception.OrderNotFound;
 import com.topos.esim.dao.entity.Orders;
 import com.topos.esim.dao.entity.Network;
 import com.topos.esim.dao.entity.OrdersResultNotify;
@@ -14,6 +15,7 @@ import com.topos.esim.dao.mapper.OrdersResultNotifyMapper;
 import com.topos.esim.service.Metadata;
 import com.topos.esim.service.NetworkService;
 import com.topos.esim.service.NotifyService;
+import com.topos.esim.service.OrderService;
 import com.topos.esim.service.chain.event.ContractOrderCanceled;
 import com.topos.esim.service.chain.event.ContractOrderCompleted;
 import com.topos.esim.service.chain.event.ContractOrderCreated;
@@ -96,6 +98,8 @@ public class TxLogProcessService {
 
     @Autowired
     private TransactionDefinition transactionDefinition;
+    @Autowired
+    private OrderService orderService;
 
     /*@Autowired
     private EsimOrderMapper esimOrderMapper;*/
@@ -193,9 +197,14 @@ public class TxLogProcessService {
                         }else{
                             String revertReason = web3jClient.getRevertReason(networkId, transactionReceipt, transaction.getInput());
                             log.error("create order failed, txHash:{}, reason:{}", transaction.getHash(), revertReason);
-                            Orders order = new Orders();
+                            Orders order = orderService.findByCreateTxHash(transaction.getHash());
+                            if(order == null){
+                                log.error("order not found by create txHash:{}", transaction.getHash());
+                                throw new OrderNotFound();
+                            }
                             order.setCreateTxHash(transaction.getHash());
                             order.setStatus(Orders.Status.PREPAY_FAIL);
+                            order.setStatusDesc(StringUtils.substring(revertReason, 0 ,256));
                             prepayFailCache.add(order);
 
 
@@ -224,7 +233,13 @@ public class TxLogProcessService {
                             completedCache.add(order);
 
                             OrdersResultNotify ordersResultNotify = new OrdersResultNotify();
-                            ordersResultNotify.setOrderId(order.getId());
+                            Orders originOrder = orderService.findBySettleTxHash(transaction.getHash());
+                            if(originOrder == null){
+                                log.error("order not found by settle txHash:{}", transaction.getHash());
+                                throw new OrderNotFound();
+                            }
+
+                            ordersResultNotify.setOrderId(originOrder.getId());
                             ordersResultNotify.setType("order");
                             ordersResultNotify.setStatus(OrdersResultNotify.convertStatus(order.getStatus()));
                             ordersResultNotify.setNotifyResult(OrdersResultNotify.NotifyResult.TOBE);
@@ -254,6 +269,7 @@ public class TxLogProcessService {
 
                             }else{*/
                                 order.setStatus(Orders.Status.COMPLETE_FAIL);
+                                order.setStatusDesc(StringUtils.substring(revertReason, 0 ,256));
                             //}
                             completeFailCache.add(order);
                         }
@@ -269,9 +285,13 @@ public class TxLogProcessService {
                             order.setStatus(Orders.Status.CANCELED);
                             canceledCache.add(order);
 
-
                             OrdersResultNotify ordersResultNotify = new OrdersResultNotify();
-                            ordersResultNotify.setOrderId(order.getId());
+                            Orders originOrder = orderService.findByRefundTxHash(transaction.getHash());
+                            if(originOrder == null){
+                                log.error("order not found by refund txHash:{}", transaction.getHash());
+                                throw new OrderNotFound();
+                            }
+                            ordersResultNotify.setOrderId(originOrder.getId());
                             ordersResultNotify.setType("order");
                             ordersResultNotify.setStatus(OrdersResultNotify.convertStatus(order.getStatus()));
                             ordersResultNotify.setNotifyResult(OrdersResultNotify.NotifyResult.TOBE);
@@ -285,6 +305,7 @@ public class TxLogProcessService {
                             Orders order = new Orders();
                             order.setRefundTxHash(transaction.getHash());
                             order.setStatus(Orders.Status.CANCEL_FAIL);
+                            order.setStatusDesc(StringUtils.substring(revertReason, 0 ,256));
                             cancelFailCache.add(order);
                         }
                         break;
@@ -359,7 +380,5 @@ public class TxLogProcessService {
             ordersResultNotifyMapper.insertBatch(ordersResultNotifyCache);
         }
     }
-
-
 
 }

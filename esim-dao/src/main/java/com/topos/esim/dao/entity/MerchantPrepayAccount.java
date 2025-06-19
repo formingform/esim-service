@@ -25,6 +25,12 @@ public class MerchantPrepayAccount {
     private Long tokenId;
 
     /**
+     * token.id
+     */
+    private String kmsKeyId;
+
+
+    /**
      * 商户的预付费账户
      */
     private String prepayAddress;

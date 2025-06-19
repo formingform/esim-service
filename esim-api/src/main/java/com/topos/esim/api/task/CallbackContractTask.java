@@ -7,6 +7,7 @@ import com.topos.esim.service.OrderService;
 import com.topos.esim.service.TokenService;
 import com.topos.esim.service.chain.ReusableStandardCollateralPaymentContract;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -46,6 +47,10 @@ public class CallbackContractTask {
         for(Orders orders : ordersList){
             try {
                 if (Orders.Status.RECHARGE_SUCCESS == orders.getStatus() || Orders.Status.COMPLETE_FAIL == orders.getStatus()) {
+                    if(Orders.Status.COMPLETE_FAIL == orders.getStatus() && StringUtils.containsAnyIgnoreCase("order was expired")){
+                        //超时的不重新结算
+                        continue;
+                    }
 
                     Token token = tokenService.checkToken(orders.getCurrency());
                     BigInteger tokenAmount = orders.getRetailAmount().movePointRight(token.getDecimals()).toBigInteger();

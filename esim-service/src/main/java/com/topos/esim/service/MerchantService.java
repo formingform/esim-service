@@ -32,6 +32,7 @@ import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -121,7 +122,7 @@ public class MerchantService {
         if(merchantProduct!=null){
             EsimProduct esimProduct = productService.findEsimProductByProductId(merchantProduct.getProductId());
             if(esimProduct!=null){
-                List<ProductCountry> productCountryList = productService.listProductCountryByOriginProductCode(esimProduct.getOriginVariantCode());
+                List<ProductCountry> productCountryList = productService.listProductCountryByOriginProductCode(esimProduct.getOriginProductCode());
 
                 esimProduct.setProductCountryList(productCountryList);
                 merchantProduct.setEsimProduct(esimProduct);
@@ -141,8 +142,8 @@ public class MerchantService {
         return merchantProduct;
     }
 
-    public List<MerchantProduct> listMerchantProductDetailByMerchantId(String merchantId, int startRowNo, int pageSize) {
-        List<MerchantProduct> merchantProductList = merchantProductMapper.listMerchantProductByMerchantId(merchantId, startRowNo, pageSize);
+    public List<MerchantProduct> listMerchantProductDetailByMerchantId(String merchantId, String countryCode, int startRowNo, int pageSize) {
+        List<MerchantProduct> merchantProductList = merchantProductMapper.listMerchantProductByMerchantId(merchantId, countryCode, startRowNo, pageSize);
         for (MerchantProduct merchantProduct : merchantProductList) {
             this.loadMerchantProductDetail(merchantProduct);
         }
@@ -150,8 +151,12 @@ public class MerchantService {
         return merchantProductList;
     }
 
-    public int listMerchantProductDetailByMerchantIdCount(String merchantId){
-        return merchantProductMapper.listMerchantProductByMerchantIdCount(merchantId);
+    public int listMerchantProductDetailByMerchantIdCount(String merchantId, String countryCode){
+        return merchantProductMapper.listMerchantProductByMerchantIdCount(merchantId, countryCode);
+    }
+
+    public List<Map<String, Object>> listMerchantProductSummaryByMerchantId(String merchantId) {
+        return merchantProductMapper.listMerchantProductSummaryByMerchantId(merchantId);
     }
 
     @Transactional
@@ -164,12 +169,13 @@ public class MerchantService {
         if(merchantProduct.getEsimProduct()==null){
             throw new ProductNotFound();
         }
+
         /*else if(!merchantProduct.getEsimProduct().getCurrency().equals(payCurrency.name())){
             throw new PayCurrencyNotMatchWithProduct();
         }*/
 
-
         String fromAddress = null;
+        String merchantMmsKeyId = null;
         if (payType == PayType.EIP3009) {
             if (StringUtils.isEmpty(receiveAuthorization)) {
                 log.error("receive authorization is empty");
@@ -180,6 +186,7 @@ public class MerchantService {
             //可以支持交易所的预存话费模式
             MerchantPrepayAccount merchantPrepayAccount = checkMerchantPrepayAccount(merchantId, payCurrency);
             fromAddress = merchantPrepayAccount.getPrepayAddress();
+            merchantMmsKeyId = merchantPrepayAccount.getKmsKeyId();
         }
 
         Token token = tokenService.checkToken(payCurrency);
@@ -211,12 +218,9 @@ public class MerchantService {
         Network network = web3jClient.getNetworkMap().get(systemConfig.getNetworkId());
         long chainId = network.getChainId();
 
-        String systemKmsAddress = kmsConfig.getKmsAccount(KmsConfig.KmsAccountNames.system.name()).getAddress();
-
-        String systemKmsId = kmsConfig.getKmsAccount(KmsConfig.KmsAccountNames.system.name()).getKeyId();
 
         //每次都去从合约查询得到
-        Optional<byte[]> domainSeparatorOptional = web3jClient.getDomainSeparator(systemConfig.getNetworkId(), token.getContract(), systemKmsAddress);
+        Optional<byte[]> domainSeparatorOptional = web3jClient.getDomainSeparator(systemConfig.getNetworkId(), token.getContract());
 
         if (!domainSeparatorOptional.isPresent()) {
             log.error("domain separator not found, token: {}", token.getContract());
@@ -231,7 +235,7 @@ public class MerchantService {
             receiveAuthorizationBytes = Numeric.hexStringToByteArray(receiveAuthorization);
         }else{
             //可以支持交易所的预存话费模式(在app_config中配置一个app)
-            receiveAuthorizationBytes = this.getReceiveAuthorization(systemKmsId, fromAddress, network.getTopupContract(), tokenAmount, now, expireTime, nonceBytes, domainSeparator);
+            receiveAuthorizationBytes = this.getReceiveAuthorization(merchantMmsKeyId, fromAddress, network.getTopupContract(), tokenAmount, now, expireTime, nonceBytes, domainSeparator);
         }
 
 
@@ -250,6 +254,7 @@ public class MerchantService {
         orders.setCreateTxHash(txHash);
         orderService.update(orders);
 
+
         return orders;
     }
 
@@ -265,7 +270,7 @@ public class MerchantService {
      * @param domainSeparatorHex    USDT合约的DOMAIN_SEPARATOR()方法返回值
      * @return
      */
-    private byte[] getReceiveAuthorization(String kmsKeyId, String prepaidAddress, String mobileTopupPaymentContract, BigInteger tokenAmount, long now, long expireTime, byte[] nonceBytes, byte[] domainSeparatorHex) {
+    private byte[] getReceiveAuthorization(String merchantMmsKeyId, String prepaidAddress, String mobileTopupPaymentContract, BigInteger tokenAmount, long now, long expireTime, byte[] nonceBytes, byte[] domainSeparatorHex) {
 
         String abiEncoded =
                 AbiUtils.encode(
@@ -295,9 +300,9 @@ public class MerchantService {
         log.debug("step2: abiEncodePacked sha3 hash：{}", packedHash);
         log.debug("step2: abiEncodePacked parameters: sig:{}, domainSeparatorHex：{}",  Numeric.toHexString( new Utf8String("\u0019\u0001").getValue().getBytes(StandardCharsets.UTF_8)), Numeric.toHexString(domainSeparatorHex));
 
-        log.debug("请求KMS签名receiveAuthorization交易, keyID:{}", kmsKeyId);
+        log.debug("请求KMS签名receiveAuthorization交易, keyID:{}", merchantMmsKeyId);
 
-        KmsResponse kmsResponse = kmsService.signRequest(kmsKeyId, packedHash);
+        KmsResponse kmsResponse = kmsService.signRequest(merchantMmsKeyId, packedHash);
 
         if(kmsResponse.getStatus() != KmsResponse.Status.SUCCESS ){
             throw new BizException("KMS sign request error");
@@ -363,7 +368,7 @@ public class MerchantService {
     }
 
 
-    private BigDecimal getBalance(Token token, String fromAddress) {
+    public BigDecimal getBalance(Token token, String fromAddress) {
         try {
             BigInteger balance = web3jClient.getERC20Balance(systemConfig.getNetworkId(), token.getContract(), fromAddress);
             log.debug("Token: {} address: {}  balance: {}", token.getName(), fromAddress, balance);
@@ -373,4 +378,6 @@ public class MerchantService {
             throw new BizException("get ERC20Balance error");
         }
     }
+
+
 }

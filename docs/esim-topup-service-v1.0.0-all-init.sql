@@ -9,7 +9,7 @@ USE `esim_topup`;
 # topup_contract: esim充值合约地址
 
 -- 配置PlatON链信息
-INSERT INTO `network` (`id`, `name`, `http_rpc`, `chain_id`, `symbol`, `sync_block_number`, `topup_contract`) VALUES (1, 'PlatON开发网', 'https://devnet2openapi.platon.network/rpc', 2206132, 'LAT', 81177048, '0x954879cC1b0C9731ae1B8305A1a0F9155CFaa69E');
+INSERT INTO `network` (`id`, `name`, `http_rpc`, `chain_id`, `symbol`, `sync_block_number`, `topup_contract`) VALUES (1, 'PlatON开发网', 'https://devnet2openapi.platon.network/rpc', 2206132, 'LAT', 81177048, '0xC01b812734F6E662b7bAFdfbfA86e643FF2b49C7');
 
 
 # 配置供应商(OPEN API)信息
@@ -35,9 +35,11 @@ INSERT INTO `token` (`id`, `network_id`, `name`, `symbol`, `decimals`, `contract
 # 配置商户
 # merchant_id: 预先生成的商户ID
 # merchant_name：商户名称
+# email： 商户的email
+# phone： 商户联系电话
 # enable：是否允许接入
 -- 商户初始化
-INSERT INTO merchant (`merchant_id`, `merchant_name`, `enable`, `description`, `create_time`, `update_time`) VALUES ('eip3009_kHxy1m', 'TopWallet', 1, 'TopWallet钱包接入，实际上是TopWallet后端服务接入', '2025-06-12 10:22:52', '2025-06-12 10:22:52');
+INSERT INTO merchant (`merchant_id`, `merchant_name`, `enable`, `email`, `phone`, `description`, `create_time`, `update_time`) VALUES ('eip3009_kHxy1m', 'TopWallet', 1, 'xx@xx.com', '130-2132-2312', 'TopWallet钱包接入，实际上是TopWallet后端服务接入', '2025-06-12 10:22:52', '2025-06-12 10:22:52');
 
 # 配置商户相关密钥
 # merchant_id: 预先生成的商户ID
@@ -46,13 +48,14 @@ INSERT INTO merchant (`merchant_id`, `merchant_name`, `enable`, `description`, `
 -- 商户相关密钥初始化
 insert into `merchant_key` (`id`, `merchant_id`, `merchant_public_key`, `esim_private_key`) values (1, 'eip3009_kHxy1m', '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');
 
-# 配置商户预付费账户地址（目前没有，无需执行）
+# 配置商户预付费账户地址
 # merchant_id: 预先生成的商户ID
 # token_id：参考token表ID
-# prepay_address：商户响应token的预付费账户地址
+# merchant_id: 预先在KMS为商户生成的key_id
+# prepay_address：预先在KMS为商户生成的账户地址
 -- 商户预付费账户地址初始化
--- insert into `merchant_prepay_account` (`id`, `merchant_id`, `token_id`, `prepay_address`) values (1, 'prepay_r1wmDGn', 1, '0x82b935a78ed0b85949f146be984c48cde3acdd52');
-
+insert into `merchant_prepay_account` (`id`, `merchant_id`, `token_id`, `kms_key_id`, `prepay_address`) values (1, 'prepay_r1wmDGn', 1, '2uZdqE0QmXy1PVXDqCLros8yAmz', '0x82b935a78ed0b85949f146be984c48cde3acdd52');
+insert into `merchant_prepay_account` (`id`, `merchant_id`, `token_id`, `kms_key_id`, `prepay_address`) values (2, 'prepay_r1wmDGn', 2, '2uZdqE0QmXy1PVXDqCLros8yAmz', '0x82b935a78ed0b85949f146be984c48cde3acdd52');
 
 
 -- 国家标准ISO2位代码初始化
@@ -101,7 +104,7 @@ INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (42
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (43, 'CF', 'Central African Republic', 'CF,Central African Republic');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (44, 'TD', 'Chad', 'TD,Chad');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (45, 'CL', 'Chile', 'CL,Chile');
-INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (46, 'CN', 'China', 'CN,China');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (46, 'CN', 'China', 'CN,China,中国');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (47, 'CX', 'Christmas Island', 'CX,Christmas Island');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (48, 'CC', 'Cocos (Keeling) Islands', 'CC,Cocos (Keeling) Islands');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (49, 'CO', 'Colombia', 'CO,Colombia');
@@ -165,14 +168,14 @@ INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (10
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (107, 'IL', 'Israel', 'IL,Israel');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (108, 'IT', 'Italy', 'IT,Italy');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (109, 'JM', 'Jamaica', 'JM,Jamaica');
-INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (110, 'JP', 'Japan', 'JP,Japan');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (110, 'JP', 'Japan', 'JP,Japan,日本');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (111, 'JE', 'Jersey', 'JE,Jersey');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (112, 'JO', 'Jordan', 'JO,Jordan');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (113, 'KZ', 'Kazakhstan', 'KZ,Kazakhstan');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (114, 'KE', 'Kenya', 'KE,Kenya');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (115, 'KI', 'Kiribati', 'KI,Kiribati');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (116, 'KP', 'Korea (North)', 'KP,Korea (North),N.Korea');
-INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (117, 'KR', 'Korea (South)', 'KR,Korea (South),S.Korea');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (117, 'KR', 'Korea (South)', 'KR,Korea (South),S.Korea,韩国');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (118, 'KW', 'Kuwait', 'KW,Kuwait');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (119, 'KG', 'Kyrgyzstan', 'KG,Kyrgyzstan');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (120, 'LA', 'Lao PDR', 'LA,Lao PDR');
@@ -184,10 +187,9 @@ INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (12
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (126, 'LI', 'Liechtenstein', 'LI,Liechtenstein');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (127, 'LT', 'Lithuania', 'LT,Lithuania,Republic of Lithuania');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (128, 'LU', 'Luxembourg', 'LU,Luxembourg');
-INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (129, 'MO', 'Macao, SAR China', 'MO,Macao, SAR China');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (130, 'MG', 'Madagascar', 'MG,Madagascar');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (131, 'MW', 'Malawi', 'MW,Malawi');
-INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (132, 'MY', 'Malaysia', 'MY,Malaysia');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (132, 'MY', 'Malaysia', 'MY,Malaysia,马来西亚');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (133, 'MV', 'Maldives', 'MV,Maldives');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (134, 'ML', 'Mali', 'ML,Mali');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (135, 'MT', 'Malta', 'MT,Malta');
@@ -253,7 +255,7 @@ INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (19
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (195, 'RS', 'Serbia', 'RS,Serbia');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (196, 'SC', 'Seychelles', 'SC,Seychelles');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (197, 'SL', 'Sierra Leone', 'SL,Sierra Leone');
-INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (198, 'SG', 'Singapore', 'SG,Singapore');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (198, 'SG', 'Singapore', 'SG,Singapore,新加坡');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (199, 'SK', 'Slovakia', 'SK,Slovakia');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (200, 'SI', 'Slovenia', 'SI,Slovenia');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (201, 'SB', 'Solomon Islands', 'SB,Solomon Islands');
@@ -272,7 +274,7 @@ INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (21
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (214, 'TW', 'Taiwan, Province of China', 'TW,Taiwan, Province of China,Taiwan (China)');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (215, 'TJ', 'Tajikistan', 'TJ,Tajikistan');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (216, 'TZ', 'Tanzania', 'TZ,Tanzania');
-INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (217, 'TH', 'Thailand', 'TH,Thailand');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (217, 'TH', 'Thailand', 'TH,Thailand,泰国');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (218, 'TL', 'Timor - Leste', 'TL,Timor - Leste');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (219, 'TG', 'Togo', 'TG,Togo');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (220, 'TK', 'Tokelau', 'TK,Tokelau');
@@ -300,5 +302,5 @@ INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (24
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (242, 'YE', 'Yemen', 'YE,Yemen');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (243, 'ZM', 'Zambia', 'ZM,Zambia');
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (244, 'ZW', 'Zimbabwe', 'ZW,Zimbabwe');
-INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (245, 'HK', 'Hong Kong', 'HK,Hong Kong,Hong Kong (China)');
-INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (246, 'MO', 'Macao', 'MO,Macao,Macau (China)');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (245, 'HK', 'Hong Kong', 'HK,Hong Kong,Hong Kong (China),香港(中华人民共和国)');
+INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (246, 'MO', 'Macao', 'MO,Macao,Macau (China),澳门(中华人民共和国)');

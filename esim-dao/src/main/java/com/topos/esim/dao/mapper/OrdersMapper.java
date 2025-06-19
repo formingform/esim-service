@@ -46,9 +46,17 @@ public interface OrdersMapper {
 
     void batchUpdate4callCancelSuccess(@Param("callCancelSuccessList") List<Orders> callCancelSuccessList);
 
-    void batchUpdate4submit(@Param("submitSuccessList")List<Orders> submitSuccessList);
+    void batchUpdate4submitSuccess(@Param("submitSuccessList")List<Orders> submitSuccessList);
+    void batchUpdate4submitFailed(@Param("submitFailedList")List<Orders> submitFailedList);
 
     List<RichOrders> listRichOrderWithQrCodeAndLatestStatusToNotify();
 
     List<RichOrders> listRichOrderWithQrCodeAndLatestStatus(@Param("merchantId")String merchantId, @Param("merchantOrderRefList")List<String> merchantOrderRefList);
+
+    Orders findByCreateTxHash(@Param("createTxHash") String createTxHash);
+
+
+    Orders findBySettleTxHash(@Param("settleTxHash")String settleTxHash);
+
+    Orders findByRefundTxHash(@Param("refundTxHash")String refundTxHash);
 }

@@ -19,6 +19,7 @@ public class BaseResp<T> {
 
     public BaseResp() {
         this.code=0;
+        this.msg = "SUCCESS";
     }
 
     /** 初始化返回对象 */

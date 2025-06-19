@@ -43,21 +43,25 @@ JDK version: 17.0+
 
 ### 准备一个jasypt加密用密码，用来加密yml中敏感信息
 
-### 准备一个DES加密用密码，最低长度8个字符
+### 准备一个DES加密用密码，最低长度8个字符。用来加密存储在DB中的esim服务私钥，各方的access key。
 
 ###  KMS的准备(由运营人员，在KMS的控制台操作)
+ esim服务需要接入KMS服务，申请访问KMS RPC服务的AccessKey ID /AccessKey Secret，
 
-esim服务需要接入KMS服务，申请访问KMS服务的AccessKey ID /AccessKey Secret，并申请一个账户，作为esim服务系统内部账户（系统内置账户，需要承担发送充值交易、结算交易、退款交易上链时的LAT手续费,因此，需要预先充值LAT).
+  - 系统内置账户
+为esim服务申请一个内部账户，记录下：kms key id 和 账户地址。（esim服务系统内置账户，需要承担发送充值交易、结算交易、退款交易上链时的LAT手续费,因此，需要预先充值LAT).
 
+  - 预付费商户账户
+为每一个接入的预付费商户，生成一个账户，记录下：kms key id 和 账户地址。（预付费商户接入后，需要在此预付费账户上预存USDC/USDT，不同TOKEN可以预存到同一个账户地址，也可以为不同TOKEN生成不同的KMS账户，每种TOKEN预存到各自的账户地址上）
 
 ###  供应商相关（目前只有OPEN API)
 #### 供应商提供给esim服务一对access id /access key
    此access id/ access key，是esim服务访问供应商接口需要的。 
-   - 对access key进行DES加密，待用
+   - 对access key进行DES加密，待用（需配置到供应商初始化数据的SQL脚本中，参考: [esim-topup-service-v1.0.0-all-init.sql](./docs/esim-topup-service-v1.0.0-all-init.sql)））
 
 #### 为供应商准备一对access id /access key
    此access id/ access key 是作为供应商访问esim服务准备的。
-   - 对access key进行DES加密，待用
+   - 对access key进行DES加密，待用（需配置到供应商初始化数据的SQL脚本中，参考: [esim-topup-service-v1.0.0-all-init.sql](./docs/esim-topup-service-v1.0.0-all-init.sql)））
 #### 为供应商提供esim服务的回调接口地址: https://host:port/esim-topup-service/esim/sync
    此回调地址是供应商主动推送数据给esim时需要
 ### 获取供应商出口IP
@@ -65,9 +69,9 @@ esim服务需要接入KMS服务，申请访问KMS服务的AccessKey ID /AccessKe
 
 ###  商户相关
 #### esim服务为每个商户生成一个商户ID（可以是UUID，或者按一定规则生成，不重复, 如:mid-00001）
-#### 利用sign-tool, esim服务为每个商户生成一对RAS密钥（2048位）
+#### 利用sign-tool, esim服务为每个商户生成一对RAS密钥（2048位）（参考[README_signTool.md](./docs/README_signTool.md)）
    - 把生成的公钥提供给商户，商户访问esim服务接口时，可以对响应消息进行验签。
-   - 利用sign-tool工具，把私钥进行DES加密，待用
+   - 利用sign-tool工具，把私钥进行DES加密，待用（需配置到商户初始化数据的SQL脚本中，参考: [esim-topup-service-v1.0.0-all-init.sql](./docs/esim-topup-service-v1.0.0-all-init.sql)）
 #### 每个商户需自己生成一对RAS密钥（2048位）
    - 商户把公钥提供给esim服务，esim服务可以对商户的请求消息进行验签
 
@@ -77,7 +81,7 @@ esim服务需要接入KMS服务，申请访问KMS服务的AccessKey ID /AccessKe
   - 修改KMS配置
   - 对配置的敏感信息，用jasypt加密后配置
 
-#### 准备数据库脚本：修改发布文件：docs/esim-topup-service-v1.0.0-all.sql
+#### 准备数据库脚本：修改发布文件：docs/esim-topup-servi ce-v1.0.0-all.sql
   - 修改数据名
 #### 准备数据库脚本：修改发布文件：docs/esim-topup-service-v1.0.0-all-init.sql
   - 修改数据库名

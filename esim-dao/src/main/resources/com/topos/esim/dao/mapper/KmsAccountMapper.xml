@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.topos.esim.dao.mapper.KmsAccountMapper">
+
+    <resultMap id="BaseResultMap" type="com.topos.esim.dao.entity.KmsAccount">
+            <id property="id" column="id" />
+            <result property="kmsKeyId" column="kms_key_id" />
+            <result property="address" column="address" />
+            <result property="createTime" column="create_time" />
+            <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,kms_key_id,address,create_time,update_time
+    </sql>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from kms_account
+        where  id = #{id} 
+    </select>
+    <select id="listAll" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from kms_account
+    </select>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        delete from kms_account
+        where  id = #{id} 
+    </delete>
+    <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.KmsAccount" useGeneratedKeys="true">
+        insert into kms_account
+        ( id,kms_key_id,address,create_time,update_time)
+        values (#{id},#{kmsKeyId},#{address},#{createTime},#{updateTime})
+    </insert>
+    <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.KmsAccount" useGeneratedKeys="true">
+        insert into kms_account
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="id != null">id,</if>
+                <if test="kmsKeyId != null">kms_key_id,</if>
+                <if test="address != null">address,</if>
+                <if test="createTime != null">create_time,</if>
+                <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test="id != null">#{id},</if>
+                <if test="kmsKeyId != null">#{kmsKeyId},</if>
+                <if test="address != null">#{address},</if>
+                <if test="createTime != null">#{createTime},</if>
+                <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+    <update id="updateByPrimaryKeySelective" parameterType="com.topos.esim.dao.entity.KmsAccount">
+        update kms_account
+        <set>
+                <if test="kmsKeyId != null">
+                    kms_key_id = #{kmsKeyId},
+                </if>
+                <if test="address != null">
+                    address = #{address},
+                </if>
+                <if test="createTime != null">
+                    create_time = #{createTime},
+                </if>
+                <if test="updateTime != null">
+                    update_time = #{updateTime},
+                </if>
+        </set>
+        where   id = #{id} 
+    </update>
+    <update id="updateByPrimaryKey" parameterType="com.topos.esim.dao.entity.KmsAccount">
+        update kms_account
+        set 
+            kms_key_id =  #{kmsKeyId},
+            address =  #{address},
+            create_time =  #{createTime},
+            update_time =  #{updateTime}
+        where   id = #{id} 
+    </update>
+</mapper>

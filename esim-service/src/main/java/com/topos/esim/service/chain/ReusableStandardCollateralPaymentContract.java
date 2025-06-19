@@ -8,6 +8,7 @@ import org.web3j.protocol.core.methods.response.TransactionReceipt;
 import java.math.BigInteger;
 
 public interface ReusableStandardCollateralPaymentContract {
+    Boolean isSupportedToken(int tokenId);
 
     String create(String userAddress, int tokenId, BigInteger amount, long expire, String metadata, byte[] receiveAuthorization);
 

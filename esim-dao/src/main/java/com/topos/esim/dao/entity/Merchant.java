@@ -22,7 +22,19 @@ public class Merchant  {
     /**
      * 是否允许接入, true / false
      */
-    private Integer enable;
+    private Boolean enable;
+
+    /**
+     * email地址
+     */
+    private String email;
+
+
+    /**
+     * 联系电话
+     */
+    private String phone;
+
 
     /**
      * 说明

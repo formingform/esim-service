@@ -4,6 +4,9 @@ import com.topos.esim.api.request.ApiUser;
 import com.topos.esim.api.utils.ApiAuthorizationUtils;
 import com.topos.esim.common.CipherUtils;
 import com.topos.esim.common.exception.BizException;
+import com.topos.esim.common.exception.MerchantDisabled;
+import com.topos.esim.common.exception.MerchantNotFound;
+import com.topos.esim.dao.entity.Merchant;
 import com.topos.esim.dao.entity.MerchantKey;
 import com.topos.esim.service.MerchantService;
 import lombok.extern.slf4j.Slf4j;
@@ -12,6 +15,7 @@ import org.springframework.core.MethodParameter;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpInputMessage;
 import org.springframework.http.converter.HttpMessageConverter;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.RequestBodyAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.RequestBodyAdviceAdapter;
@@ -51,13 +55,22 @@ public class CustomRequestBodyAdvice extends RequestBodyAdviceAdapter {
         if (!ApiAuthorizationUtils.isTimestampValid(timestamp)) {
             throw new BizException(-1, "timestamp timeout");
         }
+        Merchant merchant = merchantService.findMerchantByMerchantId(merchantId);
+        if(merchant == null){
+            log.error("merchant not found, merchantId:{}", merchantId);
+            throw new MerchantNotFound();
+        }else if(!merchant.getEnable()){
+            log.error("merchant is disabled, merchantId:{}", merchantId);
+            throw new MerchantDisabled();
+        }
 
         MerchantKey merchantKey = merchantService.findMerchantKeyByMerchantId(merchantId);
         if(merchantKey==null) {
-            throw new BizException(-1, "invalid merchant-id");
+            throw new BizException(-1, "merchant public key not configured");
         }
 
         try {
+
             if (!CipherUtils.verifyByPublicKey(requestJson, signature, merchantKey.getMerchantPublicKey())) {
                 log.debug("header signature: {}", signature);
                 log.debug("public key: {}", merchantKey.getMerchantPublicKey());
@@ -71,7 +84,8 @@ public class CustomRequestBodyAdvice extends RequestBodyAdviceAdapter {
     @Override
     public HttpInputMessage beforeBodyRead(HttpInputMessage inputMessage, MethodParameter parameter, Type targetType, Class<? extends HttpMessageConverter<?>> converterType) throws IOException {
         byte[] payload = org.springframework.util.StreamUtils.copyToByteArray(inputMessage.getBody());
-        log.debug("收到的请求JSON：{}", new String(payload));
+        log.debug("收到请求：{}， JSON：{}", parameter.getMethodAnnotation(PostMapping.class).value()[0], new String(payload));
+
 
         //如果是商户的请求，则需要验签请求头中签名
 

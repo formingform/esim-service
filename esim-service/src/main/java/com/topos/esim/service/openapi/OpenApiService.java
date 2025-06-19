@@ -8,6 +8,7 @@ import com.alibaba.fastjson2.TypeReference;
 import com.topos.esim.common.CipherUtils;
 import com.topos.esim.common.SystemConfig;
 import com.topos.esim.common.exception.BizException;
+import com.topos.esim.common.exception.SubmitFailedCauseOderIdExist;
 import com.topos.esim.dao.entity.OriginProduct;
 import com.topos.esim.dao.entity.OriginVariantPrice;
 import com.topos.esim.dao.entity.Supplier;
@@ -92,7 +93,7 @@ public class OpenApiService {
         HttpEntity<GetOriginProductRequest> httpEntity = new HttpEntity<GetOriginProductRequest>(request, buildHttpHeaders(request, supplier.getAccessId(), supplier.getAccessKey()));
 
         ResponseEntity<String> response = restTemplate.postForEntity(url, httpEntity, String.class);
-
+        log.debug("getProductList response: {}", response);
         RedundantResponse redundantCommonResponse = JSON.parseObject(response.getBody(), RedundantResponse.class, JSONReader.Feature.SupportSmartMatch);
 
         assert redundantCommonResponse != null;
@@ -146,6 +147,7 @@ public class OpenApiService {
 
         //HttpEntity<String> httpEntity = new HttpEntity<String>(JSON.toJSONString(request, filter), buildHttpHeaders(request, accessId, accessKey));
         HttpEntity<CreateEsimOrderRequest> httpEntity = new HttpEntity<CreateEsimOrderRequest>(request, buildHttpHeaders(request, supplier.getAccessId(), supplier.getAccessKey()));
+        log.debug("createPurchaseOrder request: {}", JSON.toJSONString(request));
 
         ResponseEntity<String> response = restTemplate.postForEntity(url, httpEntity, String.class);
         log.debug("createPurchaseOrder response: {}", response);
@@ -159,6 +161,9 @@ public class OpenApiService {
             if("ok".equalsIgnoreCase(dataResponse.getStatus())){
                 return  dataResponse.getData();
             }else{
+                if(dataResponse.getMessage().indexOf("客户订单编号的订单已经存在")>0){
+                    throw new SubmitFailedCauseOderIdExist();
+                }
                 throw new BizException(dataResponse.getMessage());
             }
         }else{

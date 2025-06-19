@@ -42,8 +42,11 @@ public class OrderStatusPojo {
         OrderStatusPojo pojo = new OrderStatusPojo();
         pojo.setMerchantOrderRef(richOrderEntity.getMerchantOrderRef());
         //pojo.setStatus(convertStatus(orderEntity.getStatus()));
-        pojo.setStatus(OrdersResultNotify.NotifyStatus.valueOf(richOrderEntity.getLatestStatus()));
-
+        if(richOrderEntity.getLatestStatus() != null) {
+            pojo.setStatus(OrdersResultNotify.NotifyStatus.valueOf(richOrderEntity.getLatestStatus()));
+        }else {
+            pojo.setStatus(OrdersResultNotify.NotifyStatus.PROCESSING);
+        }
         pojo.setDescription(richOrderEntity.getStatusDesc());
         pojo.setCreateTime(richOrderEntity.getCreateTime().toString());
         if(pojo.getStatus() == OrdersResultNotify.NotifyStatus.SUCCESS ||  pojo.getStatus() == OrdersResultNotify.NotifyStatus.FAILED_REFUNDED || pojo.getStatus() == OrdersResultNotify.NotifyStatus.FAILED_PAY_FAILED) {

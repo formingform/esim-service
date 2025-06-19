@@ -159,11 +159,11 @@ public class CipherUtils {
         //创建PKCS8编码密钥规范
         PKCS8EncodedKeySpec pkcs8KeySpec = new PKCS8EncodedKeySpec(priKey);
         //返回转换指定算法的KeyFactory对象
-        KeyFactory keyFactory = KeyFactory.getInstance(RSA_KEY_ALGORITHM);
+        KeyFactory keyFactory = KeyFactory.getInstance("RSA");
         //根据PKCS8编码密钥规范产生私钥对象
         PrivateKey privateKey = keyFactory.generatePrivate(pkcs8KeySpec);
         //用指定算法产生签名对象Signature
-        Signature signature = Signature.getInstance(RSA2_SIGNATURE_ALGORITHM);
+        Signature signature = Signature.getInstance("SHA256withRSA");
         //用私钥初始化签名对象Signature
         signature.initSign(privateKey);
         //将待签名的数据传送给签名对象(须在初始化之后)

@@ -8,6 +8,7 @@
             <id property="id" column="id" />
             <result property="merchantId" column="merchant_id" />
             <result property="tokenId" column="token_id" />
+            <result property="kmsKeyId" column="kms_key_id" />
             <result property="prepayAddress" column="prepay_address" />
             <result property="createTime" column="create_time" />
             <result property="updateTime" column="update_time" />
@@ -44,6 +45,7 @@
                 <if test="id != null">id,</if>
                 <if test="merchantId != null">merchant_id,</if>
                 <if test="tokenId != null">token_id,</if>
+            <if test="kmsKeyId != null">kms_key_id,</if>
                 <if test="prepayAddress != null">prepay_address,</if>
                 <if test="createTime != null">create_time,</if>
                 <if test="updateTime != null">update_time,</if>
@@ -52,6 +54,7 @@
                 <if test="id != null">#{id},</if>
                 <if test="merchantId != null">#{merchantId},</if>
                 <if test="tokenId != null">#{tokenId},</if>
+                <if test="kmsKeyId != null">#{kmsKeyId},</if>
                 <if test="prepayAddress != null">#{prepayAddress},</if>
                 <if test="createTime != null">#{createTime},</if>
                 <if test="updateTime != null">#{updateTime},</if>
@@ -66,6 +69,9 @@
                 <if test="tokenId != null">
                     token_id = #{tokenId},
                 </if>
+            <if test="kmsKeyId != null">
+                kms_key_id = #{kmsKeyId},
+            </if>
                 <if test="prepayAddress != null">
                     prepay_address = #{prepayAddress},
                 </if>
@@ -83,6 +89,7 @@
         set 
             merchant_id =  #{merchantId},
             token_id =  #{tokenId},
+            kms_key_id = #{kmsKeyId},
             prepay_address =  #{prepayAddress},
             create_time =  #{createTime},
             update_time =  #{updateTime}

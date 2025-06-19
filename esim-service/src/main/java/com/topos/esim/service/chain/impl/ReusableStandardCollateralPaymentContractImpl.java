@@ -3,7 +3,9 @@ package com.topos.esim.service.chain.impl;
 import com.topos.esim.common.SystemConfig;
 import com.topos.esim.common.config.KmsConfig;
 import com.topos.esim.common.exception.BizException;
+import com.topos.esim.dao.entity.KmsAccount;
 import com.topos.esim.dao.entity.Network;
+import com.topos.esim.service.KmsAccountService;
 import com.topos.esim.service.WalletTransactionService;
 import com.topos.esim.service.chain.ReusableStandardCollateralPaymentContract;
 import com.topos.esim.service.chain.UnsignedTransaction;
@@ -12,6 +14,7 @@ import com.topos.esim.service.chain.event.ContractOrderCompleted;
 import com.topos.esim.service.chain.event.ContractOrderCreated;
 import com.topos.esim.service.chain.util.TransactionHelper;
 import com.topos.esim.service.chain.util.Web3jClient;
+import com.topos.esim.service.chain.wrapper.EIP3009;
 import com.topos.esim.service.chain.wrapper.ReusableStandardCollateralPaymentV1;
 import com.topos.esim.service.kms.KmsResponse;
 import com.topos.esim.service.kms.KmsService;
@@ -19,14 +22,21 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.web3j.abi.EventEncoder;
 import org.web3j.abi.FunctionEncoder;
+import org.web3j.abi.FunctionReturnDecoder;
 import org.web3j.abi.TypeReference;
 import org.web3j.abi.datatypes.*;
 import org.web3j.abi.datatypes.generated.Bytes32;
 import org.web3j.abi.datatypes.generated.Uint256;
 import org.web3j.abi.datatypes.generated.Uint8;
 import org.web3j.crypto.RawTransaction;
+import org.web3j.protocol.Web3j;
+import org.web3j.protocol.core.DefaultBlockParameterName;
+import org.web3j.protocol.core.methods.request.Transaction;
+import org.web3j.protocol.core.methods.response.EthCall;
 import org.web3j.protocol.core.methods.response.EthSendTransaction;
 import org.web3j.protocol.core.methods.response.TransactionReceipt;
+import org.web3j.tx.ReadonlyTransactionManager;
+import org.web3j.tx.gas.DefaultGasProvider;
 import org.web3j.utils.Numeric;
 
 import javax.annotation.Resource;
@@ -34,6 +44,9 @@ import java.math.BigInteger;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
+
+import static com.topos.esim.service.chain.wrapper.ReusableStandardCollateralPaymentV1.FUNC_ISSUPPORTEDTOKEN;
 
 @Slf4j
 @Component
@@ -51,6 +64,9 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
     @Resource
     private KmsService kmsService;
 
+    @Resource
+    private KmsAccountService kmsAccountService;
+
 
     @Resource
     private WalletTransactionService walletTransactionService;
@@ -61,6 +77,22 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
 
     public static final String CANCELED_EVENT_TOPIC = EventEncoder.encode(ReusableStandardCollateralPaymentV1.ORDERCANCELED_EVENT);
 
+
+    @Override
+    public Boolean isSupportedToken(int tokenId){
+        Network network = web3jClient.getNetworkMap().get(systemConfig.getNetworkId());
+        long chainId = network.getChainId();
+
+        Web3j web3j = web3jClient.getWeb3j(systemConfig.getNetworkId());
+
+        ReusableStandardCollateralPaymentV1 contract = ReusableStandardCollateralPaymentV1.load(network.getTopupContract(), web3j, new ReadonlyTransactionManager(web3j, Web3jClient.FROM_ADDRESS), new DefaultGasProvider());
+
+        try {
+            return contract.isSupportedToken(BigInteger.valueOf(tokenId)).send();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
 
     /**
      * @param userAddress
@@ -75,18 +107,20 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
 
     @Override
     public String create(String userAddress, int tokenId, BigInteger amount, long expire, String metadata, byte[] receiveAuthorization) {
-        //交易发送都使用system wallet
-        String systemKmsKeyId = kmsConfig.getKmsAccount(KmsConfig.KmsAccountNames.system.name()).getKeyId();
-        String systemKmsAddress = kmsConfig.getKmsAccount(KmsConfig.KmsAccountNames.system.name()).getAddress();
-
 
         Network network = web3jClient.getNetworkMap().get(systemConfig.getNetworkId());
         long chainId = network.getChainId();
 
-        long txNonce = walletTransactionService.getNonce(systemKmsAddress, systemConfig.getNetworkId());
+
+        //交易发送都使用system wallet
+        KmsAccount kmsAccount = kmsAccountService.acquireKmsAccount();
+        String systemKmsKeyId = kmsAccount.getKmsKeyId();
+        String systemKmsAddress = kmsAccount.getAddress();
+
+        BigInteger txNonce = walletTransactionService.getNonce(systemKmsAddress, systemConfig.getNetworkId());
 
 
-        UnsignedTransaction unsignedTransaction = this.getCreateUnsignedTransaction(BigInteger.valueOf(txNonce),
+        UnsignedTransaction unsignedTransaction = this.getCreateUnsignedTransaction(txNonce,
                 kmsConfig.getGasPrice(), kmsConfig.getGasLimit(), userAddress, tokenId, amount, expire, metadata, receiveAuthorization, chainId, network.getTopupContract());
 
         String txHashForSign = unsignedTransaction.getTxHashForSign();
@@ -112,6 +146,9 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
         } catch (Exception e) {
             log.error("调用充值合约的create方法出错", e);
             throw new BizException("call topup contract error");
+        } finally {
+            //只有交易发送后，才能释放
+            kmsAccountService.releaseKmsAccount(kmsAccount);
         }
         if (ethSendTransaction.hasError()) {
             log.error("调用充值合约的create方法出错, txHash:{}, errMessage:{}", ethSendTransaction.getTransactionHash(), ethSendTransaction.getError().getMessage());
@@ -132,13 +169,16 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
     public String complete(String contractOrderId, String recipient, BigInteger amount) {
         Network network = web3jClient.getNetworkMap().get(systemConfig.getNetworkId());
 
-        String systemKmsKeyId = kmsConfig.getKmsAccount(KmsConfig.KmsAccountNames.system.name()).getKeyId();
-        String systemKmsAddress = kmsConfig.getKmsAccount(KmsConfig.KmsAccountNames.system.name()).getAddress();
 
-        long nonce = walletTransactionService.getNonce(systemKmsAddress, systemConfig.getNetworkId());
+        //交易发送都使用system wallet
+        KmsAccount kmsAccount = kmsAccountService.acquireKmsAccount();
+        String systemKmsKeyId = kmsAccount.getKmsKeyId();
+        String systemKmsAddress = kmsAccount.getAddress();
+
+        BigInteger nonce = walletTransactionService.getNonce(systemKmsAddress, systemConfig.getNetworkId());
         long chainId = web3jClient.getNetworkMap().get(systemConfig.getNetworkId()).getChainId();
 
-        UnsignedTransaction unsignedTransaction = this.getCompleteUnsignedTransaction(BigInteger.valueOf(nonce),
+        UnsignedTransaction unsignedTransaction = this.getCompleteUnsignedTransaction(nonce,
                 kmsConfig.getGasPrice(), kmsConfig.getGasLimit(), contractOrderId, recipient, amount, chainId, network.getTopupContract());
 
         String unsignedTxHash = unsignedTransaction.getTxHashForSign();
@@ -161,6 +201,8 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
         } catch (Exception e) {
             log.error("调用充值合约的complete方法出错", e);
             throw new BizException("调用充值合约的complete方法出错");
+        }finally {
+            kmsAccountService.releaseKmsAccount(kmsAccount);
         }
         if (ethSendTransaction.hasError()) {
             log.error("调用充值合约的complete方法出错, txHash:{}, errMessage:{}", ethSendTransaction.getTransactionHash(), ethSendTransaction.getError().getMessage());
@@ -176,14 +218,18 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
     @Override
     public String cancel(String contractOrderId) {
         Network network = web3jClient.getNetworkMap().get(systemConfig.getNetworkId());
-        String systemKmsKeyId = kmsConfig.getKmsAccount(KmsConfig.KmsAccountNames.system.name()).getKeyId();
-        String systemKmsAddress = kmsConfig.getKmsAccount(KmsConfig.KmsAccountNames.system.name()).getAddress();
 
 
-        long nonce = walletTransactionService.getNonce(systemKmsAddress, systemConfig.getNetworkId());
+        //交易发送都使用system wallet
+        KmsAccount kmsAccount = kmsAccountService.acquireKmsAccount();
+        String systemKmsKeyId = kmsAccount.getKmsKeyId();
+        String systemKmsAddress = kmsAccount.getAddress();
+
+
+        BigInteger nonce = walletTransactionService.getNonce(systemKmsAddress, systemConfig.getNetworkId());
         long chainId = web3jClient.getNetworkMap().get(systemConfig.getNetworkId()).getChainId();
 
-        UnsignedTransaction unsignedTransaction = this.getCancelUnsignedTransaction(BigInteger.valueOf(nonce),
+        UnsignedTransaction unsignedTransaction = this.getCancelUnsignedTransaction(nonce,
                 kmsConfig.getGasPrice(), kmsConfig.getGasLimit(), contractOrderId, chainId, network.getTopupContract());
 
         String unsignedTxHash = unsignedTransaction.getTxHashForSign();
@@ -205,6 +251,8 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
         } catch (Exception e) {
             log.error("调用充值合约的cancel方法出错", e);
             throw new BizException("调用充值合约的cancel方法出错");
+        }finally {
+            kmsAccountService.releaseKmsAccount(kmsAccount);
         }
         if (ethSendTransaction.hasError()) {
             log.error("调用充值合约的cancel方法出错, txHash:{}, errMessage:{}", ethSendTransaction.getTransactionHash(), ethSendTransaction.getError().getMessage());
@@ -213,6 +261,9 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
 
         return ethSendTransaction.getTransactionHash();
     }
+
+
+
 
     @Override
     public ContractOrderCreated getContractOrderCreatedEvent(TransactionReceipt transactionReceipt) {
