@@ -171,7 +171,7 @@ public class DataSyncController {
 
         String callbackAccessKey = supplier.getCallbackAccessKey();
         try {
-            CipherUtils.decryptByDES(callbackAccessKey, systemConfig.getDesPassword());
+            callbackAccessKey = CipherUtils.decryptByDES(callbackAccessKey, systemConfig.getDesPassword());
         } catch (Exception e) {
             log.error("DES decrypt supplier's callback access key error", e);
         }

@@ -42,5 +42,12 @@ public class SystemConfig {
     //系统数据库中敏感信息加密时的DES密码
     private String desPassword;
 
+    //向供应商提交订单，失败次数超过此配置，认为提交失败（但是不退款）
+    private int submitRetryTimes = 5;
+
+
+    //向供应商提交订单，失败次数超过此配置，认为提交失败，此后订单是否自动退款，true：自动退款；false：仅把订单标记为SUBMIT_FAIL
+    private boolean refundIfSubmitFailed = false;
+
 
 }

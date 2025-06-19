@@ -179,6 +179,9 @@ subprojects {
 
         // https://mvnrepository.com/artifact/com.google.guava/guava
         implementation("com.google.guava:guava:33.4.8-jre")
+
+        // https://mvnrepository.com/artifact/org.apache.httpcomponents/httpclient
+        implementation("org.apache.httpcomponents:httpclient:4.5.5")
     }
 
     bootJar {

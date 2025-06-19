@@ -84,7 +84,7 @@ public class OpenApiService {
         Supplier supplier = supplierService.checkBySupplierId(systemConfig.getSupplierId());
         String url = supplier.getAccessUrl() + "get_proudct_list";
 
-        log.debug("getProductList url:{}", url);
+
         GetOriginProductRequest request = new GetOriginProductRequest();
         request.setProduct_type(productType);
         request.setStart(start);
@@ -92,6 +92,7 @@ public class OpenApiService {
 
         HttpEntity<GetOriginProductRequest> httpEntity = new HttpEntity<GetOriginProductRequest>(request, buildHttpHeaders(request, supplier.getAccessId(), supplier.getAccessKey()));
 
+        log.debug("getProductList url:{}", url);
         ResponseEntity<String> response = restTemplate.postForEntity(url, httpEntity, String.class);
         log.debug("getProductList response: {}", response);
         RedundantResponse redundantCommonResponse = JSON.parseObject(response.getBody(), RedundantResponse.class, JSONReader.Feature.SupportSmartMatch);

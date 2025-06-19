@@ -68,6 +68,12 @@ system:
     # 系统数据库中敏感信息加密时的DES密码
     des_password: ${DES_PASSWORD:12345678}
 
+    # 向供应商提交订单，失败次数超过此配置，认为提交失败
+    submit_retry_times: 5
+
+    # 向供应商提交订单，失败次数超过此配置，认为提交失败，此后订单是否自动退款，true：自动退款；false：仅把订单标记为SUBMIT_FAIL
+    refund_if_submit_failed: false
+
 #日志配置
 logging:
   #日志级别

@@ -49,6 +49,8 @@ public class CipherUtilsTest {
     @Test
     public void test_verify_merchant_keys() throws Exception {
 
+        System.out.println("supply callback access key: "+ CipherUtils.decryptByDES("RuHWD9SSh/hBNZv9Qjdv01lLwqE4ysEwEbcsMBlzE68xU0bwz8n7Aw==", "12345678"));
+
         String validTime = "2025-09-17 11:13:16";
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");

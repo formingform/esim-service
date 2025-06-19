@@ -379,7 +379,7 @@
         <if test="submitFailedList !=null and submitFailedList.size()>0">
             <foreach collection="submitFailedList" item="item" index="index" open="" close="" separator=";">
                 update `orders`
-                set `status` = #{item.status}
+                set `status` = #{item.status} ,  `status_desc` = #{item.statusDesc}
                 where `id` =  #{item.id}
             </foreach>
         </if>

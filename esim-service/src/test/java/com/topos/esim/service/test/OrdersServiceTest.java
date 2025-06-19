@@ -1,8 +1,12 @@
 package com.topos.esim.service.test;
 
 import com.alibaba.fastjson2.JSON;
+import com.topos.esim.common.enums.PayCurrency;
+import com.topos.esim.common.exception.ProductNotFound;
+import com.topos.esim.dao.entity.MerchantProduct;
 import com.topos.esim.dao.entity.Orders;
 import com.topos.esim.dao.entity.OrderQrcode;
+import com.topos.esim.service.MerchantService;
 import com.topos.esim.service.OrderService;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -16,6 +20,8 @@ public class OrdersServiceTest {
     @Resource
     private OrderService orderService;
 
+    @Resource
+    private MerchantService merchantService;
 
 
     @Test
@@ -49,6 +55,19 @@ public class OrdersServiceTest {
 
     }
 
+
+    @Test
+    public void test_createOder() {
+        MerchantProduct merchantProduct = merchantService.checkMerchantProductDetailByMerchantIdAndProductCode("eip3009_kHxy1m", "a964a3ed-67a8-45de-b588-50ccd226b42a");
+
+
+
+        Orders orders = orderService.createOrder(merchantProduct,"0x01", "12232", PayCurrency.USDC, "");
+
+        System.out.println("order ID:" + orders.getId());
+
+
+    }
 
 
 

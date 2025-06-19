@@ -1,6 +1,7 @@
 package com.topos.esim.api.task;
 
 
+import com.topos.esim.common.SystemConfig;
 import com.topos.esim.common.exception.BizException;
 import com.topos.esim.common.exception.SubmitFailedCauseOderIdExist;
 import com.topos.esim.dao.entity.EsimProduct;
@@ -17,9 +18,9 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+
 @Slf4j
 @Component
 public class SubmitChannelTask {
@@ -33,11 +34,17 @@ public class SubmitChannelTask {
     @Resource
     private OpenApiService openApiService;
 
+    @Resource
+    private SystemConfig systemConfig;
+
+    private Map<Long, Integer> submitMap = new HashMap();
+
     @Scheduled(initialDelayString = "${SubmitChannelTask.initDelay}", fixedDelayString = "${SubmitChannelTask.fixedDelay}")
     public void submitChannel() {
 
         log.debug("开始SubmitChannelTask");
-        List<Orders> ordersList = orderService.listByStatus(Orders.Status.PREPAY_SUCCESS, Orders.Status.SUBMIT_FAIL);
+        //List<Orders> ordersList = orderService.listByStatus(Orders.Status.PREPAY_SUCCESS, Orders.Status.SUBMIT_FAIL);
+        List<Orders> ordersList = orderService.listByStatus(Orders.Status.PREPAY_SUCCESS);
 
         log.debug("一共有：{}订单需要提交到充值服务", ordersList.size());
         if(ordersList.isEmpty()) {
@@ -49,11 +56,23 @@ public class SubmitChannelTask {
 
         for(Orders orders : ordersList){
             try {
-
-                if (StringUtils.equalsIgnoreCase(orders.getStatusDesc(), new SubmitFailedCauseOderIdExist().getMessage())){
-                    //单号重复的不重复提交
-                    continue;
+                if(submitMap.containsKey(orders.getId())){
+                    submitMap.put(orders.getId(), submitMap.get(orders.getId()) + 1);
+                }else{
+                    submitMap.put(orders.getId(), 1);
                 }
+
+                if(submitMap.get(orders.getId()) > systemConfig.getSubmitRetryTimes()){
+                    if(systemConfig.isRefundIfSubmitFailed()) {
+                        orders.setStatus(Orders.Status.RECHARGE_FAIL);
+                        orders.setStatusDesc("auto refund cause submit failed");
+                    }else{
+                        orders.setStatus(Orders.Status.SUBMIT_FAIL);
+                        orders.setStatusDesc("reach retry times");
+                    }
+                    submitFailedList.add(orders);
+                }
+
                 EsimProduct esimProduct = productService.findEsimProductByProductId(orders.getProductId());
 
                 CreateEsimOrderRequest request = new CreateEsimOrderRequest();
@@ -67,21 +86,26 @@ public class SubmitChannelTask {
 
                 request.setOrder_lines(Collections.singletonList(orderLine));
 
-
                 CreatePurchaseOrderResponse response = openApiService.createPurchaseOrder(request);
 
                 orders.setSupplyAmount(response.getAmount_total());
                 orders.setStatus(Orders.Status.SUBMIT_SUCCESS);
 
                 submitSuccessList.add(orders);
-            }catch (BizException e){
+            }catch (SubmitFailedCauseOderIdExist e){
+                //单号重复，准备退款
+                orders.setStatus(Orders.Status.RECHARGE_FAIL);
+                orders.setStatusDesc("auto refund cause duplicate order id");
+                submitFailedList.add(orders);
+
+/*            }catch (BizException e){
                 orders.setStatus(Orders.Status.SUBMIT_FAIL);
                 if(StringUtils.length(e.getMessage())>256){
                     orders.setStatusDesc(StringUtils.substring(e.getMessage(), 0, 255));
                 }else{
                     orders.setStatusDesc(e.getMessage());
                 }
-                submitFailedList.add(orders);
+                submitFailedList.add(orders);*/
             }catch (Exception e){
                 log.error("call open openapi(create_purchase_order) failed", e);
             }

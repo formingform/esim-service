@@ -162,7 +162,6 @@ public class MerchantService {
     @Transactional
     public Orders createOrder(String merchantId, String merchantOrderRef, String productCode, PayType payType, PayCurrency payCurrency, String receiveAuthorization, String callBackUrl) {
 
-
         //校验，商户是否上架了productCode;
         MerchantProduct merchantProduct = this.checkMerchantProductDetailByMerchantIdAndProductCode(merchantId, productCode);
 
@@ -197,6 +196,8 @@ public class MerchantService {
         }
 
         Orders orders = orderService.createOrder(merchantProduct,fromAddress, merchantOrderRef, payCurrency, callBackUrl);
+
+        log.debug("create a new merchant order id:{}",orders.getId());
 
         //这个id用来在ReceiveAuthorization中作为nonce,避免测试时,order表重建后,ID又从1开始,造成重复
         //byte[] nonceBytes = Numeric.hexStringToByteArray(Hash.sha3(Long.toHexString(esimOrder.getId())));
