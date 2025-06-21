@@ -89,9 +89,6 @@ esim服务系统内置账户，需要承担发送充值交易、结算交易、�
   - 修改数据库名
   - 参考SQL中的说明，根据实际情况，修改相关初始化数据
  
-#### 准备商户商品上架脚本：修改发布文件：docs/puton_product-v1.0.0.prod.sql（生产环境）， 或者docs/puton_product-v1.0.0.prod.sql（测试环境）
-  - 修改数据库名
-  - 修改商户ID
 
 #### 把esim-topup-service-v1.0.0-all-init.sql配置的token ID（1,2, 分别对应USDT, USDC），配置到充值合约（ReusableStandardCollateralPaymentV1）中
 - 修改数据库名
@@ -159,7 +156,7 @@ curl -X POST http://host:port/esim-topup-service/esim/manage/setMerchantPrepayAc
 
 #### 为ESIM服务生成对应商户的RSA密钥对，用于对返回商户的消息进行签名，或者对推送到商户的消息进行签名
 ```shell
-java -cp ./sign-tool-1.0-SNAPSHOT-jar-with-dependencies.jar platon.common.tools.SignTool generateRsaKeys --merchantId custom_merchantId_001
+java -cp ./sign-tool.jar platon.common.tools.SignTool generateRsaKeys --merchantId custom_merchantId_001
 ```
 
 结果：
@@ -191,7 +188,7 @@ MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCMUU2+lSCWAtRW912sDLAA/4GUxR/2
 
 签名命令，注意要把JSON用单引号前后引起来。
 ```shell
-java -cp ./sign-tool-1.0-SNAPSHOT-jar-with-dependencies.jar platon.common.tools.SignTool sign --text '{
+java -cp ./sign-tool.jar platon.common.tools.SignTool sign --text '{
 "productCode": "e82e29dd-8fa0-41eb-ad86-db0e0bee6de0"
 }' --priKey MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCMUU2+lSCWAtRW912sDLAA/4GUxR/2UHrenss9K4RTayF1PBpppqat4ThriDFSkh0nXqlZ8N5kvzED+rLz17cI8AjM9zwN/lFNBAIYGaZMFkKBVp6xc7ACYuyQ8FVssiXc87nOniuZFsLwAS4qa+ClH3Gp1e0ypR40MSY54x475jnpMLzBuzmLCiLzZClwvKAfOIvUJP18B0eBHsg9NMzUq/9wfX+gXMa9is7iwr/Qm/yumfHIdbqjHMpUG+MVqQnxkVXQ4VjmpQVNrWPeVhTqOHgJ9zarkBnwgvP53VOIPPFRP4Otsxtjqr1cZXsxa1vr/y7gRK4oPdYeVJ9okpXBAgMBAAECggEAJausNha+NVfUHvbxIIAVfmcaKFEVyCCKJBs4kBcPQv/3bwxwQN37UKIu7fuV1keg6RFqYNmgMyb7J0jWY02N96nNiw1zA4S72fPSBhtYwIOXXjbdiuF2puVdAnprTK+1J5ENWLGxHbv1IM8IUF4+5MXA06o5sIeQyM1LKG5XjxfVvLgHvFJGB843+XhFFcH2Dikmc0FM9dJs4FONyHt452i6J5d0DRvpCoKHIxi7LI6c6ddGWFirSNcxcK87BBKOK4b05eedp/MmfArbhbruuEqGiizOrvbacmReWYtyhAhLVNuB7bQHfzrua95RbVZxFx68LpJk4g9hNm2ApoRgKwKBgQDAJuB3V0kcAbYAvtxKuUu+bhg8kyAbdw2zs6//NnB2BTCuhi3E9k7Sb7bRnDWTwzOtDGiqxJWYeV1RwLVpURJPAkaGZP5nybYlP+kt7t1iOjw2mDYFFPCJBfh1BpgR/YFYlPRUSbCSEbrnWitflnq1fbxWUpt2SjjRFKdiAXK6TwKBgQC68TgIEWC3Ohmq6g2Rs/hYR6hUIwrcHD/SZnLomXL2bPvKqkDkssVAx60Sv+Sirn5eimwdajhTjYv1vJa/6LkBqT1Jf3pVby/kkZlaS2u98EkYvr2uk4JSZgWzqK7SmxFkhyUWzE/syZFpWinozTgvrhKbtyCdvz4WjTDosUN67wKBgH8z/VrjrKFevJbHwtuwyOS6y06mcxXbfXWeGX+REWf/zZdrejcue0Wx8MvYZlt4WOhRE6Ug2IuEpHNvaGjc44rsTbXAe+5HSU5lfb8LpwDU3nGh1/kLQKTlD/Kgt+EI+iyjBxAZbEt2c02ekqIH4xnsr9ZRf1sSjYRT8O7fWIzfAoGBAIkqq1lIHvXyXJkK6W/qZKOp2Hn7yGEfHTktUM0YosDr0IixCbKE9bUFjhl+0a0IadLGsHOY18F+z548hURE51Kvsjd2oPWFAtgseSBGzMRuRcQxWI56z5nUIATmFXiUrVtcyjsDKPXuJJLvxGZ8Bej+ScsVwInepBj5+lQSlRfjAoGAXaerzIC4Y0ivM6rze+VroJR8ByhjuFU8oX8NBJDA7c5WnwR+l9pGviISqwxqs6MjSqXfxLZjHSxHFCeB6UNFpcZmZ0Y9OC9ro03iJkjT2aqkoJbXbhvNtSCiATog96Is1CTVBYb+PxvwLb4bqBHdgSAuYxoO8ef6Qq1pnyzDvsA=
 
@@ -207,7 +204,7 @@ MkfIbBEGWEfyHtwqzLBJr/4D50KOsB2qGodY9b+2IB5Xt5TjWt3HpyXv02wgQouy2FRFxuDlWc6w5FWP
 #### ESIM服务的RSA私钥、供应商分配给ESIM服务的access key, 以及ESIM服务分配给供应商的access key，在数据库表中存储之前，需要用DES加密并Base64编码后存储
 
 ```shell
-java -cp ./sign-tool-1.0-SNAPSHOT-jar-with-dependencies.jar platon.common.tools.SignTool encryptByDES --text esim_priKeyBase64 --desPassword myPassword_LengthAtLeast8
+java -cp ./sign-tool.jar platon.common.tools.SignTool encryptByDES --text esim_priKeyBase64 --desPassword myPassword_LengthAtLeast8
 ```
 
 结果：
@@ -222,7 +219,7 @@ rYq4XA67wGc+n23Xg8aTV2kAWkPoCyVLCcU5+OqqfQLIHihcDF0Pbn8PmdTfPYVyZcxmzW05pmIim6TM
 
 #### 对消息用hmac256算法计算摘要
 ```shell
-java -cp ./sign-tool-1.0-SNAPSHOT-jar-with-dependencies.jar platon.common.tools.SignTool hmac256 --key 35e1fa3a92533aa251bf2588b0ead910acbae22a7b3d2d2ce21ed0f82aa62e0a --message test
+java -cp ./sign-tool.jar platon.common.tools.SignTool hmac256 --key 35e1fa3a92533aa251bf2588b0ead910acbae22a7b3d2d2ce21ed0f82aa62e0a --message test
 ```
 
 
@@ -243,7 +240,7 @@ java -cp ./sign-tool-1.0-SNAPSHOT-jar-with-dependencies.jar platon.common.tools.
 
 #### 对实现EIP-3009协议的合约的transferWithAuthorization(...)方法，进行签名，以便其他合约用此签名调用EIP-3009的transferWithAuthorization(...)方法
 ```shell
-java -cp ./sign-tool-1.0-SNAPSHOT-jar-with-dependencies.jar platon.common.tools.SignTool eip3009 --private 93054438409200907033496997450434703692907768010865446243996371515953236378607 --contract 0x954879cC1b0C9731ae1B8305A1a0F9155CFaa69E  --amount 93000000 --validAfter 1747366044000  --validBefore 1747366644000
+java -cp ./sign-tool.jar platon.common.tools.SignTool eip3009 --private 93054438409200907033496997450434703692907768010865446243996371515953236378607 --contract 0x954879cC1b0C9731ae1B8305A1a0F9155CFaa69E  --amount 93000000 --validAfter 1747366044000  --validBefore 1747366644000
 ```
 
 
