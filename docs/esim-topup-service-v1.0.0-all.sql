@@ -212,13 +212,12 @@ CREATE TABLE `merchant_prepay_account`
 
 
 
-
 -- 商品（目前只有esim商品）
 DROP TABLE IF EXISTS `esim_product`;
 CREATE TABLE `esim_product`
 (
     `id`                  int            NOT NULL COMMENT 'ID' AUTO_INCREMENT,
-    `product_code`        varchar(40)    NOT NULL COMMENT '自己生成的UUID',
+    `product_code`        varchar(32)    NOT NULL COMMENT 'origin_variant_code的MD5',
     `supplier_id`         int            NOT NULL COMMENT '供应商ID,supplier.id',
     `origin_product_code` varchar(40)    NOT NULL COMMENT '原始product_code，example: 93c398f7-735d-4b37-8c54-9278292c29a3',
     `origin_variant_code` varchar(40)    NOT NULL COMMENT '原始variant_code，example: 93c398f7-735d-4b37-8c54-9278292c29a3',
@@ -234,9 +233,9 @@ CREATE TABLE `esim_product`
     `create_time`         timestamp      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `update_time`         timestamp      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     PRIMARY KEY (`id`),
-    UNIQUE KEY (`origin_variant_code`),
     UNIQUE KEY (`product_code`),
-    INDEX (`origin_product_code`)
+    INDEX (`origin_product_code`),
+    INDEX (`origin_variant_code`)
 ) COMMENT '商品表，如以后需临售其他类型商品，则另外建立相应表';
 
 
@@ -264,13 +263,13 @@ CREATE TABLE `merchant_product`
 (
     `id`           int            NOT NULL AUTO_INCREMENT COMMENT 'id',
     `merchant_id`       varchar(40)            NOT NULL COMMENT '商户ID',
-    `product_id`   int            NOT NULL COMMENT 'esim_product.id',
+    `product_code`  varchar(32)           NOT NULL COMMENT 'esim_product.product_code',
     `product_type` varchar(16)    NOT NULL COMMENT '商品类别, 目前固定：esim',
     `retail_price` decimal(20, 4) NOT NULL DEFAULT 0.00 COMMENT '应用端零售价格, example: 9.9，必须>=supply_price',
     `off_shelve`   boolean        NOT NULL default false COMMENT '产品下架,为true时表示商户不再支持售卖此产品',
     PRIMARY KEY (`id`),
-    UNIQUE KEY (`merchant_id`, `product_id`, `product_type`),
-    INDEX (`product_id`)
+    UNIQUE KEY (`merchant_id`, `product_code`, `product_type`),
+    INDEX (`product_code`)
 ) COMMENT '商户的上架商品表，确定每个商户能售卖的商品；加入product_type，是为了以后方便扩展其他类型商品';
 
 
@@ -282,7 +281,7 @@ CREATE TABLE `orders`
     `merchant_id`       varchar(40)            NOT NULL COMMENT '商户ID',
     `merchant_order_ref`     varchar(64)    NOT NULL COMMENT '商户的订单编号',
     `from_account`      varchar(42) COMMENT '下单的账户地址',
-    `product_id`        int            NOT NULL COMMENT 'esim_product.id',
+    `product_code`       varchar(32)            NOT NULL COMMENT 'esim_product.product_code',
     `product_type`      varchar(16)    NOT NULL COMMENT '商品类别, 固定esim。',
     `currency`          varchar(20) COMMENT '下单的商品币种，来自esim_product.currency',
     `retail_price`      decimal(20, 4) NOT NULL DEFAULT 0.00 COMMENT '应用端临售价格, 冗余，记录下单时的接入应用临售价格，example: 9.9，必须>=supply_price',
@@ -303,6 +302,7 @@ CREATE TABLE `orders`
     PRIMARY KEY (`id`),
     UNIQUE KEY (`merchant_id`, `merchant_order_ref`),
     UNIQUE KEY (`contract_order_id`),
+    INDEX (`product_code`),
     INDEX (`status`),
     INDEX (`create_tx_hash`),
     INDEX (`settle_tx_hash`),

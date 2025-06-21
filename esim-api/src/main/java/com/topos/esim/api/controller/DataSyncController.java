@@ -9,7 +9,7 @@ import com.topos.esim.api.request.SyncData;
 import com.topos.esim.api.response.BaseResp;
 import com.topos.esim.api.response.SupplierDataSyncResponse;
 import com.topos.esim.api.utils.ApiAuthorizationUtils;
-import com.topos.esim.api.utils.OpenApiConverter;
+import com.topos.esim.service.openapi.OpenApiConverter;
 import com.topos.esim.common.CipherUtils;
 import com.topos.esim.common.SystemConfig;
 import com.topos.esim.dao.entity.*;
@@ -76,7 +76,7 @@ public class DataSyncController {
 
         }catch(Exception e){
             log.error("/esim/sync error", e);
-            return SupplierDataSyncResponse.fail(e.getMessage());
+            return SupplierDataSyncResponse.fail("sync data error");
         }
         return SupplierDataSyncResponse.success();
     }
@@ -98,28 +98,7 @@ public class DataSyncController {
 
     private void handleProductPrice(String data){
         List<OriginVariantPrice> originVariantPriceList = JSON.parseObject(data,  new TypeReference<List<OriginVariantPrice>>(){}, JSONReader.Feature.SupportSmartMatch);
-        originProductService.saveVariantPrice(originVariantPriceList);
-        String a =
-
-                "{\n" +
-                        "    \"code\": 0,\n" +
-                        "    \"msg\": \"\",\n" +
-                        "    \"data\": {\n" +
-                        "        \"total\": 2,\n" +
-                        "        \"pageNo\": 1,\n" +
-                        "        \"pageSize\": 20,\n" +
-                        "        \"rows\": [\n" +
-                        "            {\n" +
-                        "                \"countryCode\": \"CN\",\n" +
-                        "                \"countryName\": \"China\"\n" +
-                        "            },\n" +
-                        "            {\n" +
-                        "                \"countryCode\": \"SG\",\n" +
-                        "                \"countryName\": \"Singapore\"\n" +
-                        "            }\n" +
-                        "        ]\n" +
-                        "    }\n" +
-                        "}";
+        originProductService.updateVariantPrice(originVariantPriceList);
     }
 
     private void handleOrderStatus(String data){

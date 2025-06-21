@@ -4,7 +4,9 @@ import lombok.Getter;
 
 public enum ProductType {
 
-    ESIM("esim");
+    ESIM("esim"),
+
+    DATA("data");
 
     @Getter
     private String type;

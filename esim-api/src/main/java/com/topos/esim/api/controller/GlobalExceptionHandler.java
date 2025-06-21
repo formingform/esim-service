@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import javax.servlet.http.HttpServletRequest;
+import java.sql.SQLException;
 
 @RestControllerAdvice
 @SuppressWarnings("unused")
@@ -21,6 +22,15 @@ public class GlobalExceptionHandler {
         BaseResp<Void> resp = new BaseResp<>();
         resp.setMsg(e.getMessage());
         resp.setCode(e.getErrorCode());
+        return resp;
+    }
+
+    @ExceptionHandler(SQLException.class)
+    public BaseResp<Void> handleSQLException(SQLException e) {
+        log.error("发生异常", e);
+        BaseResp<Void> resp = new BaseResp<>();
+        resp.setMsg("sql error");
+        resp.setCode(-1);
         return resp;
     }
 

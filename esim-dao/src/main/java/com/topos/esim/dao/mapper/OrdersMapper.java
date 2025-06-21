@@ -59,4 +59,6 @@ public interface OrdersMapper {
     Orders findBySettleTxHash(@Param("settleTxHash")String settleTxHash);
 
     Orders findByRefundTxHash(@Param("refundTxHash")String refundTxHash);
+
+    void batchUpdate4rechargeFail(@Param("rechargeFailOrderIdList")List<Long> rechargeFailOrderIdList);
 }

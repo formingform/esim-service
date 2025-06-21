@@ -14,16 +14,18 @@ CREATE TABLE `temp`
 -- 初始化商品临售价格(测试环境），商品价格=供应商价格+10%
 insert into temp (origin_variant_code, retail_price)
 select ep.origin_variant_code, round(ep.supply_price * 1.1, 2) as retail_price
-from esim_product ep;
+from esim_product ep
+where ep.off_shelve = 0;
 
 # merchant_id：预先生成的商户id
 -- 上架商户的商品
 TRUNCATE TABLE merchant_product;
 
-insert into merchant_product (merchant_id, product_id, product_type, retail_price, off_shelve)
-select 'eip3009_kHxy1m', em.id, 'esim', t.retail_price, false
+insert into merchant_product (merchant_id, product_code, product_type, retail_price, off_shelve)
+select 'eip3009_kHxy1m', em.product_code, 'esim', t.retail_price, false
 from esim_product em
 join temp t on em.origin_variant_code = t.origin_variant_code;
+
 
 
 --  删除临时库

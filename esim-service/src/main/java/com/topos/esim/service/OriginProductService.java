@@ -1,17 +1,15 @@
 package com.topos.esim.service;
 
 
-import cn.hutool.core.lang.UUID;
-import cn.hutool.core.util.HashUtil;
 import com.topos.esim.common.CurrencyConverter;
 import com.topos.esim.common.Hash;
 import com.topos.esim.common.SystemConfig;
 import com.topos.esim.dao.entity.*;
 import com.topos.esim.dao.mapper.*;
 import com.topos.esim.service.openapi.OpenApiService;
-import io.swagger.v3.oas.models.media.UUIDSchema;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -53,6 +51,8 @@ public class OriginProductService {
 
     @Resource
     private ProductService productService;
+    @Autowired
+    private EsimProductMapper esimProductMapper;
 
     @Transactional
     public void initData(){
@@ -127,11 +127,17 @@ public class OriginProductService {
             String websiteDescriptionUpperCase = websiteDescription.toUpperCase();
 
             boolean supportHotspotSharing = false;
-            if(StringUtils.containsAnyIgnoreCase(websiteDescription, "Hotspot sharing:support")){
+            if(StringUtils.containsAnyIgnoreCase(websiteDescription, "Hotspot sharing:support") || StringUtils.containsAnyIgnoreCase(websiteDescription, "支持热点分享")){
                 supportHotspotSharing = true;
             }
 
             throttledSpeed = StringUtils.substringBetween(websiteDescription, "throttled into ", " ");
+            if(StringUtils.isEmpty(throttledSpeed)){
+                throttledSpeed = StringUtils.substringBetween(websiteDescription, "之后降速为", "kbps");
+                if(StringUtils.isNotEmpty(throttledSpeed)){
+                    throttledSpeed = throttledSpeed + "kbps";
+                }
+            }
 
 
             String[] countryCodeList = countryCode.split(";");
@@ -139,6 +145,10 @@ public class OriginProductService {
 
 
 
+            /*if(originProduct.getProductCode().equalsIgnoreCase("2cb07243-3239-49c5-b1ca-be3a95e36cfa")){
+                log.debug("中文...");
+            }
+            */
 
             for(Country country : countryList){
                 ProductCountry productCountry = new ProductCountry();
@@ -147,6 +157,10 @@ public class OriginProductService {
                 productCountry.setCountryCode(country.getCountryCode());
                 productCountry.setCountryName(country.getCountryName());
                 productCountry.setHotspotSharing(supportHotspotSharing);
+
+                String provider = null;
+                String network = null;
+                String apn = null;
 
                 String eachCountryDesc = "";
                 String[] aliasList = country.getAlias().split(",");
@@ -162,47 +176,40 @@ public class OriginProductService {
                             eachCountryDesc = websiteDescription.substring(start, end);
 
 
-                            String provider = StringUtils.substringBetween(eachCountryDesc, "-", "，");
-                            if(StringUtils.isEmpty(provider)){
-                                provider = StringUtils.substringBetween(eachCountryDesc, "运营商为", "，");
-                            }
+                            provider = StringUtils.substringBetween(eachCountryDesc, "-", "，");
                             productCountry.setProvider(provider);
 
-                            String network = StringUtils.substringBetween(eachCountryDesc, "Network-", "，");
-                            if(StringUtils.isEmpty(network)){
-                                network = StringUtils.substringBetween(eachCountryDesc, "网络为", "，");
-                            }
+                            network = StringUtils.substringBetween(eachCountryDesc, "Network-", "，");
                             productCountry.setNetwork(network);
 
-                            String apn = StringUtils.substringAfter(eachCountryDesc, "APN-");
-                            if(StringUtils.isEmpty(apn)){
-                                apn = StringUtils.substringBetween(eachCountryDesc, "APN：", "，");
-                            }
+                            apn = StringUtils.substringAfter(eachCountryDesc, "APN-");
 
                             productCountry.setApn(apn);
 
-                            /*String[] dataGroup = eachCountryDesc.split("，");
-                            for(String data : dataGroup){
-                                String[] pair = data.split("-");
-                                if(pair.length != 2){
-                                    log.error("cannot parse origin product: {} websiteDescription: {}", originProduct.getProductCode(), websiteDescription);
-                                    continue;
-                                }
-                                if(pair[0].equalsIgnoreCase(alias)){
-                                    String provider = pair[1];
-                                    productCountry.setProvider(provider);
-                                }else if(pair[0].equalsIgnoreCase("Network")){
-                                    String network = pair[1];
-                                    productCountry.setNetwork(network);
-                                }else if(pair[0].equalsIgnoreCase("APN")) {
-                                    String apn = pair[1];
-                                    productCountry.setApn(apn);
-                                }
-                            }*/
                             break;
                         }
                     }
 
+                    start  = websiteDescriptionUpperCase.indexOf(alias.toUpperCase()+"运营商为");
+                    if(start > 0) {
+                        int end = websiteDescriptionUpperCase.indexOf("；", start);
+                        if (end > start) {
+                            //Taiwan (China)-Chunghwa，Network-4G/5G，APN-mobile.three.com.hk
+                            eachCountryDesc = websiteDescription.substring(start, end);
+
+                            provider =  StringUtils.substringBetween(eachCountryDesc, "运营商为", "，");
+
+                            productCountry.setProvider(provider);
+
+                            network =  StringUtils.substringBetween(eachCountryDesc, "网络为", "，");
+                            productCountry.setNetwork(network);
+
+                            apn = StringUtils.substringAfter(eachCountryDesc, "APN：");
+
+                            productCountry.setApn(apn);
+                            break;
+                        }
+                    }
                 }
 
                 productCountryList.add(productCountry);
@@ -215,10 +222,8 @@ public class OriginProductService {
             for (OriginVariant variant : originProduct.getVariants()) {
                 EsimProduct esimProduct = new EsimProduct();
 
-
                 esimProduct.setProductCode(Hash.MD5.checksum(variant.getVariantCode()));
                 //区域（国家名称）+ dataSize + days + PlanType
-
 
                 esimProduct.setSupplierId(systemConfig.getSupplierId());
                 esimProduct.setOriginProductCode(originProduct.getProductCode());
@@ -229,7 +234,7 @@ public class OriginProductService {
                 esimProduct.setPlanType(planType);
                 esimProduct.setDataSize(dataSize);
                 esimProduct.setMcc(mcc);
-
+                esimProduct.setOffShelve(originProduct.getOffShelve());
 
 
                 originProduct.setOffShelve(originProduct.getOffShelve());
@@ -239,18 +244,25 @@ public class OriginProductService {
                     if ("billing_period".equals(originVariantAttribute.getCode())) {
                         esimProduct.setDays(Integer.parseInt(originVariantAttribute.getValue()));
                     }
-
                 }
 
                 originVariantAttributeList.addAll(variant.getVariantAttributes());
 
                 //解析后的商品
-                esimProduct.setProductName(StringUtils.substringBefore(variant.getVariantName(), "-") + " " + dataSize + " " + esimProduct.getDays() + " " + planType);
+                String customProductName = variant.getVariantName();
+                if(StringUtils.indexOf(variant.getVariantName(), "-")>0){
+                    customProductName = StringUtils.substringBefore(variant.getVariantName(), "-");
+                }else if(StringUtils.indexOf(variant.getVariantName(), " ")>0){
+                    customProductName = StringUtils.substringBefore(variant.getVariantName(), " ");
+                }
+
+                esimProduct.setProductName(customProductName + " " + dataSize + " " + esimProduct.getDays() + " " + planType);
                 //esimProduct.setProductCountryList(productCountryList);
                 esimProductList.add(esimProduct);
             }
             originVariantList.addAll(originProduct.getVariants());
         }
+
         if(!originProductAttributeList.isEmpty()){
             originProductMapper.saveBatch(originProductList);
         }
@@ -313,9 +325,23 @@ public class OriginProductService {
     }
 
 
-    public void saveVariantPrice(List<OriginVariantPrice> originVariantPriceList) {
+    @Transactional
+    public void updateVariantPrice(List<OriginVariantPrice> originVariantPriceList) {
         if(!originVariantPriceList.isEmpty()){
-            originVariantMapper.saveVariantPrice(originVariantPriceList);
+            List<EsimProduct> esimProductList = new ArrayList<>();
+
+            for(OriginVariantPrice originVariantPrice : originVariantPriceList){
+                EsimProduct esimProduct = new EsimProduct();
+                //产品编码(实际山是变体编码)
+                esimProduct.setProductCode(Hash.MD5.checksum(originVariantPrice.getProductCode()));
+                esimProduct.setSupplyPrice(originVariantPrice.getPrice());
+                esimProduct.setCurrency(originVariantPrice.getCurrency());
+
+                esimProductList.add(esimProduct);
+            }
+            originVariantMapper.updateVariantSupplyPrice(originVariantPriceList);
+            esimProductMapper.updateSupplyPrice(esimProductList);
+
         }
 
     }

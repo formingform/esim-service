@@ -1,0 +1,96 @@
+#服务器配置
+server:
+  port: 40010
+  tomcat:
+    max-connections: 20000
+    threads:
+      max: 2000
+      min-spare: 800
+  servlet:
+    context-path: /esim-topup-service
+    encoding:
+      charset: UTF-8
+      force-response: true
+
+# 是否提供API DOC文档访问
+swagger3:
+  enable: true
+
+# 数据库等密码的加密，加密用的缺省密码是：123456
+jasypt:
+  encryptor:
+    password: ${JASYPT_ENCRYPTOR_PASSWORD:123456}
+
+
+mysql:
+  username: polardbroot
+  password: ENC(clJkpql5DMdKfII32280FFg+/3XEKqKJ)
+  url: jdbc:mysql://al-n9e6z7o3zd1vpbdk4.rwlb.rds.aliyuncs.com:3306/esim_topup?useSSL=false&useServerPrepStmts=true&rewriteBatchedStatements=true&allowMultiQueries=true&useUnicode=true&characterEncoding=UTF-8
+
+
+
+# kms配置
+kms:
+  config:
+    access_key_id: "3a3a239779024ff8bb961962820e5151"
+    access_key_secret: "Ki86pRHpdjnjTyoIfQIjCwXLeji9pV0WMfyfNPPNBK8="
+    # kms host
+    host: http://10.2.8.108:8080
+    # KMS签名接口地址
+    sign_path: /api/v1/keys/{key_id}/sign
+
+
+# 系统参数配置
+system:
+  config:
+    # 网络ID，是NETWORK表中主键，注意和初始化SQL脚本中一致。一般不用修改
+    network_id: 1
+
+    # 随机EOA账户地址，用户发送某些只能有EOA地址发起的CALL调用
+    temp_eoa_address: 0x463118eb1d62eb3ef6382e7958d497b89735cdff
+
+    # 供应商ID，需要在Supplier表中存在的。目前只有1个：OpenAPI。
+    supplier_id: 1
+
+    # 供应商的产品类型。目前只支持：esim
+    supplier_product_type:
+      - esim
+
+    # 充值合约结算时，token的收款人，
+    order_settle_recipient: "0xd4ca549fcdd2430c0c93134cd0d7cd8424fa7e05"
+
+    # 充值订单下单后，订单结算有效期(24小时），单位：秒。
+    order_settle_expire_in_seconds: 86400
+
+    # EIP 3009方法签名，一般不需要修改
+    receive_with_authorization_type_hash: "0xd099cc98ef71107a616c4f0f941f04c322d8e254fe26b3c6668db87aae413de8"
+
+    # 系统数据库中敏感信息加密时的DES密码
+    des_password: ${DES_PASSWORD:12345678}
+
+
+#日志配置
+logging:
+  #日志级别
+  level:
+    root: warn
+    org.springframework: warn
+    com.topos.esim: debug
+    com:
+      alibaba:
+        fastjson2: trace
+  file:
+    name: ./logs/esim.log
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} | %-5level | %thread | %logger{50}[%L] | %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} | %-5level | %thread | trace-id[%X{requestId}] | %logger{50}[%L] | %msg%n"
+  logback:
+    rollingpolicy:
+      # 日志文件大小上限，达到该上限后，会自动压缩
+      max-file-size: 200MB
+      # 日志归档的文件名，日志文件达到一定大小之后，自动进行压缩归档
+      file-name-pattern: ./logs/esim-${spring.profiles.active}-%d{yyyy-MM-dd}-%i.log.gz
+      # 日志文件保存的天数
+      max-history: 30
+      # 是否在应用启动时进行归档管理
+      clean-history-on-start: true

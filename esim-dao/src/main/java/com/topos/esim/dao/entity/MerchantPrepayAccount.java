@@ -22,7 +22,7 @@ public class MerchantPrepayAccount {
     /**
      * token.id
      */
-    private Long tokenId;
+    private Integer tokenId;
 
     /**
      * token.id

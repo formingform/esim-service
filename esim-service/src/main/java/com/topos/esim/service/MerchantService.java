@@ -1,6 +1,7 @@
 package com.topos.esim.service;
 
 import com.topos.esim.common.AbiUtils;
+import com.topos.esim.common.CipherUtils;
 import com.topos.esim.common.SystemConfig;
 import com.topos.esim.common.config.KmsConfig;
 import com.topos.esim.common.enums.PayCurrency;
@@ -13,9 +14,13 @@ import com.topos.esim.service.chain.util.Web3jClient;
 import com.topos.esim.service.kms.KmsResponse;
 import com.topos.esim.service.kms.KmsService;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVParser;
+import org.apache.commons.csv.CSVRecord;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.web3j.abi.TypeDecoder;
 import org.web3j.abi.datatypes.Address;
 import org.web3j.abi.datatypes.Utf8String;
@@ -27,14 +32,16 @@ import org.web3j.crypto.Sign;
 import org.web3j.utils.Numeric;
 
 import javax.annotation.Resource;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Positive;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 @Slf4j
@@ -120,7 +127,7 @@ public class MerchantService {
 
     private void loadMerchantProductDetail(MerchantProduct merchantProduct){
         if(merchantProduct!=null){
-            EsimProduct esimProduct = productService.findEsimProductByProductId(merchantProduct.getProductId());
+            EsimProduct esimProduct = productService.findEsimProductByProductCode(merchantProduct.getProductCode());
             if(esimProduct!=null){
                 List<ProductCountry> productCountryList = productService.listProductCountryByOriginProductCode(esimProduct.getOriginProductCode());
 
@@ -380,5 +387,118 @@ public class MerchantService {
         }
     }
 
+    @Transactional
+    public void initMerchant(String merchantId, String merchantName, String email, String phone, String description) {
 
+        if(this.findMerchantKeyByMerchantId(merchantId) != null) {
+            throw new BizException("merchant already exists");
+        }
+
+
+        Merchant merchant = new Merchant();
+        merchant.setMerchantId(merchantId);
+        merchant.setMerchantName(merchantName);
+        merchant.setEmail(email);
+        merchant.setPhone(phone);
+        merchant.setDescription(description);
+        merchant.setEnable(true);
+        merchantMapper.insert(merchant);
+
+    }
+
+
+    @Transactional
+    public void setMerchantKey(String merchantId, String merchantPublicKey, String esimPrivateKey)  {
+        if(this.findMerchantKeyByMerchantId(merchantId) != null) {
+            throw new BizException("merchant key already exists");
+        }
+        MerchantKey merchantKey = new MerchantKey();
+        merchantKey.setMerchantId(merchantId);
+        merchantKey.setMerchantPublicKey(merchantPublicKey);
+        merchantKey.setEsimPrivateKey(esimPrivateKey);
+
+        merchantKeyMapper.insert(merchantKey);
+
+    }
+
+    @Transactional
+    public void setMerchantPrepayAccount(List<MerchantPrepayAccount> merchantPrepayAccountList) {
+        for(MerchantPrepayAccount merchantPrepayAccount : merchantPrepayAccountList) {
+            this.setMerchantPrepayAccount(merchantPrepayAccount);
+        }
+    }
+    @Transactional
+    public void setMerchantPrepayAccount(MerchantPrepayAccount merchantPrepayAccount) {
+        MerchantPrepayAccount prepayAccount = merchantPrepayAccountMapper.findMerchantPrepayAccountByTokenId(merchantPrepayAccount.getMerchantId(), merchantPrepayAccount.getTokenId());
+
+        if(prepayAccount!=null){
+            throw new BizException("token prepay account already exists");
+        }
+
+        merchantPrepayAccountMapper.insert(merchantPrepayAccount);
+    }
+
+    @Transactional
+    public void putOnMerchantProduct(MultipartFile file) {
+        if (file.isEmpty()) {
+            throw new BizException("file cannot empty");
+        }
+
+        BufferedReader reader = null;
+        try {
+            reader = new BufferedReader(new InputStreamReader(file.getInputStream()));
+        } catch (IOException e) {
+            throw new BizException("read uploaded file error");
+        }
+        Iterable<CSVRecord> records = null;
+        try {
+            records = CSVFormat.RFC4180.builder()
+                        .setHeader()    //Header auto detection
+                        .setSkipHeaderRecord(true)
+                        .get()          //.build()
+                        .parse(reader);
+        } catch (IOException e) {
+            throw new BizException("parse uploaded file error");
+        }
+
+        String firstMerchantId = null;
+
+        List<MerchantProduct> merchantProductList = new ArrayList<>();
+        for (CSVRecord record : records) {
+            String merchantId = record.get("merchant id");
+            String productCode = record.get("product code");
+            String retailPrice = record.get("retail price");
+            String offShelve = record.get("off shelve");
+
+            if(StringUtils.isAllEmpty(merchantId,productCode,retailPrice,offShelve)){
+                break;
+            }
+            if(firstMerchantId==null){
+                firstMerchantId = merchantId;
+            }
+            if(!StringUtils.equalsIgnoreCase(firstMerchantId,merchantId)){
+                log.error("一次上架只能为一个商户服务");
+                throw new BizException("一次上架只能为一个商户服务");
+            }
+
+            log.debug("read from CSV file, merchantId:{}, productCode:{}, retailPrice:{}, offShelve:{}", merchantId, productCode, retailPrice, offShelve);
+
+            MerchantProduct merchantProduct = new MerchantProduct();
+            merchantProduct.setMerchantId(merchantId);
+            merchantProduct.setProductCode(productCode);
+            merchantProduct.setProductType("esim");
+            merchantProduct.setRetailPrice(new BigDecimal(retailPrice));
+            merchantProduct.setOffShelve(offShelve.equalsIgnoreCase("true") || offShelve.equals("1"));
+            merchantProductList.add(merchantProduct);
+        }
+
+        this.putOnMerchantProduct(firstMerchantId, merchantProductList);
+    }
+
+
+    @Transactional
+    public void putOnMerchantProduct(String merchantId, List<MerchantProduct> merchantProductList) {
+        merchantProductMapper.updateOffShelveByMerchantId(merchantId, true);
+        merchantProductMapper.putOnMerchantProduct(merchantProductList);
+    }
 }

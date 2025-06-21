@@ -36,7 +36,7 @@ public class CipherUtils {
      *
      * @return 返回包含公私钥的map
      */
-    public static Map<String, String> generateKey() {
+    public static Map<String, String> generateKey(String seed) {
         KeyPairGenerator keygen;
         try {
             keygen = KeyPairGenerator.getInstance(RSA_KEY_ALGORITHM);
@@ -45,7 +45,9 @@ public class CipherUtils {
         }
 
         //初始化密钥生成器
-        keygen.initialize(KEY_SIZE, new SecureRandom());
+        SecureRandom secureRandom = new SecureRandom();
+        secureRandom.setSeed(seed.getBytes(StandardCharsets.UTF_8));
+        keygen.initialize(KEY_SIZE, secureRandom    );
         KeyPair keyPair = keygen.genKeyPair();
         //获取公钥并转成base64编码
         byte[] pub_key = keyPair.getPublic().getEncoded();
@@ -56,12 +58,9 @@ public class CipherUtils {
 
         //创建一个Map返回结果
         Map<String, String> keyPairMap = new HashMap<>();
-        keyPairMap.put("publicKeyStr", publicKeyStr);
-        keyPairMap.put("privateKeyStr", privateKeyStr);
+        keyPairMap.put("publicKey", publicKeyStr);
+        keyPairMap.put("privateKey", privateKeyStr);
 
-
-        System.out.println("publicKeyStr:" + publicKeyStr);
-        System.out.println("privateKeyStr:" + privateKeyStr);
 
         return keyPairMap;
     }

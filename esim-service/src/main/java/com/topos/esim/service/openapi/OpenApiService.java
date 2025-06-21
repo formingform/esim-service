@@ -174,7 +174,9 @@ public class OpenApiService {
 
 
     public List<com.topos.esim.service.openapi.response.SaleOrder> getSaleOrderStatus(GetSaleOrderStatusRequest request) {
+
         Supplier supplier = supplierService.checkBySupplierId(systemConfig.getSupplierId());
+
         String url = supplier.getAccessUrl() + "get_sale_order_status";
 
         HttpEntity<GetSaleOrderStatusRequest> httpEntity = new HttpEntity<GetSaleOrderStatusRequest>(request, buildHttpHeaders(request, supplier.getAccessId(), supplier.getAccessKey()));

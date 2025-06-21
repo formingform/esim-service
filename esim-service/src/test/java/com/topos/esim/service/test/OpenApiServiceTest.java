@@ -16,10 +16,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @SpringBootTest(classes = TestApplication.class, value = "spring.profiles.active=test")
 public class OpenApiServiceTest {
@@ -126,12 +124,15 @@ public class OpenApiServiceTest {
     public void test_get_sale_order_status() {
 
         GetSaleOrderStatusRequest request = new GetSaleOrderStatusRequest();
-        request.setCustomer_order_ref(Arrays.asList("11"));
+        request.setCustomer_order_ref( List.of( "10059", "912313812312"));
 
-        List<SaleOrder> response =  openApiService.getSaleOrderStatus(request);
 
+
+        List<com.topos.esim.service.openapi.response.SaleOrder> saleOrderList = openApiService.getSaleOrderStatus(request);
+
+        List<String> responsedOrderIdList = saleOrderList.stream().map(order -> String.valueOf(order.getCustomer_order_ref())).collect(Collectors.toList());
         //product total count:879
-        System.out.println("get_sale_order_status response:" + JSON.toJSONString(response));
+        System.out.println("get_sale_order_status response:" + JSON.toJSONString(responsedOrderIdList));
     }
 
 

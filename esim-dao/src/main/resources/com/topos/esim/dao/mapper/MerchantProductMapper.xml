@@ -7,14 +7,14 @@
     <resultMap id="BaseResultMap" type="com.topos.esim.dao.entity.MerchantProduct">
             <id property="id" column="id" />
             <result property="merchantId" column="merchant_id" />
-            <result property="productId" column="product_id" />
+            <result property="productCode" column="product_code" />
             <result property="productType" column="product_type" />
             <result property="retailPrice" column="retail_price" />
             <result property="offShelve" column="off_shelve" />
     </resultMap>
 
     <sql id="Base_Column_List">
-        id,merchant_id,product_id,product_type,retail_price,off_shelve
+        id,merchant_id,product_code,product_type,retail_price,off_shelve
     </sql>
 
     <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
@@ -26,12 +26,12 @@
     <select id="findMerchantProductByMerchantIdAndProductCode" resultMap="BaseResultMap">
         select mp.*
         from merchant_product mp
-        join esim_product ep on mp.merchant_id = #{merchantId}  and mp.product_id = ep.id and mp.off_shelve = false and ep.product_code =  #{productCode} and ep.off_shelve = false
+        join esim_product ep on mp.merchant_id = #{merchantId}  and mp.product_code = ep.product_code and mp.off_shelve = false and ep.product_code =  #{productCode} and ep.off_shelve = false
     </select>
     <select id="listMerchantProductByMerchantId" resultMap="BaseResultMap">
         select mp.*
         from merchant_product mp
-        join esim_product ep on mp.merchant_id = #{merchantId}  and mp.product_id = ep.id and mp.off_shelve = false and ep.off_shelve = false
+        join esim_product ep on mp.merchant_id = #{merchantId}  and mp.product_code = ep.product_code and mp.off_shelve = false and ep.off_shelve = false
         <if test="countryCode != null">
             join product_country pc on ep.origin_product_code = pc.origin_product_code and pc.country_code = #{countryCode}
         </if>
@@ -41,7 +41,7 @@
     <select id="listMerchantProductByMerchantIdCount" resultType="java.lang.Integer">
         select count(1)
         from merchant_product mp
-        join esim_product ep on mp.merchant_id = #{merchantId}  and mp.product_id = ep.id and mp.off_shelve = false and ep.off_shelve = false
+        join esim_product ep on mp.merchant_id = #{merchantId}  and mp.product_code = ep.product_code and mp.off_shelve = false and ep.off_shelve = false
         <if test="countryCode != null">
             join product_country pc on ep.origin_product_code = pc.origin_product_code and pc.country_code = #{countryCode}
         </if>
@@ -50,7 +50,7 @@
     <select id="listMerchantProductSummaryByMerchantId" resultType="java.util.Map">
         select pc.country_code, count(mp.id) as product_count
         from merchant_product mp
-         join esim_product ep on mp.merchant_id = #{merchantId} and mp.product_id = ep.id and mp.off_shelve = false and ep.off_shelve = false
+         join esim_product ep on mp.merchant_id = #{merchantId} and mp.product_code = ep.product_code and mp.off_shelve = false and ep.off_shelve = false
          join product_country pc on ep.origin_product_code = pc.origin_product_code
         group by pc.country_code
         order by pc.country_code
@@ -63,15 +63,15 @@
     </delete>
     <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.MerchantProduct" useGeneratedKeys="true">
         insert into merchant_product
-        ( id,merchant_id,product_id,product_type,retail_price,off_shelve)
-        values (#{id},#{merchantId},#{productId},#{productType},#{retailPrice},#{offShelve})
+        ( id,merchant_id,product_code,product_type,retail_price,off_shelve)
+        values (#{id},#{merchantId},#{productCode},#{productType},#{retailPrice},#{offShelve})
     </insert>
     <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.MerchantProduct" useGeneratedKeys="true">
         insert into merchant_product
         <trim prefix="(" suffix=")" suffixOverrides=",">
                 <if test="id != null">id,</if>
                 <if test="merchantId != null">merchant_id,</if>
-                <if test="productId != null">product_id,</if>
+                <if test="productCode != null">product_code,</if>
                 <if test="productType != null">product_type,</if>
                 <if test="retailPrice != null">retail_price,</if>
                 <if test="offShelve != null">off_shelve,</if>
@@ -79,7 +79,7 @@
         <trim prefix="values (" suffix=")" suffixOverrides=",">
                 <if test="id != null">#{id},</if>
                 <if test="merchantId != null">#{merchantId},</if>
-                <if test="productId != null">#{productId},</if>
+                <if test="productCode != null">#{productCode},</if>
                 <if test="productType != null">#{productType},</if>
                 <if test="retailPrice != null">#{retailPrice},</if>
                 <if test="offShelve != null">#{offShelve},</if>
@@ -91,8 +91,8 @@
                 <if test="merchantId != null">
                     merchant_id = #{merchantId},
                 </if>
-                <if test="productId != null">
-                    product_id = #{productId},
+                <if test="productCode != null">
+                    product_code = #{productCode},
                 </if>
                 <if test="productType != null">
                     product_type = #{productType},
@@ -110,10 +110,29 @@
         update merchant_product
         set 
             merchant_id =  #{merchantId},
-            product_id =  #{productId},
+            product_code =  #{productCode},
             product_type =  #{productType},
             retail_price =  #{retailPrice},
             off_shelve =  #{offShelve}
         where   id = #{id} 
+    </update>
+    <update id="putOnMerchantProduct">
+        <if test="merchantProductList !=null and merchantProductList.size()>0">
+            insert into merchant_product
+            ( merchant_id,product_code,product_type,retail_price,off_shelve)
+            values
+            <foreach collection="merchantProductList" item="item" separator=",">
+                (#{item.merchantId},#{item.productCode},#{item.productType},#{item.retailPrice},#{item.offShelve})
+            </foreach>
+            ON DUPLICATE KEY UPDATE
+            retail_price = VALUES(retail_price),
+            off_shelve = VALUES(off_shelve)
+        </if>
+
+    </update>
+    <update id="updateOffShelveByMerchantId">
+        update merchant_product
+        set off_shelve = #{offShelve}
+        where merchant_id = #{merchantId}
     </update>
 </mapper>

@@ -32,4 +32,8 @@ public interface MerchantProductMapper {
     int listMerchantProductByMerchantIdCount(@Param("merchantId")String merchantId, @Param("countryCode")String countryCode);
 
     List<Map<String, Object>> listMerchantProductSummaryByMerchantId(@Param("merchantId") String merchantId);
+
+    void putOnMerchantProduct(@Param("merchantProductList")List<MerchantProduct> merchantProductList);
+
+    void updateOffShelveByMerchantId(@Param("merchantId")String merchantId,@Param("offShelve") boolean offShelve);
 }

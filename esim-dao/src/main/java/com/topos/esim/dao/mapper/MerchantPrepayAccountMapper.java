@@ -25,4 +25,6 @@ public interface MerchantPrepayAccountMapper {
     int updateByPrimaryKey(MerchantPrepayAccount record);
 
     MerchantPrepayAccount findMerchantPrepayAccount(@Param("merchantId") String merchantId, @Param("networkId") int networkId, @Param("payCurrency")PayCurrency payCurrency);
+
+    MerchantPrepayAccount findMerchantPrepayAccountByTokenId(@Param("merchantId") String merchantId, @Param("tokenId") int tokenId);
 }

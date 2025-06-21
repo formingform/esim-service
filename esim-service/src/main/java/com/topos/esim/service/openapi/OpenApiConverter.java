@@ -1,4 +1,4 @@
-package com.topos.esim.api.utils;
+package com.topos.esim.service.openapi;
 
 import com.topos.esim.dao.entity.Orders;
 import com.topos.esim.dao.entity.OrderQrcode;
@@ -11,6 +11,7 @@ import java.util.Map;
 
 public class OpenApiConverter {
 
+    //返回有明确状态的订单，以及成功的二维码
     public static Pair<List<Orders>, List<OrderQrcode>> convertSaleOrder(List<com.topos.esim.service.openapi.response.SaleOrder> saleOrderList){
         List<Orders> updateOrderList = new ArrayList<Orders>();
         List<OrderQrcode> orderQrcodeList = new ArrayList<OrderQrcode>();

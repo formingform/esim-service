@@ -81,7 +81,7 @@ public class EsimProduct  {
     /**
      * 产品下架, 从origin_product来。为true时表示不再售卖此产品
      */
-    private Integer offShelve;
+    private Boolean offShelve;
 
     /**
      * 创建时间

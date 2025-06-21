@@ -662,8 +662,8 @@ OrderStatus
 | merchantOrderRef  | string | 必须   | 商户的订单编号                                                                                                                                        |
 | status       | string | 必须   | 订单状态：    <br/>PROCESSING：处理中  <br/>FAILED_PAY_FAILED：失败（支付失败，无需退款） <br/>FAILED_REFUNDING：失败（退款中） <br/>FAILED_REFUNDED：失败（完成退款） <br/>SUCCESS：成功 |
 | description  | string | 可选   | 描述...                                                                                                                                          |
-| createTime   | string | 可选   | 订单创建时间（0时区），yyyy-MM-dd'T'HH:mm:ss                                                                                                                                   |
-| finishTime   | string | 可选   | 订单结束时间（0时区），yyyy-MM-dd'T'HH:mm:ss， 当status = FAILED_PAY_FAILED / SUCCESS / FAILED_REFUNDED 时订单结束，才有此值                                          |
+| createTime   | string | 可选   | 订单创建时间（0时区），yyyy-MM-dd HH:mm:ss                                                                                                                                   |
+| finishTime   | string | 可选   | 订单结束时间（0时区），yyyy-MM-dd HH:mm:ss， 当status = FAILED_PAY_FAILED / SUCCESS / FAILED_REFUNDED 时订单结束，才有此值                                          |
 | createTxHash | string | 可选   | 链上转账交易hash                                                                                                                                     |
 | refundTxHash | string | 可选   | 链上退款交易hash                                                                                                                                     |
 | qrcode       | QrCode | 可选   | status=SUCCESS时， 订单中ESIM卡的二维码JSON对象                                                                                                            |
@@ -673,7 +673,7 @@ QrCode
 | 属性名称          | 属性类型   | 是否必须 | 说明                                                                                |
 |:------------- |:------ |:-----|:----------------------------------------------------------------------------------|
 | qrcodeContent | string | 必须   | esim卡激活信息，如：LPA:1$SECSMSMINIAPP.EASTCOMPEACE.COM$5C330855515E4E71912FCBBA7ECFF852 |
-| validTime     | string | 可选   | 激活信息的有效期（0时区）如："2025-04-13 16:42:01"                                              |
+| validTime     | string | 可选   | 激活信息的有效期（0时区）,如果没有表示没有限制。yyyy-MM-dd HH:mm:ss 如："2025-04-13 16:42:01"              |
 
 - 响应示例：
   
@@ -722,15 +722,15 @@ QrCode
 
 PlanStatus
 
-| 属性名称         | 属性类型   | 是否必须 | 说明                                                                                    |
-|:------------ |:------ |:---- |:--------------------------------------------------------------------------------------|
-| merchantOrderRef  | string | 必须   | 商户的订单编号                                                                               |
-| planState    | string | 必须   | 套餐状态: waiting-待就绪， no_active-待激活， actived-已激活， stoped-已关闭                             |
-| activeTime   | string | 必须   | 激活时间（0时区）, example: 2024-08-01 12:00:00                                               |
-| expiryTime   | string | 必须   | 关闭时间（0时区）. 如果套餐还未关闭, 此字段值为预计关闭时间， 如果套餐已经关闭， 此字段值为实际关闭时间， example: 2024-08-31 12:00:00 |
-| dataSize     | string | 必须   | 总流量(MB)，example: 1024                                                                 |
-| usedSize     | string | 必须   | 已用流量                                                                                  |
-| leftoverSize | string | 必须   | 剩余流量                                                                                  |
+| 属性名称         | 属性类型   | 是否必须 | 说明                                                                                                        |
+|:------------ |:------ |:-----|:----------------------------------------------------------------------------------------------------------|
+| merchantOrderRef  | string | 必须   | 商户的订单编号                                                                                                   |
+| planState    | string | 必须   | 套餐状态: waiting-待就绪， no_active-待激活， actived-已激活， stoped-已关闭                                                 |
+| activeTime   | string | 可选   | 激活时间（0时区）, yyyy-MM-dd HH:mm:ss example: 2024-08-01 12:00:00，                                              |
+| expiryTime   | string | 可选   | 关闭时间（0时区）. yyyy-MM-dd HH:mm:ss 如果套餐还未关闭, 此字段值为预计关闭时间， 如果套餐已经关闭， 此字段值为实际关闭时间， example: 2024-08-31 12:00:00 |
+| dataSize     | string | 必须   | 总流量(MB)，example: 1024                                                                                     |
+| usedSize     | string | 可选   | 已用流量                                                                                                      |
+| leftoverSize | string | 可选   | 剩余流量                                                                                                      |
 
 - 响应示例：
   
@@ -835,23 +835,23 @@ Balance
 
 OrderStatus
 
-| 属性名称         | 属性类型   | 是否必须 | 说明                                                                                                                                                                                                                                                  |
-|:-------------|:------ |:---- |:----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| merchantOrderRef  | string | 必须   | 商户的订单编号                                                                                                                                                                                                                                            |
-| status       | string | 必须   | 订单状态：  <br/>PROCESSING：处理中  <br/>FAILED_PAY_FAILED：失败（支付失败，无需退款） <br/>FAILED_REFUNDING：失败（退款中） <br/>FAILED_REFUNDED：失败（完成退款） <br/>SUCCESS：成功  |
-| description  | string | 可选   | 描述...                                                                                                                                                                                                                                               |
-| createTime   | string | 可选   | 订单创建时间（0时区）                                                                                                                                                                                                                                         |
-| finishTime   | string | 可选   | 订单结束时间（0时区），当status = FAILED_PAY_FAILED / SUCCESS / FAILED_REFUNDED 时订单结束，才有此值                                                                                                                                                                                  |
-| createTxHash | string | 可选   | 链上转账交易hash                                                                                                                                                                                                                                          |
-| refundTxHash | string | 可选   | 链上退款交易hash                                                                                                                                                                                                                                          |
-| qrcode       | QrCode | 可选   | status=SUCCESS时， 订单中ESIM卡的二维码JSON对象                                                                                                                                                                                                                 |
+| 属性名称         | 属性类型   | 是否必须 | 说明                                                                                                                                                                  |
+|:-------------|:------ |:---- |:--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| merchantOrderRef  | string | 必须   | 商户的订单编号                                                                                                                                                             |
+| status       | string | 必须   | 订单状态：  <br/>PROCESSING：处理中  <br/>FAILED_PAY_FAILED：失败（支付失败，无需退款） <br/>FAILED_REFUNDING：失败（退款中） <br/>FAILED_REFUNDED：失败（完成退款） <br/>SUCCESS：成功                        |
+| description  | string | 可选   | 描述...                                                                                                                                                               |
+| createTime   | string | 可选   | 订单创建时间（0时区），yyyy-MM-dd HH:mm:ss                                                                                                                                                           |
+| finishTime   | string | 可选   | 订单结束时间（0时区），yyyy-MM-dd HH:mm:ss，当status = FAILED_PAY_FAILED / SUCCESS / FAILED_REFUNDED 时订单结束，才有此值                                                              |
+| createTxHash | string | 可选   | 链上转账交易hash                                                                                                                                                          |
+| refundTxHash | string | 可选   | 链上退款交易hash                                                                                                                                                          |
+| qrcode       | QrCode | 可选   | status=SUCCESS时， 订单中ESIM卡的二维码JSON对象                                                                                                                                 |
 
 QrCode
 
 | 属性名称          | 属性类型   | 是否必须 | 说明                                                                                |
 |:------------- |:------ |:---- |:----------------------------------------------------------------------------------|
 | qrcodeContent | string | 必须   | esim卡激活信息，如：LPA:1$SECSMSMINIAPP.EASTCOMPEACE.COM$5C330855515E4E71912FCBBA7ECFF852 |
-| validTime     | string | 必须   | 激活信息的有效期（0时区），如："2025-04-13 16:42:01"                                             |
+| validTime     | string | 必须   | 激活信息的有效期（0时区），yyyy-MM-dd HH:mm:ss，如："2025-04-13 16:42:01"                         |
 
 - 请求参数示例：
 

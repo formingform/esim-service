@@ -16,7 +16,7 @@
     </resultMap>
 
     <sql id="Base_Column_List">
-        merchant_id,merchant_name,enable,description,create_time,update_time
+        merchant_id,merchant_name,enable,email,phone,description,create_time,update_time
     </sql>
 
     <select id="selectByPrimaryKey" parameterType="java.lang.String" resultMap="BaseResultMap">
@@ -33,7 +33,7 @@
     <insert id="insert" keyColumn="merchant_id" keyProperty="merchantId" parameterType="com.topos.esim.dao.entity.Merchant" useGeneratedKeys="true">
         insert into merchant
         ( merchant_id,merchant_name,enable,description,email,phone,create_time,update_time)
-        values (#{merchantId},#{merchantName},#{enable},#{description},#{createTime},#{updateTime})
+        values (#{merchantId},#{merchantName},#{enable},#{description},#{email},#{phone},#{createTime},#{updateTime})
     </insert>
     <insert id="insertSelective" keyColumn="merchant_id" keyProperty="merchantId" parameterType="com.topos.esim.dao.entity.Merchant" useGeneratedKeys="true">
         insert into merchant

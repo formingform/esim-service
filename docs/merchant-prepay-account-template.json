@@ -1,0 +1,13 @@
+[{
+  "kmsKeyId": "string",
+  "merchantId": "string",
+  "prepayAddress": "string",
+  "tokenId": 1
+},
+  {
+    "kmsKeyId": "string",
+    "merchantId": "string",
+    "prepayAddress": "string",
+    "tokenId": 2
+  }
+]

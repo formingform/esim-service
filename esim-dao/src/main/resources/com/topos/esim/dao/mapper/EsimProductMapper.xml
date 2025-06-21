@@ -35,6 +35,18 @@
         from esim_product
         where  id = #{id} 
     </select>
+    <select id="findEsimProductByProductCode" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from esim_product
+        where  product_code = #{productCode}
+    </select>
+    <select id="listByOffShelve" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from esim_product
+        where  off_shelve = #{offShelve}
+    </select>
 
     <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
         delete from esim_product
@@ -88,9 +100,11 @@
                 <if test="updateTime != null">#{updateTime},</if>
         </trim>
     </insert>
-    <insert id="insertBatchIgnore">
+    <insert id="saveBatch">
         <if test="esimProductList !=null and esimProductList.size()>0">
-        insert ignore into esim_product
+        update esim_product set off_shelve = true;
+
+        insert into esim_product
         ( id,product_code,supplier_id,origin_product_code,origin_variant_code,product_name,supply_price,
           currency,days,plan_type,data_size,mcc,
           throttled_speed,off_shelve,create_time,update_time)
@@ -100,6 +114,19 @@
                 #{item.currency},#{item.days},#{item.planType},#{item.dataSize},#{item.mcc},
                 #{item.throttledSpeed},#{item.offShelve},#{item.createTime},#{item.updateTime})
             </foreach>
+            ON DUPLICATE KEY UPDATE
+            supplier_id = VALUES(supplier_id),
+            origin_product_code = VALUES(origin_product_code),
+            origin_variant_code = VALUES(origin_variant_code),
+            product_name = VALUES(product_name),
+            supply_price = VALUES(supply_price),
+            currency = VALUES(currency),
+            days = VALUES(days),
+            plan_type = VALUES(plan_type),
+            data_size = VALUES(data_size),
+            mcc = VALUES(mcc),
+            throttled_speed = VALUES(throttled_speed),
+            off_shelve = VALUES(off_shelve)
         </if>
     </insert>
 
@@ -174,5 +201,17 @@
             create_time =  #{createTime},
             update_time =  #{updateTime}
         where   id = #{id} 
+    </update>
+    <update id="updateSupplyPrice">
+        <if test="esimProductList !=null and esimProductList.size()>0">
+            <foreach collection="esimProductList" item="item" index="index" open="" close="" separator=";">
+                update esim_product
+                <set>
+                    supply_price = ${item.supplyPrice},
+                    currency = ${item.currency}
+                </set>
+                where product_code = ${item.productCode}
+            </foreach>
+        </if>
     </update>
 </mapper>

@@ -26,5 +26,12 @@ public interface EsimProductMapper {
     int updateByPrimaryKey(EsimProduct record);
 
 
-    void insertBatchIgnore(@Param("esimProductList")List<EsimProduct> esimProductList);
+    void saveBatch(@Param("esimProductList")List<EsimProduct> esimProductList);
+
+    EsimProduct findEsimProductByProductCode(@Param("productCode")String productCode);
+
+    void updateSupplyPrice(@Param("esimProductList")List<EsimProduct> esimProductList);
+
+
+    List<EsimProduct> listByOffShelve(@Param("offShelve")boolean offShelve);
 }

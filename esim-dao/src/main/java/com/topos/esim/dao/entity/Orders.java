@@ -33,9 +33,9 @@ public class Orders {
     private String fromAccount;
 
     /**
-     * esim_product.id
+     * esim_product.product_code
      */
-    private Long productId;
+    private String productCode;
 
     /**
      * 商品类别, 固定esim。

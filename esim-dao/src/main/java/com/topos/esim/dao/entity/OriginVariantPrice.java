@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 
 @Data
 public class OriginVariantPrice {
-    @Schema(title = "产品编码", example = "93c398f7-735d-4b37-8c54-9278292c29a3")
+    @Schema(title = "产品编码(实际山是变体编码）", example = "93c398f7-735d-4b37-8c54-9278292c29a3")
     private String productCode;
     @Schema(title = "价格", example = "9.9")
     private BigDecimal price;

@@ -50,4 +50,5 @@ public class SystemConfig {
     private boolean refundIfSubmitFailed = false;
 
 
+    private boolean mockPlanData = false;
 }

@@ -18,8 +18,8 @@ public class ProductService {
     private ProductCountryMapper productCountryMapper;
 
 
-    public EsimProduct findEsimProductByProductId(Long productId) {
-        return esimProductMapper.selectByPrimaryKey(productId);
+    public EsimProduct findEsimProductByProductCode(String productCode) {
+        return esimProductMapper.findEsimProductByProductCode(productCode);
     }
 
     /*public List<ProductCountry> listProductCountryByProductId(Long productId) {
@@ -34,6 +34,6 @@ public class ProductService {
 
         productCountryMapper.saveBatch(productCountryList);
 
-        esimProductMapper.insertBatchIgnore(esimProductList);
+        esimProductMapper.saveBatch(esimProductList);
     }
 }

@@ -20,9 +20,9 @@ public class MerchantProduct {
     private String merchantId;
 
     /**
-     * esim_product.id
+     * esim_product.product_code
      */
-    private Long productId;
+    private String productCode;
 
     /**
      * 商品类别, 目前固定：esim
@@ -37,7 +37,7 @@ public class MerchantProduct {
     /**
      * 产品下架,为true时表示商户不再支持售卖此产品
      */
-    private Integer offShelve;
+    private Boolean offShelve;
 
 
     private EsimProduct esimProduct;

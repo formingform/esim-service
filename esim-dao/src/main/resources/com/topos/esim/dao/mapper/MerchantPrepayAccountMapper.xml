@@ -15,7 +15,7 @@
     </resultMap>
 
     <sql id="Base_Column_List">
-        id,merchant_id,token_id,prepay_address,create_time,update_time
+        id,merchant_id,token_id,kms_key_id, prepay_address,create_time,update_time
     </sql>
 
     <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
@@ -29,6 +29,12 @@
         from merchant_prepay_account mpa
         join token t on t.id = mpa.token_id and t.network_id = #{networkId} and t.name = #{payCurrency} AND mpa.merchant_id = #{merchantId}
     </select>
+    <select id="findMerchantPrepayAccountByTokenId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from merchant_prepay_account
+        where merchant_id = #{merchantId} and token_id = #{tokenId}
+    </select>
 
     <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
         delete from merchant_prepay_account
@@ -36,8 +42,8 @@
     </delete>
     <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.MerchantPrepayAccount" useGeneratedKeys="true">
         insert into merchant_prepay_account
-        ( id,merchant_id,token_id,prepay_address,create_time,update_time)
-        values (#{id},#{merchantId},#{tokenId},#{prepayAddress},#{createTime},#{updateTime})
+        ( id,merchant_id,token_id,kms_key_id,prepay_address,create_time,update_time)
+        values (#{id},#{merchantId},#{tokenId},#{kmsKeyId},#{prepayAddress},#{createTime},#{updateTime})
     </insert>
     <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.MerchantPrepayAccount" useGeneratedKeys="true">
         insert into merchant_prepay_account

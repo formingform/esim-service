@@ -181,7 +181,7 @@ public class RestTemplateConfiguration {
                 iterator.remove();
             }
         }
-
+        //不用fastJson，用gson,单元测试跑不了
         messageConverters.add(new StringHttpMessageConverter(StandardCharsets.UTF_8));
         FastJsonHttpMessageConverter fastJsonHttpMessageConverter = new FastJsonHttpMessageConverter();
         FastJsonConfig fastJsonConfig = new FastJsonConfig();

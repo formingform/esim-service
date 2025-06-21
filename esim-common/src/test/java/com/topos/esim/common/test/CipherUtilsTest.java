@@ -49,9 +49,19 @@ public class CipherUtilsTest {
     @Test
     public void test_verify_merchant_keys() throws Exception {
 
-        System.out.println("supply callback access key: "+ CipherUtils.decryptByDES("RuHWD9SSh/hBNZv9Qjdv01lLwqE4ysEwEbcsMBlzE68xU0bwz8n7Aw==", "12345678"));
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-        String validTime = "2025-09-17 11:13:16";
+        LocalDateTime now = LocalDateTime.now();
+
+        System.out.println("Formatted UTC time: " + now.format(formatter));
+/*
+        System.out.println("hash1:" + Hash.MD5.checksum("554eb302-3a6d-4118-a7ea-08e1ec99c5e7"));
+        System.out.println("hash2:" + Hash.MD5.checksum("554eb302-3a6d-4118-a7ea-08e1ec99c5e7-08e1ec99c5e7-08e1ec99c5e7-08e1ec99c5e7"));
+
+        System.out.println("supply callback access key: "+ CipherUtils.decryptByDES("RuHWD9SSh/hBNZv9Qjdv01lLwqE4ysEwEbcsMBlzE68xU0bwz8n7Aw==", "12345678"));
+*/
+
+        /*String validTime = "2025-09-17 11:13:16";
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         LocalDateTime localDateTime = LocalDateTime.parse(validTime, formatter);
@@ -68,7 +78,7 @@ public class CipherUtilsTest {
         String formattedDateTime = zonedDateTime.format(formatter2);
 
         System.out.println("Formatted UTC time: " + formattedDateTime);
-
+*/
 
 
         /*ECKeyPair ecKeyPair = Keys.createEcKeyPair();
@@ -82,7 +92,7 @@ public class CipherUtilsTest {
         System.out.println("hash:" + Hash.MD5.checksum("65c343ad-8d49-481a-badc-a5830b2fafa4"));
 
         //String plain = "{}";
-        String plain = "{\"merchantOrderRef\":[\"366b29f6-a8d8-4dc9-b0eb-1cca81640101\"]}";
+        String plain = "{\"merchantOrderRef\":[\"34172dd74be84b6a8c30cea2c3dbceff\"]}";
 
         System.out.println("plain 256:"+StringUtils.substring(plain, 0 ,256));
         String priKey = "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCMUU2+lSCWAtRW912sDLAA/4GUxR/2UHrenss9K4RTayF1PBpppqat4ThriDFSkh0nXqlZ8N5kvzED+rLz17cI8AjM9zwN/lFNBAIYGaZMFkKBVp6xc7ACYuyQ8FVssiXc87nOniuZFsLwAS4qa+ClH3Gp1e0ypR40MSY54x475jnpMLzBuzmLCiLzZClwvKAfOIvUJP18B0eBHsg9NMzUq/9wfX+gXMa9is7iwr/Qm/yumfHIdbqjHMpUG+MVqQnxkVXQ4VjmpQVNrWPeVhTqOHgJ9zarkBnwgvP53VOIPPFRP4Otsxtjqr1cZXsxa1vr/y7gRK4oPdYeVJ9okpXBAgMBAAECggEAJausNha+NVfUHvbxIIAVfmcaKFEVyCCKJBs4kBcPQv/3bwxwQN37UKIu7fuV1keg6RFqYNmgMyb7J0jWY02N96nNiw1zA4S72fPSBhtYwIOXXjbdiuF2puVdAnprTK+1J5ENWLGxHbv1IM8IUF4+5MXA06o5sIeQyM1LKG5XjxfVvLgHvFJGB843+XhFFcH2Dikmc0FM9dJs4FONyHt452i6J5d0DRvpCoKHIxi7LI6c6ddGWFirSNcxcK87BBKOK4b05eedp/MmfArbhbruuEqGiizOrvbacmReWYtyhAhLVNuB7bQHfzrua95RbVZxFx68LpJk4g9hNm2ApoRgKwKBgQDAJuB3V0kcAbYAvtxKuUu+bhg8kyAbdw2zs6//NnB2BTCuhi3E9k7Sb7bRnDWTwzOtDGiqxJWYeV1RwLVpURJPAkaGZP5nybYlP+kt7t1iOjw2mDYFFPCJBfh1BpgR/YFYlPRUSbCSEbrnWitflnq1fbxWUpt2SjjRFKdiAXK6TwKBgQC68TgIEWC3Ohmq6g2Rs/hYR6hUIwrcHD/SZnLomXL2bPvKqkDkssVAx60Sv+Sirn5eimwdajhTjYv1vJa/6LkBqT1Jf3pVby/kkZlaS2u98EkYvr2uk4JSZgWzqK7SmxFkhyUWzE/syZFpWinozTgvrhKbtyCdvz4WjTDosUN67wKBgH8z/VrjrKFevJbHwtuwyOS6y06mcxXbfXWeGX+REWf/zZdrejcue0Wx8MvYZlt4WOhRE6Ug2IuEpHNvaGjc44rsTbXAe+5HSU5lfb8LpwDU3nGh1/kLQKTlD/Kgt+EI+iyjBxAZbEt2c02ekqIH4xnsr9ZRf1sSjYRT8O7fWIzfAoGBAIkqq1lIHvXyXJkK6W/qZKOp2Hn7yGEfHTktUM0YosDr0IixCbKE9bUFjhl+0a0IadLGsHOY18F+z548hURE51Kvsjd2oPWFAtgseSBGzMRuRcQxWI56z5nUIATmFXiUrVtcyjsDKPXuJJLvxGZ8Bej+ScsVwInepBj5+lQSlRfjAoGAXaerzIC4Y0ivM6rze+VroJR8ByhjuFU8oX8NBJDA7c5WnwR+l9pGviISqwxqs6MjSqXfxLZjHSxHFCeB6UNFpcZmZ0Y9OC9ro03iJkjT2aqkoJbXbhvNtSCiATog96Is1CTVBYb+PxvwLb4bqBHdgSAuYxoO8ef6Qq1pnyzDvsA=";

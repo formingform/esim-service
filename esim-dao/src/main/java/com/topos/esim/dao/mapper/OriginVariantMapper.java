@@ -33,5 +33,5 @@ public interface OriginVariantMapper {
 
     OriginVariant findByVariantCode(@Param("variantCode") String variantCode);
 
-    void saveVariantPrice(List<OriginVariantPrice> originVariantPriceList);
+    void updateVariantSupplyPrice(@Param("originVariantPriceList")List<OriginVariantPrice> originVariantPriceList);
 }

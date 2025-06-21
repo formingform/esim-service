@@ -6,6 +6,9 @@ import com.topos.esim.dao.entity.RichOrders;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
 @Data
 public class OrderStatusPojo {
 
@@ -33,6 +36,8 @@ public class OrderStatusPojo {
     @Schema(description = "如果订单成功，订单中ESIM卡的二维码JSON对象")
     private QrCodePojo QrCode;
 
+    final private static DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
 
     public static OrderStatusPojo convertFromDynamicFields(RichOrders richOrderEntity) {
         if(richOrderEntity == null) {
@@ -48,9 +53,9 @@ public class OrderStatusPojo {
             pojo.setStatus(OrdersResultNotify.NotifyStatus.PROCESSING);
         }
         pojo.setDescription(richOrderEntity.getStatusDesc());
-        pojo.setCreateTime(richOrderEntity.getCreateTime().toString());
+        pojo.setCreateTime(richOrderEntity.getCreateTime().format(formatter));
         if(pojo.getStatus() == OrdersResultNotify.NotifyStatus.SUCCESS ||  pojo.getStatus() == OrdersResultNotify.NotifyStatus.FAILED_REFUNDED || pojo.getStatus() == OrdersResultNotify.NotifyStatus.FAILED_PAY_FAILED) {
-            pojo.setFinishTime(richOrderEntity.getUpdateTime().toString());
+            pojo.setFinishTime(richOrderEntity.getUpdateTime().format(formatter));
         }
         pojo.setCreateTxHash(richOrderEntity.getCreateTxHash());
         pojo.setRefundTxHash(richOrderEntity.getRefundTxHash());
@@ -69,9 +74,9 @@ public class OrderStatusPojo {
         pojo.setMerchantOrderRef(orderEntity.getMerchantOrderRef());
         pojo.setStatus(OrdersResultNotify.convertStatus(orderEntity.getStatus()));
         pojo.setDescription(orderEntity.getStatusDesc());
-        pojo.setCreateTime(orderEntity.getCreateTime().toString());
+        pojo.setCreateTime(orderEntity.getCreateTime().format(formatter));
         if(pojo.getStatus() == OrdersResultNotify.NotifyStatus.SUCCESS ||  pojo.getStatus() == OrdersResultNotify.NotifyStatus.FAILED_REFUNDED || pojo.getStatus() == OrdersResultNotify.NotifyStatus.FAILED_PAY_FAILED) {
-            pojo.setFinishTime(orderEntity.getUpdateTime().toString());
+            pojo.setFinishTime(orderEntity.getUpdateTime().format(formatter));
         }
         pojo.setCreateTxHash(orderEntity.getCreateTxHash());
         pojo.setRefundTxHash(orderEntity.getRefundTxHash());

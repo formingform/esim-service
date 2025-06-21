@@ -49,10 +49,19 @@ JDK version: 17.0+
  esim服务需要接入KMS服务，申请访问KMS RPC服务的AccessKey ID /AccessKey Secret，
 
   - 系统内置账户
-为esim服务申请一个内部账户，记录下：kms key id 和 账户地址。（esim服务系统内置账户，需要承担发送充值交易、结算交易、退款交易上链时的LAT手续费,因此，需要预先充值LAT).
 
+esim服务系统内置账户，需要承担发送充值交易、结算交易、退款交易上链时的LAT手续费,因此，需要预先充值LAT
+
+
+为esim服务申请一个或多个内部账户，记录下：kms key id 和 账户地址。（).
+
+在docs/esim-topup-service-v1.0.0-all-init.sql中配置 kms_account表记录。
+  
   - 预付费商户账户
-为每一个接入的预付费商户，生成一个账户，记录下：kms key id 和 账户地址。（预付费商户接入后，需要在此预付费账户上预存USDC/USDT，不同TOKEN可以预存到同一个账户地址，也可以为不同TOKEN生成不同的KMS账户，每种TOKEN预存到各自的账户地址上）
+    预付费商户接入后，需要在此预付费账户上预存USDC/USDT，不同TOKEN可以预存到同一个账户地址，也可以为不同TOKEN生成不同的KMS账户，每种TOKEN预存到各自的账户地址上
+    1. 为预付费商户预存USDC（tokenId:2）生成一个账户，记录下：kms key id 和 账户地址。
+    2. 为预付费商户预存USDT（tokenId:1）生成一个账户，记录下：kms key id 和 账户地址。
+
 
 ###  供应商相关（目前只有OPEN API)
 #### 供应商提供给esim服务一对access id /access key
@@ -67,13 +76,6 @@ JDK version: 17.0+
 ### 获取供应商出口IP
    此IP，可以配置到esim服务的nginx的IP白名单
 
-###  商户相关
-#### esim服务为每个商户生成一个商户ID（可以是UUID，或者按一定规则生成，不重复, 如:mid-00001）
-#### 利用sign-tool, esim服务为每个商户生成一对RAS密钥（2048位）（参考[README_signTool.md](./docs/README_signTool.md)）
-   - 把生成的公钥提供给商户，商户访问esim服务接口时，可以对响应消息进行验签。
-   - 利用sign-tool工具，把私钥进行DES加密，待用（需配置到商户初始化数据的SQL脚本中，参考: [esim-topup-service-v1.0.0-all-init.sql](./docs/esim-topup-service-v1.0.0-all-init.sql)）
-#### 每个商户需自己生成一对RAS密钥（2048位）
-   - 商户把公钥提供给esim服务，esim服务可以对商户的请求消息进行验签
 
 #### 准备服务配置文件，修改发布文件：docs/application-prod.yml
   - 修改数据库名称
@@ -102,9 +104,52 @@ JDK version: 17.0+
 - 执行修改后的 docs/esim-topup-service-v1.0.0-all.sql
 - 执行修改后的 docs/esim-topup-service-v1.0.0-all-init.sql
 - 执行 ./manage.sh prod start，并按提示输入JASYPT加密密码，DES加密密码
-- 执行查询：select count(1) from esim_product; 如果有数据，
-  1. 如果是生产环境，则执行修改后文件：docs/puton_product-v1.0.0.prod.sql 
-  2. 如果是测试环境，则执行修改后文件：docs/puton_product-v1.0.0.test.sql
+
+### 部署后，管理接口访问配置
+需要把管理接口在nginx中单独配置，配置允许访问的IP白名单, 管理接口的路径如下：
+
+
+http://ip:port/esim-topup-service/esim/manage/
+
+## 接入商户
+ 部署完成后，执行查询：select count(1) from esim_product; 等有结果后，就可以开始接入商户
+ 
+#### esim服务为每个商户生成一个商户ID（可以是UUID，或者按一定规则生成，不重复, 如:mid-00001）
+#### 利用sign-tool, esim服务为每个商户生成一对RAS密钥（2048位）（参考[README_signTool.md](./docs/README_signTool.md)）
+- 把生成的公钥提供给商户，商户访问esim服务接口时，可以对响应消息进行验签。
+- 利用sign-tool工具，把私钥进行DES加密，待用
+#### 每个商户需自己生成一对RAS密钥（2048位）
+- 商户把公钥提供给esim服务，esim服务可以对商户的请求消息进行验签
+
+1. 编辑docs/merchant-init-template.json，准备初始化商户的JSON数据
+在命令行执行：
+```shell
+curl -X POST http://host:port/esim-topup-service/esim/manage/initMerchant -H "Content-Type: application/json" -d @./merchant-init-template.json
+```
+
+2. 编辑docs/merchant-key-template.json，准备初始化商户相关的KEY的JSON数据
+   在命令行执行：
+```shell
+curl -X POST http://host:port/esim-topup-service/esim/manage/setMerchantKey -H "Content-Type: application/json" -d @./merchant-key-template.json
+``` 
+
+3. 编辑docs/merchant-prepay-account-template.json，准备初始化商户相关的预付费账户的JSON数据
+   在命令行执行：
+```shell
+curl -X POST http://host:port/esim-topup-service/esim/manage/setMerchantPrepayAccount -H "Content-Type: application/json" -d @./merchant-prepay-account-template.json
+``` 
+
+4. 导出现有库存（未下架的）数据，作为商户上架的模板文件
+   在浏览器地址栏输入，即可下载库存数据模板（默认文件名是esim_product.csv)，文件编码是UTF-8，某些软件打开，中文可能有乱码。可以用文本编辑器打开后再保存的方法试试。
+```shell
+ http://host:port/esim-topup-service/esim/manage/exportEsimProduct
+``` 
+
+5. 打开导出的csv文件，在merchant id列，填入商户ID，在需要上架的商品的retail price中，填入上架价格。把不想上架的商品行删除，或者把商品行的off shelve填入：true。编辑完成后，就可以上架商品。
+   在命令行执行：（替换csv文件路径）
+```shell
+ curl -X POST http://host:port/esim-topup-service/esim/manage/putOnMerchantProduct -F "file=@./my_product.csv"
+``` 
 
 
 ### 工具sign-tool使用方法
