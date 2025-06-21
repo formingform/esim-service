@@ -137,10 +137,13 @@ curl -X POST http://host:port/esim-topup-service/esim/manage/setMerchantPrepayAc
 ``` 
 
 4. 导出现有库存（未下架的）数据，作为商户上架的模板文件
-   在浏览器地址栏输入，即可下载库存数据模板（默认文件名是esim_product.csv)，文件编码是UTF-8，某些软件打开，中文可能有乱码。可以用文本编辑器打开后再保存的方法试试。
+   在命令行执行：
 ```shell
- http://host:port/esim-topup-service/esim/manage/exportEsimProduct
+curl -o esip_product.csv http://192.168.16.109:40020/esim-topup-service/esim/manage/exportEsimProduct
 ``` 
+即可下载库存数据模板（默认文件名是esim_product.csv)，文件编码是UTF-8，某些软件打开，中文可能有乱码。可以用文本编辑器打开后再保存的方法试试。
+
+
 
 5. 打开导出的csv文件，在merchant id列，填入商户ID，在需要上架的商品的retail price中，填入上架价格。把不想上架的商品行删除，或者把商品行的off shelve填入：true。编辑完成后，就可以上架商品。
    在命令行执行：（替换csv文件路径）
