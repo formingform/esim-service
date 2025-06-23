@@ -15,7 +15,6 @@ import com.topos.esim.service.kms.KmsResponse;
 import com.topos.esim.service.kms.KmsService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.csv.CSVFormat;
-import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
@@ -32,8 +31,6 @@ import org.web3j.crypto.Sign;
 import org.web3j.utils.Numeric;
 
 import javax.annotation.Resource;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Positive;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -380,7 +377,7 @@ public class MerchantService {
         try {
 
             log.debug("getBalance Token: {} address: {}", token.getName(), fromAddress);
-            BigInteger balance = web3jClient.getERC20Balance(systemConfig.getNetworkId(), token.getContract(), fromAddress);
+            BigInteger balance = web3jClient.getERC20Balance(systemConfig.getNetworkId(), org.web3j.crypto.Keys.toChecksumAddress(token.getContract()), org.web3j.crypto.Keys.toChecksumAddress(fromAddress));
             log.debug("getBalance balance: {}", balance);
             return new BigDecimal(balance).movePointLeft(token.getDecimals());
         } catch (Exception e) {

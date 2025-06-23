@@ -47,7 +47,7 @@ system:
     network_id: 1
 
     # 随机EOA账户地址，用户发送某些只能有EOA地址发起的CALL调用
-    temp_eoa_address: 0x463118eb1d62eb3ef6382e7958d497b89735cdff
+    temp_eoa_address: "0x463118Eb1d62eb3ef6382E7958d497B89735cdFf"
 
     # 供应商ID，需要在Supplier表中存在的。目前只有1个：OpenAPI。
     supplier_id: 1
@@ -57,7 +57,7 @@ system:
       - esim
 
     # 充值合约结算时，token的收款人，
-    order_settle_recipient: "0xd4ca549fcdd2430c0c93134cd0d7cd8424fa7e05"
+    order_settle_recipient: "0xd4CA549FCdd2430C0c93134cD0D7cd8424fA7e05"
 
     # 充值订单下单后，订单结算有效期(24小时），单位：秒。
     order_settle_expire_in_seconds: 86400
