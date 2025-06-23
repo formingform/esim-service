@@ -34,7 +34,10 @@ public class MerchantServiceTest {
         web3jClient.init(networkService.listAll());
         Token token = tokenMapper.findToken(1, PayCurrency.USDC);
 
-        BigDecimal balance = merchantService.getBalance(token, "0xa55008cF4Fb5aA1a777012191452050Be8336e5F");
+
+        token.setContract("0x229b68722bF16CCc7186Dc8760b3D8C5980fe609");
+
+        BigDecimal balance = merchantService.getBalance(token, "0xd97F0D2537800BFBb78D9d7Cf087f4A397CbCc3B");
 
         System.out.println("balance: " + balance);
     }

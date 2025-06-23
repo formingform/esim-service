@@ -378,8 +378,10 @@ public class MerchantService {
 
     public BigDecimal getBalance(Token token, String fromAddress) {
         try {
+
+            log.debug("getBalance Token: {} address: {}", token.getName(), fromAddress);
             BigInteger balance = web3jClient.getERC20Balance(systemConfig.getNetworkId(), token.getContract(), fromAddress);
-            log.debug("Token: {} address: {}  balance: {}", token.getName(), fromAddress, balance);
+            log.debug("getBalance balance: {}", balance);
             return new BigDecimal(balance).movePointLeft(token.getDecimals());
         } catch (Exception e) {
             log.error("getERC20Balance error", e);

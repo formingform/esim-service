@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
@@ -50,6 +51,7 @@ public class NotifyService {
         return ordersMapper.listRichOrderWithQrCodeAndLatestStatusToNotify();
     }
 
+    @Transactional
     public void notifyMerchant(List<RichOrders> richOrderList){
         richOrderList.sort(
                 Comparator
@@ -91,7 +93,7 @@ public class NotifyService {
 
     }
 
-
+    @Transactional
     public void notifyMerchantGroupedOrders(List<RichOrders> richOrderList, MerchantKey merchantKey, String callbackUrl) {
         if(richOrderList == null || richOrderList.isEmpty()){
             return;
@@ -112,11 +114,12 @@ public class NotifyService {
             headers.set("signature", signBase64);
             headers.set("merchant-id", merchantKey.getMerchantId());
 
-            HttpEntity<List<OrderStatusPojo>> request = new HttpEntity<>(orderStatusPojoList, headers);
+            //HttpEntity<List<OrderStatusPojo>> request = new HttpEntity<>(orderStatusPojoList, headers);
+            HttpEntity<String> request = new HttpEntity<>(jsonText, headers);
 
-
-            String response = restTemplate.postForObject(callbackUrl, request, String.class);
-            log.debug("回调通知成功,URL:{}, data:{}, 响应：{}", callbackUrl, jsonText, response);
+            //String response = restTemplate.postForObject(callbackUrl, request, String.class);
+            ResponseEntity<String>  responseEntity  = restTemplate.postForEntity(callbackUrl, request, String.class);
+            log.debug("回调通知成功,URL:{}, data:{}, 响应：{}", callbackUrl, jsonText, responseEntity.getBody());
 
             this.updateOrderNotifyResult(richOrderList);
         }catch (Exception e){

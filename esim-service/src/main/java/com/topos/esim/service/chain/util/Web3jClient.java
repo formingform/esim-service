@@ -182,6 +182,9 @@ public class Web3jClient {
                 Arrays.asList(new Address(address)),
                 Arrays.asList(new TypeReference<Uint256>() {}));
 
+
+        log.debug("getERC20Balance ethCall, reqeust:{}", JSON.toJSONString(function));
+
         String encode = FunctionEncoder.encode(function);
         Transaction ethCallTransaction = Transaction.createEthCallTransaction(systemConfig.getTempEoaAddress(), erc20ContractAddress, encode);
         EthCall ethCall = getWeb3j(netWorkId).ethCall(ethCallTransaction, DefaultBlockParameterName.LATEST).sendAsync().get();

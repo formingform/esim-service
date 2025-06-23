@@ -21,7 +21,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 import javax.annotation.Resource;
 import java.util.Objects;
 
-@ControllerAdvice
+@ControllerAdvice(basePackages = "com.topos")
 @Slf4j
 public class CustomResponseBodyAdvice implements ResponseBodyAdvice<Object> {
 
@@ -45,19 +45,17 @@ public class CustomResponseBodyAdvice implements ResponseBodyAdvice<Object> {
                                   ServerHttpRequest request, ServerHttpResponse response) {
 
         try {
-
-            String merchantId = request.getHeaders().getFirst("merchant-id");
-            MerchantKey merchantKey = merchantService.findMerchantKeyByMerchantId(merchantId);
-
             // 把响应体序列化为 JSON 字符串
             String jsonText = this.objectMapper.writeValueAsString(body);
-
             log.debug("请求：{} 响应JSON：{}",  request.getURI().getPath(), jsonText);
 
             //如果是商户的请求，响应头中需增加签名
             if ( returnType.hasMethodAnnotation(ApiUser.class)) {
                 String target = Objects.requireNonNull(returnType.getMethodAnnotation(ApiUser.class)).target();
                 if("merchant".equals(target)) {
+                    String merchantId = request.getHeaders().getFirst("merchant-id");
+                    MerchantKey merchantKey = merchantService.findMerchantKeyByMerchantId(merchantId);
+
                     String signBase64 = CipherUtils.signByPrivateKey(jsonText, CipherUtils.decryptByDES(merchantKey.getEsimPrivateKey(), systemConfig.getDesPassword()));
                     response.getHeaders().add("signature", signBase64);
                     response.getHeaders().add("merchaint-id", merchantId);
