@@ -86,7 +86,7 @@ public class CipherUtilsTest {
 
         System.out.println("getAddress: " + Credentials.create(ecKeyPair).getAddress());
 */
-
+        System.out.println("address:" + org.web3j.crypto.Keys.toChecksumAddress("0x7588a824561d610a8260888ff74ffeb2263d1fde"));
 
         //A3FE2C457BFC78CD544601F53BC77E4F
         System.out.println("hash:" + Hash.MD5.checksum("65c343ad-8d49-481a-badc-a5830b2fafa4"));

@@ -179,14 +179,14 @@ public class Web3jClient {
      */
     public BigInteger getERC20Balance(Integer netWorkId, String erc20ContractAddress, String address) throws ExecutionException, InterruptedException {
         Function function = new Function("balanceOf",
-                Arrays.asList(new Address(address)),
+                Arrays.asList(new Address(org.web3j.crypto.Keys.toChecksumAddress(address))),
                 Arrays.asList(new TypeReference<Uint256>() {}));
 
 
-        log.debug("getERC20Balance ethCall, reqeust:{}", JSON.toJSONString(function));
+        log.debug("getERC20Balance ethCall, request:{}", JSON.toJSONString(function));
 
         String encode = FunctionEncoder.encode(function);
-        Transaction ethCallTransaction = Transaction.createEthCallTransaction(systemConfig.getTempEoaAddress(), erc20ContractAddress, encode);
+        Transaction ethCallTransaction = Transaction.createEthCallTransaction(org.web3j.crypto.Keys.toChecksumAddress(systemConfig.getTempEoaAddress()), org.web3j.crypto.Keys.toChecksumAddress(erc20ContractAddress), encode);
         EthCall ethCall = getWeb3j(netWorkId).ethCall(ethCallTransaction, DefaultBlockParameterName.LATEST).sendAsync().get();
 
         log.debug("getERC20Balance ethCall, response:{}", JSON.toJSONString(ethCall));
