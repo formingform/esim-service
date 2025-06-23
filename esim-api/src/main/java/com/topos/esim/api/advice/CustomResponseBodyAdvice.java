@@ -60,6 +60,7 @@ public class CustomResponseBodyAdvice implements ResponseBodyAdvice<Object> {
                 if("merchant".equals(target)) {
                     String signBase64 = CipherUtils.signByPrivateKey(jsonText, CipherUtils.decryptByDES(merchantKey.getEsimPrivateKey(), systemConfig.getDesPassword()));
                     response.getHeaders().add("signature", signBase64);
+                    response.getHeaders().add("merchaint-id", merchantId);
                 }
             }
 

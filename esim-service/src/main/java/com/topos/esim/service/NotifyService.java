@@ -1,5 +1,6 @@
 package com.topos.esim.service;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.topos.esim.common.CipherUtils;
 import com.topos.esim.common.SystemConfig;
@@ -98,6 +99,7 @@ public class NotifyService {
 
         List<OrderStatusPojo> orderStatusPojoList = richOrderList.stream().map(OrderStatusPojo::convertFromDynamicFields).toList();
         ObjectMapper mapper = new ObjectMapper();
+        mapper.setSerializationInclusion(JsonInclude.Include.NON_EMPTY);
 
         try {
             String jsonText = mapper.writeValueAsString(orderStatusPojoList);
@@ -108,6 +110,7 @@ public class NotifyService {
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON_UTF8);
             headers.set("signature", signBase64);
+            headers.set("merchant-id", merchantKey.getMerchantId());
 
             HttpEntity<List<OrderStatusPojo>> request = new HttpEntity<>(orderStatusPojoList, headers);
 

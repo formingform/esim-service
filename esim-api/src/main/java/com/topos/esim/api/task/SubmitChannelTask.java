@@ -76,7 +76,11 @@ public class SubmitChannelTask {
                 orders.setStatus(Orders.Status.SUBMIT_SUCCESS);
 
                 submitSuccessList.add(orders);
-
+            }catch (SubmitFailedCauseOderIdExist e) {
+                log.error("订单重复提交，需要退款，orderId: {}", orders.getId());
+                orders.setStatus(Orders.Status.RECHARGE_FAIL);
+                orders.setStatusDesc(StringUtils.substring(e.getMessage(), 0, 255));
+                submitFailedList.add(orders);
             }catch (Exception e) {
                 log.error("call open openapi(create_purchase_order) failed", e);
                 orders.setStatus(Orders.Status.SUBMIT_FAIL);

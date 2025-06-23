@@ -92,11 +92,12 @@ public class CipherUtilsTest {
         System.out.println("hash:" + Hash.MD5.checksum("65c343ad-8d49-481a-badc-a5830b2fafa4"));
 
         //String plain = "{}";
-        String plain = "{\"merchantOrderRef\":[\"34172dd74be84b6a8c30cea2c3dbceff\"]}";
+        String plain = "{\"pageNo\":1,\"pageSize\":20}";
 
         System.out.println("plain 256:"+StringUtils.substring(plain, 0 ,256));
+        //商户的私钥
         String priKey = "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCMUU2+lSCWAtRW912sDLAA/4GUxR/2UHrenss9K4RTayF1PBpppqat4ThriDFSkh0nXqlZ8N5kvzED+rLz17cI8AjM9zwN/lFNBAIYGaZMFkKBVp6xc7ACYuyQ8FVssiXc87nOniuZFsLwAS4qa+ClH3Gp1e0ypR40MSY54x475jnpMLzBuzmLCiLzZClwvKAfOIvUJP18B0eBHsg9NMzUq/9wfX+gXMa9is7iwr/Qm/yumfHIdbqjHMpUG+MVqQnxkVXQ4VjmpQVNrWPeVhTqOHgJ9zarkBnwgvP53VOIPPFRP4Otsxtjqr1cZXsxa1vr/y7gRK4oPdYeVJ9okpXBAgMBAAECggEAJausNha+NVfUHvbxIIAVfmcaKFEVyCCKJBs4kBcPQv/3bwxwQN37UKIu7fuV1keg6RFqYNmgMyb7J0jWY02N96nNiw1zA4S72fPSBhtYwIOXXjbdiuF2puVdAnprTK+1J5ENWLGxHbv1IM8IUF4+5MXA06o5sIeQyM1LKG5XjxfVvLgHvFJGB843+XhFFcH2Dikmc0FM9dJs4FONyHt452i6J5d0DRvpCoKHIxi7LI6c6ddGWFirSNcxcK87BBKOK4b05eedp/MmfArbhbruuEqGiizOrvbacmReWYtyhAhLVNuB7bQHfzrua95RbVZxFx68LpJk4g9hNm2ApoRgKwKBgQDAJuB3V0kcAbYAvtxKuUu+bhg8kyAbdw2zs6//NnB2BTCuhi3E9k7Sb7bRnDWTwzOtDGiqxJWYeV1RwLVpURJPAkaGZP5nybYlP+kt7t1iOjw2mDYFFPCJBfh1BpgR/YFYlPRUSbCSEbrnWitflnq1fbxWUpt2SjjRFKdiAXK6TwKBgQC68TgIEWC3Ohmq6g2Rs/hYR6hUIwrcHD/SZnLomXL2bPvKqkDkssVAx60Sv+Sirn5eimwdajhTjYv1vJa/6LkBqT1Jf3pVby/kkZlaS2u98EkYvr2uk4JSZgWzqK7SmxFkhyUWzE/syZFpWinozTgvrhKbtyCdvz4WjTDosUN67wKBgH8z/VrjrKFevJbHwtuwyOS6y06mcxXbfXWeGX+REWf/zZdrejcue0Wx8MvYZlt4WOhRE6Ug2IuEpHNvaGjc44rsTbXAe+5HSU5lfb8LpwDU3nGh1/kLQKTlD/Kgt+EI+iyjBxAZbEt2c02ekqIH4xnsr9ZRf1sSjYRT8O7fWIzfAoGBAIkqq1lIHvXyXJkK6W/qZKOp2Hn7yGEfHTktUM0YosDr0IixCbKE9bUFjhl+0a0IadLGsHOY18F+z548hURE51Kvsjd2oPWFAtgseSBGzMRuRcQxWI56z5nUIATmFXiUrVtcyjsDKPXuJJLvxGZ8Bej+ScsVwInepBj5+lQSlRfjAoGAXaerzIC4Y0ivM6rze+VroJR8ByhjuFU8oX8NBJDA7c5WnwR+l9pGviISqwxqs6MjSqXfxLZjHSxHFCeB6UNFpcZmZ0Y9OC9ro03iJkjT2aqkoJbXbhvNtSCiATog96Is1CTVBYb+PxvwLb4bqBHdgSAuYxoO8ef6Qq1pnyzDvsA=";
-
+        //商户的公钥
         String pubKey = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAjFFNvpUglgLUVvddrAywAP+BlMUf9lB63p7LPSuEU2shdTwaaaamreE4a4gxUpIdJ16pWfDeZL8xA/qy89e3CPAIzPc8Df5RTQQCGBmmTBZCgVaesXOwAmLskPBVbLIl3PO5zp4rmRbC8AEuKmvgpR9xqdXtMqUeNDEmOeMeO+Y56TC8wbs5iwoi82QpcLygHziL1CT9fAdHgR7IPTTM1Kv/cH1/oFzGvYrO4sK/0Jv8rpnxyHW6oxzKVBvjFakJ8ZFV0OFY5qUFTa1j3lYU6jh4Cfc2q5AZ8ILz+d1TiDzxUT+DrbMbY6q9XGV7MWtb6/8u4ESuKD3WHlSfaJKVwQIDAQAB";
 
         String sign = CipherUtils.signByPrivateKey(plain, priKey);
@@ -114,8 +115,12 @@ public class CipherUtilsTest {
 
     @Test
     public void test() throws Exception {
+        //esim的私钥
         String priKey = "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCgOxD86wVN2eY/g7hmngig4q/+mb4VeScZHHTuRWBlwzlWafbYyGfEQv/mGA9rT1XOMLE0cNAjbpF1Sjandk838Yx4eLes2XstDVjUTVBIhVZRi/ZPzgCDVhIDVZxGQRaskfC1xZp69rt9tDy2J8i9NsE5BPteFbecsA4OiGJwxQEapLjQumN6UMyd14RrS9x42YLd2LBEgvMrc6KGNqryZR8mntu3npB/DUUUyJmOsnzNKi9WgCBoQRm0yZqeijuAhh/l7SPs79nG7cdDh8cc1T+jj0lrrCHPYJeYNQULjlhu8MQ40RpCfgoGRigFu5YOSQprbcQi5rmINcf9u3M9AgMBAAECggEAB5QA6m6vePO2kafy7iWIyRqCPON8FkC9N5E9Otyx9wt77X6ZqRNCDHSnwjPpR3JrNOiKz60LPGBucD1C5vov5niIjn+/yM9zZYQqq0XUfM2TnCE8vyBXgrQCKkFftgHo5t9dzVcLxpzfQrjQy0OymTewUqL4mYX47Gf2OOaR6KfmwxbBaBUgn4yRnF2YbJAKfAdWjmh0syd6ZQbU8k8HGohFwAxlct2c0Xgtb3RlbOkBjEB3ts9bNPHOtCltOO1SWuW4WPuy//2RmHeyrQZgAyo6rGcrs6h161iWnE2cmbMTAWcDnywg/jQxiWo/HuZ8UrOTkn4VCtIO18WSAtHOIQKBgQDXVvKRQx8R7AS8viypGKqteR5JlWqap0Ia+uUowBGIwU+FVuLnzditVFjriWssAi5PJf6ZT56VnS6XKQWNHTXZIjBc3HJwBTUs6bghXdtWr+j5JfhBITDEWuw4ooyVpor+/yv9JUIKfn1yxXQqAAp7BVCYS7uohtiNlsYwRHfA3QKBgQC+fEXz603itcRZvmEyBGzNgeWWGIFRxDHCtWL8iFyWX2oxVz+OW9dFgZPdW1aHFC+RCaqg9EkB8QBa5ASiov0vdAefpLhru1uldlaDu+RIKKCNVGH3JYsHy7LHiyFyZ3StA7WiQm36EJAvKjVB+enpB+s6qiXmCwlf7ZM1KNcl4QKBgAHmMGl7kBCWZkxL2RT8tLSm9s9rU+9dPkYCpHbBiuYL3mmspH+q3xhYQBiDs8BFnKbyDNbJTvq+0iRfJj9iXJE3rfmDsDawtRFaVldk/oQ7NPDNluzsIAP7UU4GkPrY5yzsjzTCWVzCVNToTOf57B29pEJTmKoZ1lsZU1IlqHC5AoGBALTimiMI/csdxLlcGjw/C3sTsQsZdiRJZN97E+avLwz0yojUS1xKRmCQrfN0OvTG7GyUe12g3HtlemrVQLmYgUlAq8SjzSUwo9S6TWmHUT5cpinPScBB/IaIntryee6D474wWZkd8AWZGPJQ6IYgZkmN5Yit7pNHQ72+gx3mDHjBAoGASZvf+tPgw++Z3OSOzPBvVojYTwPPIQC7N3LC4h4yG3ayi6/KcYIx9+EQIY7e+GRzZsyDpa2IokpCetpXhbJLdZsZGCrdPczF3mqZHPZ+Kmx0WlKOkqx1FpHpfxgG0pZSSD2YuYOG2ZnR0IRxzyaavHlfyNnX2MC43vTyJtoc1AY=";
 
+        System.out.println("DES prikey:" + CipherUtils.encryptByDES(priKey, "12345678"));
+
+        //esim的公钥
         String pubKey = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoDsQ/OsFTdnmP4O4Zp4IoOKv/pm+FXknGRx07kVgZcM5Vmn22MhnxEL/5hgPa09VzjCxNHDQI26RdUo2p3ZPN/GMeHi3rNl7LQ1Y1E1QSIVWUYv2T84Ag1YSA1WcRkEWrJHwtcWaeva7fbQ8tifIvTbBOQT7XhW3nLAODohicMUBGqS40LpjelDMndeEa0vceNmC3diwRILzK3Oihjaq8mUfJp7bt56Qfw1FFMiZjrJ8zSovVoAgaEEZtMmanoo7gIYf5e0j7O/Zxu3HQ4fHHNU/o49Ja6whz2CXmDUFC45YbvDEONEaQn4KBkYoBbuWDkkKa23EIua5iDXH/btzPQIDAQAB";
 
         String plain = "abc-123";

@@ -141,6 +141,8 @@ curl -X POST http://host:port/esim-topup-service/esim/manage/setMerchantPrepayAc
 ```shell
 curl -o esip_product.csv http://192.168.16.109:40020/esim-topup-service/esim/manage/exportEsimProduct
 ``` 
+
+    
 即可下载库存数据模板（默认文件名是esim_product.csv)，文件编码是UTF-8，某些软件打开，中文可能有乱码。可以用文本编辑器打开后再保存的方法试试。
 
 

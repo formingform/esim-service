@@ -2,9 +2,11 @@ package com.topos.esim.api.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import javax.validation.constraints.NotNull;
 
+@EqualsAndHashCode(callSuper = true)
 @Data
 public class ListProductRequest extends PagingRequest{
 
