@@ -57,6 +57,7 @@ system:
       - esim
 
     # 充值合约结算时，token的收款人，
+    #这个地址要和充值合约的收款人设置一致。
     order_settle_recipient: "0xd4CA549FCdd2430C0c93134cD0D7cd8424fA7e05"
 
     # 充值订单下单后，订单结算有效期(24小时），单位：秒。
