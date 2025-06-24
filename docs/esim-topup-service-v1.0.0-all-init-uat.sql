@@ -2,14 +2,14 @@
 USE `esim_topup`;
 
 
-# 配置对接的PlatON链信息
-# http_rpc: 链的rpc地址 https://samurai.platon.network
-# chain_id：链ID
-# sync_block_number: 链的当前块高
+# PlatON开发网链的配置信息
+# http_rpc: rpc地址
+# chain_id: 链ID
+# sync_block_number: 当前块高
 # topup_contract: esim充值合约地址
 
--- 配置PlatON链信息
-INSERT INTO `network` (`id`, `name`, `http_rpc`, `chain_id`, `symbol`, `sync_block_number`, `topup_contract`) VALUES (1, 'PlatON开发网', 'https://devnet2openapi.platon.network/rpc', 2206132, 'LAT', 81177048, '0xC01b812734F6E662b7bAFdfbfA86e643FF2b49C7');
+-- 配置PlatON开发网链信息
+INSERT INTO `network` (`id`, `name`, `http_rpc`, `chain_id`, `symbol`, `sync_block_number`, `topup_contract`) VALUES (1, 'PlatON开发网', 'https://devnet2openapi.platon.network/rpc', 210425, 'LAT', 81177048, '0xC01b812734F6E662b7bAFdfbfA86e643FF2b49C7');
 
 # 初始化KMS账户表
 INSERT INTO `kms_account` (`kms_key_id`, `address`) VALUES ('2uZdsy0r7Pjxkj0sYqyGEVExUCg', '0xc9e9a0ebc9237b77d52936a66bf95d43acf8bb00');
@@ -22,17 +22,17 @@ INSERT INTO `kms_account` (`kms_key_id`, `address`) VALUES ('2uZdsy0r7Pjxkj0sYqy
 # callback_access_id：esim给供应商的回调用access id
 # callback_access_key：esim给供应商的回调用access key（需DES加密）
 -- 供应商初始化
-insert into `supplier` (`id`, `supplier_name`, `access_url`, `access_id`, `access_key`, `callback_access_id`, `callback_access_key`) values (1, 'OpenAPI_prod', 'http://sg.runnto.com:40768/openapi/v3/', '2ac42943-1189-4406-adcd-423bbdce5098', 'kRk9tkqV+FadnMM9qCFD0ne0BkzWExItksFd6R5QfGcKymXlesKPUw==', 'c17d38da-359f-4daa-9ed4-cb5ccfe601fb', 'RuHWD9SSh/hBNZv9Qjdv01lLwqE4ysEwEbcsMBlzE68xU0bwz8n7Aw==');
+insert into `supplier` (`id`, `supplier_name`, `access_url`, `access_id`, `access_key`, `callback_access_id`, `callback_access_key`) values (1, 'OpenAPI_dDEV', 'http://sg.runnto.com:40768/openapi/v3/', '2ac42943-1189-4406-adcd-423bbdce5098', 'kRk9tkqV+FadnMM9qCFD0ne0BkzWExItksFd6R5QfGcKymXlesKPUw==', 'c17d38da-359f-4daa-9ed4-cb5ccfe601fb', 'RuHWD9SSh/hBNZv9Qjdv01lLwqE4ysEwEbcsMBlzE68xU0bwz8n7Aw==');
 
-# 配置TOKEN，配置完成后，token.ID(1和2，要配置到充值合约中)
+# PlatON开发网TOKEN配置，配置完成后，token.ID(1和2，要配置到充值合约中)
 # network_id: 参考network表中的初始化ID
 # name：USDT或者USDC
 # symbol：USDT或者USDC
 # decimals: 精度
 # contract：token合约地址
--- token初始化
-INSERT INTO `token` (`id`, `network_id`, `name`, `symbol`, `decimals`, `contract`) VALUES (1, 1, 'USDT', 'USDT',  6, '0x877149B4428A731fF08A301103EBFB7BE7ad4183');
-INSERT INTO `token` (`id`, `network_id`, `name`, `symbol`, `decimals`, `contract`) VALUES (2, 1, 'USDC', 'USDC',  6,'0xb9c7Ea17e70Ca9F4BfF7F1c11D8AE1deBb2c5fCF');
+-- token初始化， PlatON开发网
+INSERT INTO `token` (`id`, `network_id`, `name`, `symbol`, `decimals`, `contract`) VALUES (1, 1, 'USDT', 'USDT',  6, '0x1e6E4b48F6F57Aa7cefd8239e8515694D110386B');
+INSERT INTO `token` (`id`, `network_id`, `name`, `symbol`, `decimals`, `contract`) VALUES (2, 1, 'USDC', 'USDC',  6,'0x229b68722bF16CCc7186Dc8760b3D8C5980fe609');
 
 -- 国家标准ISO2位代码初始化
 INSERT INTO `country` (`id`, `country_code`, `country_name`, `alias`) VALUES (1, 'AF', 'Afghanistan', 'AF,Afghanistan');

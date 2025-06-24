@@ -1,6 +1,6 @@
 #服务器配置
 server:
-  port: 40010
+  port: 40020
   tomcat:
     max-connections: 20000
     threads:
@@ -14,7 +14,7 @@ server:
 
 # 是否提供API DOC文档访问
 swagger3:
-  enable: true
+  enable: false
 
 # 数据库等密码的加密，加密用的缺省密码是：123456
 jasypt:
@@ -47,7 +47,7 @@ system:
     network_id: 1
 
     # 随机EOA账户地址，用户发送某些只能有EOA地址发起的CALL调用
-    temp_eoa_address: 0x463118eb1d62eb3ef6382e7958d497b89735cdff
+    temp_eoa_address: "0x463118eb1d62eb3ef6382e7958d497b89735cdff"
 
     # 供应商ID，需要在Supplier表中存在的。目前只有1个：OpenAPI。
     supplier_id: 1
@@ -57,7 +57,7 @@ system:
       - esim
 
     # 充值合约结算时，token的收款人，
-    order_settle_recipient: "0xd4ca549fcdd2430c0c93134cd0d7cd8424fa7e05"
+    order_settle_recipient: "0x9B5Dc275Ee15d3a37fC4db959bE4DC4a6c828fC0"
 
     # 充值订单下单后，订单结算有效期(24小时），单位：秒。
     order_settle_expire_in_seconds: 86400
@@ -68,8 +68,14 @@ system:
     # 系统数据库中敏感信息加密时的DES密码
     des_password: ${DES_PASSWORD:12345678}
 
+    # 重置合约调用的gas price
+    gas_price: "10000000000"
+
+    # 重置合约调用的gas limit
+    gas_limit: "1000000"
+
     # 模拟激活后的套餐数据
-    mock_plan_data: true
+    mock_plan_data: false
 
 #日志配置
 logging:
