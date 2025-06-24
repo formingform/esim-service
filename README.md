@@ -39,7 +39,13 @@ JDK version: 17.0+
 目标文件：esim-api/build/libs/esim-api.jar
 
 
+
+
 ## 部署准备：
+
+### 系统内账户概览
+
+![account_map.png](account_map.png)
 
 ### 收款人账号准备
 
