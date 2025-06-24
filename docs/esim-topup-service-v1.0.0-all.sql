@@ -227,7 +227,7 @@ CREATE TABLE `esim_product`
     `days`                int(6) COMMENT '天数, 从origin_variant_attribute中, example: 10',
     `plan_type`           varchar(16)    NOT NULL COMMENT '套餐类型,从origin_product_parameter来: Total, Daily',
     `data_size`           varchar(16)    NOT NULL COMMENT '数据流量,从origin_product_parameter来, example：10240，单位：MB',
-    `mcc`                 varchar(128) COMMENT 'MCC,从origin_product_parameter来',
+    `mcc`                 varchar(256) COMMENT 'MCC,从origin_product_parameter来',
     `throttled_speed`     varchar(32) COMMENT '流量用完后，网络的限速,从origin_product.website_description中解析而来，example:128kbps',
     `off_shelve`          boolean        NOT NULL default false COMMENT '产品下架, 从origin_product来。为true时表示不再售卖此产品',
     `create_time`         timestamp      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
