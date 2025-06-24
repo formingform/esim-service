@@ -121,7 +121,7 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
 
 
         UnsignedTransaction unsignedTransaction = this.getCreateUnsignedTransaction(txNonce,
-                kmsConfig.getGasPrice(), kmsConfig.getGasLimit(), userAddress, tokenId, amount, expire, metadata, receiveAuthorization, chainId, network.getTopupContract());
+                web3jClient.getTradeGasPrice(), web3jClient.getTradeGasLimit(), userAddress, tokenId, amount, expire, metadata, receiveAuthorization, chainId, network.getTopupContract());
 
         String txHashForSign = unsignedTransaction.getTxHashForSign();
 
@@ -179,7 +179,7 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
         long chainId = web3jClient.getNetworkMap().get(systemConfig.getNetworkId()).getChainId();
 
         UnsignedTransaction unsignedTransaction = this.getCompleteUnsignedTransaction(nonce,
-                kmsConfig.getGasPrice(), kmsConfig.getGasLimit(), contractOrderId, recipient, amount, chainId, network.getTopupContract());
+                web3jClient.getTradeGasPrice(), web3jClient.getTradeGasLimit(), contractOrderId, recipient, amount, chainId, network.getTopupContract());
 
         String unsignedTxHash = unsignedTransaction.getTxHashForSign();
 
@@ -230,7 +230,7 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
         long chainId = web3jClient.getNetworkMap().get(systemConfig.getNetworkId()).getChainId();
 
         UnsignedTransaction unsignedTransaction = this.getCancelUnsignedTransaction(nonce,
-                kmsConfig.getGasPrice(), kmsConfig.getGasLimit(), contractOrderId, chainId, network.getTopupContract());
+                web3jClient.getTradeGasPrice(), web3jClient.getTradeGasLimit(), contractOrderId, chainId, network.getTopupContract());
 
         String unsignedTxHash = unsignedTransaction.getTxHashForSign();
 

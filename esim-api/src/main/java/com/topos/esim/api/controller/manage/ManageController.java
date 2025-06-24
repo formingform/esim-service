@@ -110,11 +110,11 @@ public class ManageController {
                     CSVFormat
                             .DEFAULT
                             .builder()
-                            .setHeader("merchant id", "product code", "product name", "plan type", "data size", "days", "throttled speed", "supply price", "retail price",  "off shelve")
+                            .setHeader("merchant id", "variant code", "product code", "product name", "plan type", "data size", "days", "throttled speed", "supply price", "retail price",  "off shelve")
                             .get());
 
             for (EsimProduct esimProduct : esimProductList) {
-                csvPrinter.printRecord("", esimProduct.getProductCode(), esimProduct.getProductName(),
+                csvPrinter.printRecord("", esimProduct.getOriginVariantCode(), esimProduct.getProductCode(), esimProduct.getProductName(),
                         esimProduct.getPlanType(), esimProduct.getDataSize(), esimProduct.getDays(), esimProduct.getThrottledSpeed(),
                         esimProduct.getSupplyPrice(), "", esimProduct.getOffShelve());
             }

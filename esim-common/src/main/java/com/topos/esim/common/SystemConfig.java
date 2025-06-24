@@ -4,6 +4,8 @@ import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.List;
 
 /**
@@ -50,5 +52,24 @@ public class SystemConfig {
     private boolean refundIfSubmitFailed = false;
 
 
+    //重置合约调用的gas price
+    private String gasPrice;
+    //重置合约调用的gas price
+    public BigInteger getGasPrice(){
+        return new BigInteger(gasPrice);
+    }
+
+    //重置合约调用的gas limit
+    private String gasLimit;
+    public BigInteger getGasLimit(){
+        return new BigInteger(gasLimit);
+    }
+
+
     private boolean mockPlanData = false;
+
+
+    public BigDecimal getGasPriceMakeupPercent(){
+        return new BigDecimal("0.05");
+    }
 }

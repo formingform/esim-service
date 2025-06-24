@@ -331,6 +331,34 @@ public class Web3jClient {
         return response;
     }
 
+
+    public BigInteger getGasPrice() throws IOException {
+        return getWeb3j(systemConfig.getNetworkId()).ethGasPrice().send().getGasPrice();
+    }
+
+
+    public BigInteger getTradeGasPrice(){
+        if (null != systemConfig.getGasPrice()) {
+            return systemConfig.getGasPrice();
+        } else {
+
+            try {
+                BigInteger gasPrice = this.getGasPrice();
+                // 在链上的平均Gas Price上增加一定的比例,可以加快交易被打包出块的概率
+                BigInteger increase = new BigDecimal(gasPrice).multiply(systemConfig.getGasPriceMakeupPercent()).toBigInteger();
+                return gasPrice.add(increase);
+            } catch (IOException e) {
+                log.error("ethGasPrice().send() error", e);
+                return systemConfig.getGasPrice();
+            }
+        }
+    }
+
+
+    public BigInteger getTradeGasLimit() {
+        return systemConfig.getGasLimit();
+    }
+
     /*public static void main(String[] args){
         Web3j web3j = Web3j.build(new HttpService("https://devnet2openapi.platon.network/rpc", false));
 

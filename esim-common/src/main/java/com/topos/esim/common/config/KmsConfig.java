@@ -21,8 +21,8 @@ import java.util.stream.Collectors;
 @ConfigurationProperties(prefix = "kms.config")
 public class KmsConfig {
 
-    private BigInteger gasPrice = BigInteger.valueOf(10000000000L);
-    private BigInteger gasLimit = BigInteger.valueOf(1000000);
+/*    private BigInteger gasPrice = BigInteger.valueOf(10000000000L);
+    private BigInteger gasLimit = BigInteger.valueOf(1000000);*/
     private BigInteger transferLimit = BigInteger.valueOf(500000);
 
     public static final String CLASSPATH = "classpath:";
