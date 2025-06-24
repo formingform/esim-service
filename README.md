@@ -41,6 +41,10 @@ JDK version: 17.0+
 
 ## 部署准备：
 
+### 收款人账号准备
+
+准备一个收款人账号，订单的收入，将转入此账号。此账号需配置在application.yml(order_settle_recipient) 和 充值合约中。
+
 ### 准备一个jasypt加密用密码，用来加密yml中敏感信息
 
 ### 准备一个DES加密用密码，最低长度8个字符。用来加密存储在DB中的esim服务私钥，各方的access key。
@@ -52,13 +56,12 @@ JDK version: 17.0+
 
 esim服务系统内置账户，需要承担发送充值交易、结算交易、退款交易上链时的LAT手续费,因此，需要预先充值LAT
 
-
-为esim服务申请一个或多个内部账户，记录下：kms key id 和 账户地址。（).
+为esim服务申请一个或多个内部账户，记录下：kms key id 和 账户地址。通过修改esim-topup-service-v1.0.0-all-init.sql，存放到kms_accountibao中.
 
 在docs/esim-topup-service-v1.0.0-all-init.sql中配置 kms_account表记录。
   
   - 预付费商户账户
-    预付费商户接入后，需要在此预付费账户上预存USDC/USDT，不同TOKEN预存到同一个账户地址
+    预付费商户接入后，需要在此预付费账户上预存USDC/USDT，不同TOKEN预存到同一个账户地址。后续通过管理接口，配置到merchant_prepay_account表
 
 
 ###  供应商相关（目前只有OPEN API)
