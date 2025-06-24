@@ -58,9 +58,7 @@ esim服务系统内置账户，需要承担发送充值交易、结算交易、�
 在docs/esim-topup-service-v1.0.0-all-init.sql中配置 kms_account表记录。
   
   - 预付费商户账户
-    预付费商户接入后，需要在此预付费账户上预存USDC/USDT，不同TOKEN可以预存到同一个账户地址，也可以为不同TOKEN生成不同的KMS账户，每种TOKEN预存到各自的账户地址上
-    1. 为预付费商户预存USDC（tokenId:2）生成一个账户，记录下：kms key id 和 账户地址。
-    2. 为预付费商户预存USDT（tokenId:1）生成一个账户，记录下：kms key id 和 账户地址。
+    预付费商户接入后，需要在此预付费账户上预存USDC/USDT，不同TOKEN预存到同一个账户地址
 
 
 ###  供应商相关（目前只有OPEN API)
