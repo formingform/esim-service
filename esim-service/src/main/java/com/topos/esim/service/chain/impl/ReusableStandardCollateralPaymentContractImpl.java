@@ -114,48 +114,52 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
 
         //交易发送都使用system wallet
         KmsAccount kmsAccount = kmsAccountService.acquireKmsAccount();
-        String systemKmsKeyId = kmsAccount.getKmsKeyId();
-        String systemKmsAddress = kmsAccount.getAddress();
 
-        BigInteger txNonce = walletTransactionService.getNonce(systemKmsAddress, systemConfig.getNetworkId());
+        try{
+            String systemKmsKeyId = kmsAccount.getKmsKeyId();
+            String systemKmsAddress = kmsAccount.getAddress();
 
-
-        UnsignedTransaction unsignedTransaction = this.getCreateUnsignedTransaction(txNonce,
-                web3jClient.getTradeGasPrice(), web3jClient.getTradeGasLimit(), userAddress, tokenId, amount, expire, metadata, receiveAuthorization, chainId, network.getTopupContract());
-
-        String txHashForSign = unsignedTransaction.getTxHashForSign();
-
-        log.debug("请求KMS签名create交易");
-        KmsResponse kmsResponse = kmsService.signRequest(systemKmsKeyId, txHashForSign);
+            BigInteger txNonce = walletTransactionService.getNonce(systemKmsAddress, systemConfig.getNetworkId());
 
 
-        if (!KmsResponse.Status.SUCCESS.equals(kmsResponse.getStatus())) {
-            log.error("Failed to request KMS, {}.", kmsResponse.getErrMsg());
-            throw new RuntimeException("调用充值合约的create方法，请求KMS签名失败");
-        }
-        //WalletTransaction walletTransaction = getWalletTransaction(issuerNonce, chainId, sysConfig.getMobileTopupPaymentContract(), unsignedTransaction, kmsResponse, kmsConfig.getkucoinPrivateKey().getAddress());
+            UnsignedTransaction unsignedTransaction = this.getCreateUnsignedTransaction(txNonce,
+                    web3jClient.getTradeGasPrice(), web3jClient.getTradeGasLimit(), userAddress, tokenId, amount, expire, metadata, receiveAuthorization, chainId, network.getTopupContract());
 
-        String signedTransaction = TransactionHelper.getSignedTransaction(unsignedTransaction.getRawTransaction(), chainId, TransactionHelper.getSignatureData(kmsResponse.getSignature()));
+            String txHashForSign = unsignedTransaction.getTxHashForSign();
 
-        log.info("准备发送已签名的create交易, chainId:{}, 充值合约地址:{}",  chainId, network.getTopupContract());
+            log.debug("请求KMS签名create交易");
+            KmsResponse kmsResponse = kmsService.signRequest(systemKmsKeyId, txHashForSign);
 
-        //发送交易(交易结果在监听事件中处理)
-        EthSendTransaction ethSendTransaction = null;
-        try {
+
+            if (!KmsResponse.Status.SUCCESS.equals(kmsResponse.getStatus())) {
+                log.error("调用充值合约的create方法，请求KMS签名失败, {}.", kmsResponse.getErrMsg());
+                throw new BizException("failed to request KMS sign to create order");
+            }
+            //WalletTransaction walletTransaction = getWalletTransaction(issuerNonce, chainId, sysConfig.getMobileTopupPaymentContract(), unsignedTransaction, kmsResponse, kmsConfig.getkucoinPrivateKey().getAddress());
+
+            String signedTransaction = TransactionHelper.getSignedTransaction(unsignedTransaction.getRawTransaction(), chainId, TransactionHelper.getSignatureData(kmsResponse.getSignature()));
+
+            log.info("准备发送已签名的create交易, chainId:{}, 充值合约地址:{}",  chainId, network.getTopupContract());
+
+            //发送交易(交易结果在监听事件中处理)
+            EthSendTransaction ethSendTransaction = null;
+
             ethSendTransaction = web3jClient.getWeb3j(systemConfig.getNetworkId()).ethSendRawTransaction(signedTransaction).sendAsync().get();
+            if (ethSendTransaction.hasError()) {
+                log.error("调用充值合约的create方法出错, txHash:{}, errMessage:{}", ethSendTransaction.getTransactionHash(), ethSendTransaction.getError().getMessage());
+                throw new BizException("ailed to call topup contract create function");
+            }
+
+            return ethSendTransaction.getTransactionHash();
+
         } catch (Exception e) {
-            log.error("调用充值合约的create方法出错", e);
-            throw new BizException("call topup contract error");
+            log.error("failed to create order", e);
+            throw new BizException("failed to create order");
         } finally {
             //只有交易发送后，才能释放
             kmsAccountService.releaseKmsAccount(kmsAccount);
         }
-        if (ethSendTransaction.hasError()) {
-            log.error("调用充值合约的create方法出错, txHash:{}, errMessage:{}", ethSendTransaction.getTransactionHash(), ethSendTransaction.getError().getMessage());
-            throw new BizException("call topup contract error");
-        }
 
-        return ethSendTransaction.getTransactionHash();
     }
 
 
@@ -172,43 +176,45 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
 
         //交易发送都使用system wallet
         KmsAccount kmsAccount = kmsAccountService.acquireKmsAccount();
-        String systemKmsKeyId = kmsAccount.getKmsKeyId();
-        String systemKmsAddress = kmsAccount.getAddress();
-
-        BigInteger nonce = walletTransactionService.getNonce(systemKmsAddress, systemConfig.getNetworkId());
-        long chainId = web3jClient.getNetworkMap().get(systemConfig.getNetworkId()).getChainId();
-
-        UnsignedTransaction unsignedTransaction = this.getCompleteUnsignedTransaction(nonce,
-                web3jClient.getTradeGasPrice(), web3jClient.getTradeGasLimit(), contractOrderId, recipient, amount, chainId, network.getTopupContract());
-
-        String unsignedTxHash = unsignedTransaction.getTxHashForSign();
-
-        KmsResponse kmsResponse = kmsService.signRequest(systemKmsKeyId, unsignedTxHash);
-
-
-        if (!KmsResponse.Status.SUCCESS.equals(kmsResponse.getStatus())) {
-            log.warn("Failed to request KMS, failure reason: {}.", kmsResponse.getErrMsg());
-            throw new RuntimeException("调用充值合约的complete方法，请求KMS签名失败");
-        }
-       String signedTransaction = TransactionHelper.getSignedTransaction(unsignedTransaction.getRawTransaction(), chainId, TransactionHelper.getSignatureData(kmsResponse.getSignature()));
-
-        log.info("准备发送已签名的complete交易, chainId:{}, 充值合约地址:{}",  chainId, network.getTopupContract());
-
-        //发送交易(交易结果在监听事件中处理)
-        EthSendTransaction ethSendTransaction = null;
         try {
-            ethSendTransaction = web3jClient.getWeb3j(systemConfig.getNetworkId()).ethSendRawTransaction(signedTransaction).sendAsync().get();
+            String systemKmsKeyId = kmsAccount.getKmsKeyId();
+            String systemKmsAddress = kmsAccount.getAddress();
+
+            BigInteger nonce = walletTransactionService.getNonce(systemKmsAddress, systemConfig.getNetworkId());
+            long chainId = web3jClient.getNetworkMap().get(systemConfig.getNetworkId()).getChainId();
+
+            UnsignedTransaction unsignedTransaction = this.getCompleteUnsignedTransaction(nonce,
+                    web3jClient.getTradeGasPrice(), web3jClient.getTradeGasLimit(), contractOrderId, recipient, amount, chainId, network.getTopupContract());
+
+            String unsignedTxHash = unsignedTransaction.getTxHashForSign();
+
+            KmsResponse kmsResponse = kmsService.signRequest(systemKmsKeyId, unsignedTxHash);
+
+
+            if (!KmsResponse.Status.SUCCESS.equals(kmsResponse.getStatus())) {
+                log.warn("调用充值合约的complete方法，请求KMS签名失败: {}.", kmsResponse.getErrMsg());
+                throw new BizException("failed to request KMS sign to complete order");
+            }
+            String signedTransaction = TransactionHelper.getSignedTransaction(unsignedTransaction.getRawTransaction(), chainId, TransactionHelper.getSignatureData(kmsResponse.getSignature()));
+
+            log.info("准备发送已签名的complete交易, chainId:{}, 充值合约地址:{}",  chainId, network.getTopupContract());
+
+            //发送交易(交易结果在监听事件中处理)
+            EthSendTransaction ethSendTransaction = web3jClient.getWeb3j(systemConfig.getNetworkId()).ethSendRawTransaction(signedTransaction).sendAsync().get();
+            if (ethSendTransaction.hasError()) {
+                log.error("调用充值合约的complete方法出错, txHash:{}, errMessage:{}", ethSendTransaction.getTransactionHash(), ethSendTransaction.getError().getMessage());
+                throw new BizException("failed to call topup contract complete function");
+            }
+            return ethSendTransaction.getTransactionHash();
+        } catch (BizException e) {
+            throw e;
         } catch (Exception e) {
-            log.error("调用充值合约的complete方法出错", e);
-            throw new BizException("调用充值合约的complete方法出错");
+            log.error("failed to complete order", e);
+            throw new BizException("failed to complete order");
         }finally {
             kmsAccountService.releaseKmsAccount(kmsAccount);
         }
-        if (ethSendTransaction.hasError()) {
-            log.error("调用充值合约的complete方法出错, txHash:{}, errMessage:{}", ethSendTransaction.getTransactionHash(), ethSendTransaction.getError().getMessage());
-            throw new BizException("调用充值合约的complete方法出错");
-        }
-        return ethSendTransaction.getTransactionHash();
+
     }
 
     /**
@@ -222,44 +228,46 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
 
         //交易发送都使用system wallet
         KmsAccount kmsAccount = kmsAccountService.acquireKmsAccount();
-        String systemKmsKeyId = kmsAccount.getKmsKeyId();
-        String systemKmsAddress = kmsAccount.getAddress();
-
-
-        BigInteger nonce = walletTransactionService.getNonce(systemKmsAddress, systemConfig.getNetworkId());
-        long chainId = web3jClient.getNetworkMap().get(systemConfig.getNetworkId()).getChainId();
-
-        UnsignedTransaction unsignedTransaction = this.getCancelUnsignedTransaction(nonce,
-                web3jClient.getTradeGasPrice(), web3jClient.getTradeGasLimit(), contractOrderId, chainId, network.getTopupContract());
-
-        String unsignedTxHash = unsignedTransaction.getTxHashForSign();
-
-        KmsResponse kmsResponse = kmsService.signRequest(systemKmsKeyId, unsignedTxHash);
-
-        if (!KmsResponse.Status.SUCCESS.equals(kmsResponse.getStatus())) {
-            log.warn("Failed to request KMS, failure reason: {}.", kmsResponse.getErrMsg());
-            throw new RuntimeException("调用充值合约的cancel方法，请求KMS签名失败");
-        }
-        String signedTransaction = TransactionHelper.getSignedTransaction(unsignedTransaction.getRawTransaction(), chainId, TransactionHelper.getSignatureData(kmsResponse.getSignature()));
-
-        log.info("准备发送已签名的cancel交易, chainId:{}, 充值合约地址:{}",  chainId, network.getTopupContract());
-
-        //发送交易(交易结果在监听事件中处理)
-        EthSendTransaction ethSendTransaction = null;
         try {
-            ethSendTransaction = web3jClient.getWeb3j(systemConfig.getNetworkId()).ethSendRawTransaction(signedTransaction).sendAsync().get();
+            String systemKmsKeyId = kmsAccount.getKmsKeyId();
+            String systemKmsAddress = kmsAccount.getAddress();
+
+
+            BigInteger nonce = walletTransactionService.getNonce(systemKmsAddress, systemConfig.getNetworkId());
+            long chainId = web3jClient.getNetworkMap().get(systemConfig.getNetworkId()).getChainId();
+
+            UnsignedTransaction unsignedTransaction = this.getCancelUnsignedTransaction(nonce,
+                    web3jClient.getTradeGasPrice(), web3jClient.getTradeGasLimit(), contractOrderId, chainId, network.getTopupContract());
+
+            String unsignedTxHash = unsignedTransaction.getTxHashForSign();
+
+            KmsResponse kmsResponse = kmsService.signRequest(systemKmsKeyId, unsignedTxHash);
+
+            if (!KmsResponse.Status.SUCCESS.equals(kmsResponse.getStatus())) {
+                log.error("调用充值合约的cancel方法，请求KMS签名失败: {}.", kmsResponse.getErrMsg());
+                throw new BizException("failed to request KMS sign to complete order");
+            }
+            String signedTransaction = TransactionHelper.getSignedTransaction(unsignedTransaction.getRawTransaction(), chainId, TransactionHelper.getSignatureData(kmsResponse.getSignature()));
+
+            log.info("准备发送已签名的cancel交易, chainId:{}, 充值合约地址:{}",  chainId, network.getTopupContract());
+
+            //发送交易(交易结果在监听事件中处理)
+            EthSendTransaction ethSendTransaction = web3jClient.getWeb3j(systemConfig.getNetworkId()).ethSendRawTransaction(signedTransaction).sendAsync().get();
+            if (ethSendTransaction.hasError()) {
+                log.error("调用充值合约的cancel方法出错, txHash:{}, errMessage:{}", ethSendTransaction.getTransactionHash(), ethSendTransaction.getError().getMessage());
+                throw new BizException("failed to call topup contract cancel function");
+            }
+
+            return ethSendTransaction.getTransactionHash();
+        } catch (BizException e) {
+            throw e;
         } catch (Exception e) {
-            log.error("调用充值合约的cancel方法出错", e);
-            throw new BizException("调用充值合约的cancel方法出错");
+            log.error("failed to cancel order", e);
+            throw new BizException("failed to cancel order");
         }finally {
             kmsAccountService.releaseKmsAccount(kmsAccount);
         }
-        if (ethSendTransaction.hasError()) {
-            log.error("调用充值合约的cancel方法出错, txHash:{}, errMessage:{}", ethSendTransaction.getTransactionHash(), ethSendTransaction.getError().getMessage());
-            throw new BizException("调用充值合约的cancel方法出错");
-        }
 
-        return ethSendTransaction.getTransactionHash();
     }
 
 

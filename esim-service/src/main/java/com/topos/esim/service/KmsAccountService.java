@@ -28,9 +28,13 @@ public class KmsAccountService {
     public KmsAccount acquireKmsAccount() {
         KmsAccount account = null;
         try {
-            account = this.kmsAccountQueue.poll(10, TimeUnit.SECONDS);
+            account = this.kmsAccountQueue.poll(20, TimeUnit.SECONDS);
         } catch (Exception e) {
             log.error("Failed to select kms account");
+        }
+        if (account == null) {
+            log.error("cannot acquire KMS account");
+            throw new BizException("cannot acquire KMS account");
         }
 
         return account;
