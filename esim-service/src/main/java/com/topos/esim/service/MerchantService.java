@@ -460,6 +460,8 @@ public class MerchantService {
             throw new BizException("parse uploaded file error");
         }
 
+
+        boolean isFirstLine = true;
         String firstMerchantId = null;
 
         List<MerchantProduct> merchantProductList = new ArrayList<>();
@@ -470,12 +472,21 @@ public class MerchantService {
             String offShelve = record.get("off shelve");
 
             if(StringUtils.isAllEmpty(merchantId,productCode,retailPrice,offShelve)){
-                break;
+                continue;
             }
-            if(firstMerchantId==null){
+
+            if(isFirstLine){
+                isFirstLine = false;
                 firstMerchantId = merchantId;
             }
-            if(!StringUtils.equalsIgnoreCase(firstMerchantId,merchantId)){
+
+            if(StringUtils.isNotEmpty(firstMerchantId)){
+                log.error("第一行没有商户ID");
+                throw new BizException("第一行没有商户ID");
+            }
+
+
+            if(StringUtils.isNotEmpty(merchantId) && !StringUtils.equalsIgnoreCase(firstMerchantId, merchantId)){
                 log.error("一次上架只能为一个商户服务");
                 throw new BizException("一次上架只能为一个商户服务");
             }
@@ -483,11 +494,11 @@ public class MerchantService {
             log.debug("read from CSV file, merchantId:{}, productCode:{}, retailPrice:{}, offShelve:{}", merchantId, productCode, retailPrice, offShelve);
 
             MerchantProduct merchantProduct = new MerchantProduct();
-            merchantProduct.setMerchantId(merchantId);
+            merchantProduct.setMerchantId(firstMerchantId);
             merchantProduct.setProductCode(productCode);
             merchantProduct.setProductType("esim");
             merchantProduct.setRetailPrice(new BigDecimal(retailPrice));
-            merchantProduct.setOffShelve(offShelve.equalsIgnoreCase("true") || offShelve.equals("1"));
+            merchantProduct.setOffShelve(!offShelve.equalsIgnoreCase("FALSE")); //取反
             merchantProductList.add(merchantProduct);
         }
 
