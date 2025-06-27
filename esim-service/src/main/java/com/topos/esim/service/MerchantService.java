@@ -480,7 +480,7 @@ public class MerchantService {
                 firstMerchantId = merchantId;
             }
 
-            if(StringUtils.isNotEmpty(firstMerchantId)){
+            if(StringUtils.isEmpty(firstMerchantId)){
                 log.error("第一行没有商户ID");
                 throw new BizException("第一行没有商户ID");
             }
