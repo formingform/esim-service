@@ -295,10 +295,12 @@ CREATE TABLE `orders`
     `refund_tx_hash`    varchar(66) COMMENT '退款交易hash',
     `status`            varchar(64)    NOT NULL COMMENT '订单内部跟踪状态: INIT, PREPAY_SUCCESS, PREPAY_FAIL, SUBMIT_SUCCESS, SUBMIT_FAIL, RECHARGE_SUCCESS, RECHARGE_FAIL, CALL_COMPLETE, COMPLETE_FAIL, CALL_CANCEL, CANCEL_FAIL, COMPLETED, CANCELED',
     `status_desc`       varchar(256) COMMENT '状态描述，比如失败原因',
-    `finish_time`       timestamp  comment '订单最终结束时间',
     `callback_url`      varchar(256) COMMENT '订单状态变更回调接口',
+    `query_supplier_times`  int NOT NULL DEFAULT 0 COMMENT '查询供应商订单状态次数',
+    `data_version`          int NOT NULL DEFAULT 0 COMMENT '数据版本',
     `create_time`       timestamp      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `update_time`       timestamp      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+
     PRIMARY KEY (`id`),
     UNIQUE KEY (`merchant_id`, `merchant_order_ref`),
     UNIQUE KEY (`contract_order_id`),
@@ -306,8 +308,26 @@ CREATE TABLE `orders`
     INDEX (`status`),
     INDEX (`create_tx_hash`),
     INDEX (`settle_tx_hash`),
-    INDEX (`refund_tx_hash`)
+    INDEX (`refund_tx_hash`),
+    INDEX (`query_supplier_times`),
+    INDEX (`data_version`)
 ) COMMENT '商品订单，一个订单一个ESIM商品，也就是一个套餐';
+
+DROP TABLE IF EXISTS `faulty_orders`;
+CREATE TABLE `faulty_order`
+(
+    `id`             int          NOT NULL AUTO_INCREMENT COMMENT 'ID',
+    `order_id`       int          NOT NULL COMMENT '订单ID',
+    `current_status` varchar(64)  NOT NULL COMMENT '当前状态',
+    `next_status`    varchar(64)  NOT NULL COMMENT '下一个状态',
+    `description`    varchar(256) NOT NULL COMMENT '描述',
+    `create_time`    timestamp    NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time`    timestamp    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    INDEX (`order_id`)
+) COMMENT '异常订单表';
+
+
 
 
 -- 订单的ESIM卡的激活二维码

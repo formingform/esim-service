@@ -2,7 +2,7 @@ package com.topos.esim.api.task;
 
 
 import com.topos.esim.common.SystemConfig;
-import com.topos.esim.common.exception.SubmitFailedCauseOderIdExist;
+import com.topos.esim.common.exception.SupplierCreateOrderFailed;
 import com.topos.esim.dao.entity.EsimProduct;
 import com.topos.esim.dao.entity.Orders;
 import com.topos.esim.service.OrderService;
@@ -76,7 +76,7 @@ public class SubmitChannelTask {
                 orders.setStatus(Orders.Status.SUBMIT_SUCCESS);
 
                 submitSuccessList.add(orders);
-            }catch (SubmitFailedCauseOderIdExist e) {
+            }catch (SupplierCreateOrderFailed e) {
                 log.error("订单重复提交，需要退款，orderId: {}", orders.getId());
                 orders.setStatus(Orders.Status.RECHARGE_FAIL);
                 orders.setStatusDesc(StringUtils.substring(e.getMessage(), 0, 255));
@@ -84,11 +84,7 @@ public class SubmitChannelTask {
             }catch (Exception e) {
                 log.error("call open openapi(create_purchase_order) failed", e);
                 orders.setStatus(Orders.Status.SUBMIT_FAIL);
-                if (StringUtils.length(e.getMessage()) > 256) {
-                    orders.setStatusDesc(StringUtils.substring(e.getMessage(), 0, 255));
-                } else {
-                    orders.setStatusDesc(e.getMessage());
-                }
+                orders.setStatusDesc(StringUtils.substring(e.getMessage(), 0, 255));
                 submitFailedList.add(orders);
             }
         }

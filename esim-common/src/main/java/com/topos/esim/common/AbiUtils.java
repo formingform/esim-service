@@ -1,14 +1,18 @@
 package com.topos.esim.common;
 
-import org.web3j.abi.FunctionReturnDecoder;
-import org.web3j.abi.TypeEncoder;
-import org.web3j.abi.TypeReference;
-import org.web3j.abi.Utils;
+import org.apache.commons.lang3.StringUtils;
+import org.web3j.abi.*;
 import org.web3j.abi.datatypes.*;
+import org.web3j.abi.datatypes.generated.Uint256;
+import org.web3j.abi.datatypes.generated.Uint8;
+import org.web3j.utils.Numeric;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
 
 public class AbiUtils {
 
@@ -97,4 +101,38 @@ public class AbiUtils {
 
         return decoded;
     }
+
+    /**
+     *
+     * @param functionSignature 方法签名：如：Error(string)
+     * @return hex,0x开头，4个字节
+     */
+    public static String getFunctionSelector(String functionSignature){
+        // 1. 定义原始函数签名
+        //String functionSignature = "Error(string)";
+
+        // 2. 计算 Keccak-256 哈希
+        byte[] hashBytes = org.web3j.crypto.Hash.sha3(functionSignature.getBytes());
+        String keccakHash = Numeric.toHexString(hashBytes); // 完整哈希值
+        // 3. 截取前4字节（8位十六进制字符）
+        // "0x" + 8字符
+        return keccakHash.substring(0, 10);
+    }
+
+
+    /*public static void main(String[] args) throws ExecutionException, InterruptedException {
+        List<TypeReference<org.web3j.abi.datatypes.Type>> revertReasonType = Collections.singletonList((TypeReference<Type>) TypeReference.create(AbiTypes.getType("string")));
+
+        String error_data = "0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000006408c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001845434453413a20696e76616c6964207369676e6174757265000000000000000000000000000000000000000000000000000000000000000000000000";
+
+        String hexRevertReason = StringUtils.substringAfter(error_data,"0x08c379a0");
+        hexRevertReason = StringUtils.substringAfter(hexRevertReason,"08c379a0");
+
+        List<Type> decoded = FunctionReturnDecoder.decode(hexRevertReason, revertReasonType);
+        Utf8String decodedRevertReason = (Utf8String)decoded.get(0);
+
+
+
+        System.out.println("decodedRevertReason: " + decodedRevertReason.getValue());
+    }*/
 }

@@ -56,6 +56,9 @@ system:
     supplier_product_type:
       - esim
 
+    # 从供应商处查询订单状态，最多重试多少次
+    query_supplier_max_times: 20
+
     # 充值合约结算时，token的收款人，
     #这个地址要和充值合约的收款人设置一致。
     order_settle_recipient: "0xd4CA549FCdd2430C0c93134cD0D7cd8424fA7e05"
@@ -69,12 +72,14 @@ system:
     # 系统数据库中敏感信息加密时的DES密码
     des_password: ${DES_PASSWORD:12345678}
 
-
     # 重置合约调用的gas price
     gas_price: "10000000000"
 
     # 重置合约调用的gas limit
     gas_limit: "1000000"
+
+
+
 
     # 模拟激活后的套餐数据
     mock_plan_data: true

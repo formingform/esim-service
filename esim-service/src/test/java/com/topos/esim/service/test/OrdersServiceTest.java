@@ -13,6 +13,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import javax.annotation.Resource;
 import java.util.Collections;
+import java.util.List;
 
 @SpringBootTest(classes = TestApplication.class, value = "spring.profiles.active=test")
 public class OrdersServiceTest {
@@ -70,7 +71,11 @@ public class OrdersServiceTest {
     }
 
 
-
+    @Test
+    public void test_listToQuerySupplier(){
+        List<Orders> ordersList =  orderService.listToQuerySupplier(5, Orders.Status.SUBMIT_SUCCESS, Orders.Status.SUBMIT_FAIL);
+        System.out.println("ordersList.size():" + ordersList.size());
+    }
 
 
 }

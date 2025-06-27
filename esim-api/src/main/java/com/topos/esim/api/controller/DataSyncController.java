@@ -20,14 +20,17 @@ import com.topos.esim.service.openapi.response.SaleOrder;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.tuple.Pair;
+import org.apache.commons.lang3.tuple.Triple;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import springfox.documentation.annotations.ApiIgnore;
 
 import javax.annotation.Resource;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/esim")
@@ -105,10 +108,22 @@ public class DataSyncController {
 
         List<SaleOrder> saleOrderList = JSON.parseObject(data,  new TypeReference<List<SaleOrder>>(){}, JSONReader.Feature.SupportSmartMatch);
 
-        Pair<List<Orders>, List<OrderQrcode>> pair =  OpenApiConverter.convertSaleOrder(saleOrderList);
-        List<Orders> updateOrderList = pair.getLeft();
-        List<OrderQrcode> orderQrcodeList = pair.getRight();
-        orderService.batchUpdate4rechargeResult(updateOrderList, orderQrcodeList);
+        //顾虑出订单id
+        List<Long> orderIdList = saleOrderList.stream().map(saleOrder -> Long.parseLong(saleOrder.getCustomer_order_ref())).toList();
+
+        log.debug("received orders from supplier, orderIdList:{}", JSON.toJSONString(orderIdList));
+
+        //查询出订单记录，基于此更新订单记录
+        List<Orders> orderList = orderService.listByIds(orderIdList);
+        Map<Long, Orders> ordersMap =  orderList.stream().collect(Collectors.toMap(Orders::getId, each->each,(value1, value2) -> value1));
+
+
+        Triple<List<Orders>, List<FaultyOrders>, List<OrderQrcode>> triple =  OpenApiConverter.convertSaleOrder(saleOrderList, ordersMap);
+        List<Orders> updateOrderList = triple.getLeft();
+        List<OrderQrcode> orderQrcodeList = triple.getRight();
+        List<FaultyOrders> faultyOrdersList = triple.getMiddle();
+
+        orderService.batchUpdate4rechargeCallbackResult(updateOrderList, orderQrcodeList, faultyOrdersList);
     }
 
 

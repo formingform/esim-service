@@ -1,30 +1,23 @@
 package com.topos.esim.service;
 
 
-import cn.hutool.db.sql.Order;
 import com.topos.esim.common.SystemConfig;
 import com.topos.esim.common.enums.PayCurrency;
+import com.topos.esim.common.exception.OrderNotFound;
 import com.topos.esim.dao.entity.*;
-import com.topos.esim.dao.mapper.EsimProductMapper;
-import com.topos.esim.dao.mapper.OrderPlanMapper;
-import com.topos.esim.dao.mapper.OrdersMapper;
-import com.topos.esim.dao.mapper.OrderQrcodeMapper;
-import com.topos.esim.service.openapi.OpenApiConverter;
+import com.topos.esim.dao.mapper.*;
 import com.topos.esim.service.openapi.OpenApiService;
 import com.topos.esim.service.openapi.request.GetDataPlanStatusRequest;
-import com.topos.esim.service.openapi.request.GetSaleOrderStatusRequest;
 import com.topos.esim.service.openapi.response.DataPlanStatus;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.tuple.Pair;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
-import java.util.Collections;
-import java.util.Date;
+import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
@@ -43,6 +36,10 @@ public class OrderService {
 
 
     @Resource
+    private FaultyOrdersMapper faultyOrdersMapper;
+
+
+    @Resource
     private OpenApiService openApiService;
 
     @Resource
@@ -53,6 +50,15 @@ public class OrderService {
 
     public Orders findOrder(long orderId) {
         return ordersMapper.selectByPrimaryKey(orderId);
+    }
+
+    public Orders checkOrder(long orderId) {
+        Orders orders = ordersMapper.selectByPrimaryKey(orderId);
+        if(orders == null){
+            log.error("order not found, orderId:{}", orderId);
+            throw new OrderNotFound();
+        }
+        return orders;
     }
 
 
@@ -81,41 +87,22 @@ public class OrderService {
         return orders;
     }
 
-    @Transactional
-    public void fetchOrderFromSupply(Long orderId) {
-        GetSaleOrderStatusRequest request = new GetSaleOrderStatusRequest();
-        request.setCustomer_order_ref(Collections.singletonList(String.valueOf(orderId)));
-
-        List<com.topos.esim.service.openapi.response.SaleOrder> saleOrderList = openApiService.getSaleOrderStatus(request);
-
-        if(saleOrderList.isEmpty()){
-            return;
-        }
-        Pair<List<Orders>, List<OrderQrcode>> pair =  OpenApiConverter.convertSaleOrder(saleOrderList);
-        List<Orders> updateOrderList = pair.getLeft();
-        List<OrderQrcode> orderQrcodeList = pair.getRight();
-
-        if(!updateOrderList.isEmpty()){
-            this.batchUpdate4rechargeResult(updateOrderList, orderQrcodeList);
-        }
-    }
 
     public OrderQrcode findOrderQrcode(Long orderId) {
         return orderQrcodeMapper.findOrderQrcodeByOrderId(orderId);
     }
 
     @Transactional
-    public OrderPlan findOrderPlan(Long orderId) {
-
-        log.debug("findOrderPlan, orderId:{}", orderId);
-        OrderPlan orderPlan = orderPlanMapper.findOrderPlan(orderId);
+    public OrderPlan findOrderPlan(Orders order) {
+        log.debug("findOrderPlan, orderId:{}", order.getId());
+        OrderPlan orderPlan = orderPlanMapper.findOrderPlan(order.getId());
         if(orderPlan!=null && orderPlan.getPlanState().equalsIgnoreCase("stoped")){
             //套餐已经结束
             return orderPlan;
         }
         GetDataPlanStatusRequest request = new GetDataPlanStatusRequest();
-        request.setCustomer_order_ref(String.valueOf(orderId));
-        request.setCustomer_order_line_ref(String.valueOf(orderId));
+        request.setCustomer_order_ref(String.valueOf(order.getId()));
+        request.setCustomer_order_line_ref(String.valueOf(order.getId()));
         DataPlanStatus dataPlanStatus = null;
         try {
             //本地没有套餐信息或者套餐尚未结束，需要从供应商处刷新
@@ -126,13 +113,13 @@ public class OrderService {
         if(dataPlanStatus==null){
             //暂时返回本地套餐信息
             if(systemConfig.isMockPlanData()){
-                return mockOrderPlan(orderId);
+                return mockOrderPlan(order);
             }
             return orderPlan;
         }else{
             if(orderPlan==null){
                 orderPlan = new OrderPlan();
-                orderPlan.setOrderId(orderId);
+                orderPlan.setOrderId(order.getId());
             }
             orderPlan.setPlanId(dataPlanStatus.getPlan_id());
             orderPlan.setBuyDate(dataPlanStatus.getBuy_date());
@@ -151,7 +138,7 @@ public class OrderService {
                 orderPlanMapper.updateByPrimaryKey(orderPlan);
             }
             if(systemConfig.isMockPlanData()){
-                return mockOrderPlan(orderId);
+                return mockOrderPlan(order);
             }
             return orderPlan;
         }
@@ -159,12 +146,12 @@ public class OrderService {
 
     final private static DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    private OrderPlan mockOrderPlan(Long orderId) {
-        Orders order = ordersMapper.selectByPrimaryKey(orderId);
+    private OrderPlan mockOrderPlan(Orders order) {
+        //Orders order = ordersMapper.selectByPrimaryKey(orderId);
         EsimProduct esimProduct = esimProductMapper.findEsimProductByProductCode(order.getProductCode());
 
         OrderPlan orderPlan = new OrderPlan();
-        orderPlan.setOrderId(orderId);
+        orderPlan.setOrderId(order.getId());
         orderPlan.setBuyDate(order.getCreateTime().format(formatter));
         orderPlan.setDataSize(esimProduct.getDataSize());
         orderPlan.setUsedSize("0");
@@ -175,8 +162,8 @@ public class OrderService {
     }
 
     @Transactional
-    public void update(Orders orders) {
-        ordersMapper.updateByPrimaryKey(orders);
+    public int update(Orders orders) {
+        return ordersMapper.updateByPrimaryKey(orders);
     }
 
 
@@ -184,8 +171,15 @@ public class OrderService {
         return ordersMapper.listByStatus(status);
     }
 
+    public List<Orders> listToQuerySupplier(int querySupplierMaxTimes, Orders.Status... status) {
+        return ordersMapper.listToQuerySupplier(querySupplierMaxTimes, status);
+    }
 
-
+    /**
+     * 提交订单到供应商成功后，更新本地订单记录
+     * data_version + 1
+     * @param submitSuccessList
+     */
     @Transactional
     public void batchUpdate4submitSuccess(List<Orders> submitSuccessList) {
         if(!submitSuccessList.isEmpty()) {
@@ -193,6 +187,11 @@ public class OrderService {
         }
     }
 
+    /**
+     * 提交订单到供应商失败后，更新本地订单记录
+     *  data_version + 1
+     * @param submitFailedList
+     */
     @Transactional
     public void batchUpdate4submitFailed(List<Orders> submitFailedList) {
         if(!submitFailedList.isEmpty()) {
@@ -200,22 +199,57 @@ public class OrderService {
         }
     }
 
+    /**
+     * 供应商推送订单状态后，有明确订单状态后，更新本地订单记录的状态.
+     * 更新：
+     * 订单状态
+     * data_version + 1
+     *
+     * @param updateOrderList
+     * @param orderQrcodeList
+     */
     @Transactional
-    public void batchUpdate4rechargeResult(List<Orders> updateOrderList, List<OrderQrcode> orderQrcodeList) {
+    public void batchUpdate4rechargeCallbackResult(List<Orders> updateOrderList, List<OrderQrcode> orderQrcodeList, List<FaultyOrders> faultyOrdersList) {
         if(!updateOrderList.isEmpty()) {
-            ordersMapper.batchUpdate4rechargeResult(updateOrderList);
+            ordersMapper.batchUpdate4rechargeCallbackResult(updateOrderList);
+        }
+        this.saveOrderQrCode(orderQrcodeList);
+
+        this.insertBatchFaultyOrders(faultyOrdersList);
+    }
+
+
+    @Transactional
+    public void insertBatchFaultyOrders(List<FaultyOrders> faultyOrdersList){
+        if(CollectionUtils.isNotEmpty(faultyOrdersList)){
+            faultyOrdersMapper.insertBatchFaultyOrders(faultyOrdersList);
+        }
+    }
+
+
+    /**
+     * 本地主动轮询供应商订单，有明确订单状态后，更新本地订单记录的状态.
+     * 更新：
+     * 订单状态
+     * query_supplier_times + 1
+     * data_version + 1
+     * @param updateOrderList
+     * @param orderQrcodeList
+     */
+    @Transactional
+    public void batchUpdate4rechargeQuerySupplierResult(List<Orders> updateOrderList, List<OrderQrcode> orderQrcodeList) {
+        if(!updateOrderList.isEmpty()) {
+            ordersMapper.batchUpdate4rechargeQuerySupplierResult(updateOrderList);
         }
         this.saveOrderQrCode(orderQrcodeList);
     }
 
-    @Transactional
-    public void batchUpdate4rechargeFail(List<Long> rechargeFailOrderIdList) {
-        if(!rechargeFailOrderIdList.isEmpty()) {
-            ordersMapper.batchUpdate4rechargeFail(rechargeFailOrderIdList);
-        }
-    }
 
-
+    /**
+     * 成功发送调用合约结算方法的交易
+     * ata_version + 1
+     * @param callCompleteSuccessList
+     */
     @Transactional
     public void batchUpdate4callCompleteSuccess(List<Orders> callCompleteSuccessList) {
         if(!callCompleteSuccessList.isEmpty()) {
@@ -223,6 +257,11 @@ public class OrderService {
         }
     }
 
+    /**
+     * 成功发送调用合约退款方法的交易
+     * ata_version + 1
+     * @param callCancelSuccessList
+     */
     @Transactional
     public void batchUpdate4callCancelSuccess(List<Orders> callCancelSuccessList) {
         if(!callCancelSuccessList.isEmpty()) {
@@ -237,15 +276,52 @@ public class OrderService {
         }
     }
 
-    public Orders findByCreateTxHash(String createTxHash) {
-        return ordersMapper.findByCreateTxHash(createTxHash);
+    public Orders checkByCreateTxHash(String createTxHash) {
+        Orders orders = ordersMapper.findByCreateTxHash(createTxHash);
+        if(orders == null){
+            log.error("order not found, createTxHash:{}", createTxHash);
+            throw new OrderNotFound();
+        }
+        return orders;
     }
 
-    public Orders findBySettleTxHash(String settleTxHash) {
-        return ordersMapper.findBySettleTxHash(settleTxHash);
+    public Orders checkBySettleTxHash(String settleTxHash) {
+        Orders orders = ordersMapper.findBySettleTxHash(settleTxHash);
+        if(orders == null){
+            log.error("order not found, settleTxHash:{}", settleTxHash);
+            throw new OrderNotFound();
+        }
+        return orders;
     }
 
-    public Orders findByRefundTxHash(String refundTxHash) {
-        return ordersMapper.findByRefundTxHash(refundTxHash);
+    public Orders checkByRefundTxHash(String refundTxHash) {
+        Orders orders = ordersMapper.findByRefundTxHash(refundTxHash);
+        if(orders == null){
+            log.error("order not found, refundTxHash:{}", refundTxHash);
+            throw new OrderNotFound();
+        }
+        return orders;
     }
+
+    public List<Orders> listByIds(List<Long> orderIdList) {
+        if(CollectionUtils.isNotEmpty(orderIdList)){
+            return ordersMapper.listByIds(orderIdList);
+        }
+        return new ArrayList<Orders>();
+    }
+
+    /**
+     * 本地主动轮询供应商订单，无明确订单状态后，更新本地订单记录.
+     * 更新：
+     * query_supplier_times + 1
+     * data_version + 1
+     * @param ordersList
+     */
+    public void updateQuerySupplierTimes(List<Orders> ordersList) {
+        if(CollectionUtils.isNotEmpty(ordersList)){
+            ordersMapper.updateQuerySupplierTimes(ordersList);
+        }
+    }
+
+
 }

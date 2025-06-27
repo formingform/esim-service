@@ -1,5 +1,6 @@
 package com.topos.esim.service;
 
+import com.alibaba.fastjson2.JSON;
 import com.topos.esim.common.exception.BizException;
 import com.topos.esim.dao.entity.KmsAccount;
 import com.topos.esim.dao.mapper.KmsAccountMapper;
@@ -23,12 +24,16 @@ public class KmsAccountService {
         List<KmsAccount> kmsAccountList = accountMapper.listAll();
         kmsAccountQueue = new LinkedBlockingQueue<>(kmsAccountList.size());
         kmsAccountQueue.addAll(kmsAccountList);
+        for (KmsAccount kmsAccount : kmsAccountList) {
+            log.debug("initKmsAccountService: kmsAccount: {}", JSON.toJSONString(kmsAccount));
+        }
 
     }
     public KmsAccount acquireKmsAccount() {
         KmsAccount account = null;
         try {
             account = this.kmsAccountQueue.poll(20, TimeUnit.SECONDS);
+            log.debug("acquireKmsAccount: {}", JSON.toJSONString(account));
         } catch (Exception e) {
             log.error("Failed to select kms account");
         }

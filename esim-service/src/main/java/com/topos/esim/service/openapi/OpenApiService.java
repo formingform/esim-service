@@ -8,7 +8,7 @@ import com.alibaba.fastjson2.TypeReference;
 import com.topos.esim.common.CipherUtils;
 import com.topos.esim.common.SystemConfig;
 import com.topos.esim.common.exception.BizException;
-import com.topos.esim.common.exception.SubmitFailedCauseOderIdExist;
+import com.topos.esim.common.exception.SupplierCreateOrderFailed;
 import com.topos.esim.dao.entity.OriginProduct;
 import com.topos.esim.dao.entity.OriginVariantPrice;
 import com.topos.esim.dao.entity.Supplier;
@@ -36,7 +36,6 @@ import java.util.List;
 public class OpenApiService {
     @Resource
     private RestTemplate restTemplate;
-
 
     @Resource
     private SupplierService supplierService;
@@ -160,15 +159,12 @@ public class OpenApiService {
             DataResponse<CreatePurchaseOrderResponse> dataResponse = JSON.parseObject(redundantResponse.getResult(), new TypeReference<DataResponse<CreatePurchaseOrderResponse>>(){}, JSONReader.Feature.SupportSmartMatch);
             assert dataResponse != null;
             if("ok".equalsIgnoreCase(dataResponse.getStatus())){
-                return  dataResponse.getData();
+                return dataResponse.getData();
             }else{
-                if(dataResponse.getMessage().indexOf("客户订单编号的订单已经存在")>0){
-                    throw new SubmitFailedCauseOderIdExist();
-                }
-                throw new BizException(dataResponse.getMessage());
+                throw new SupplierCreateOrderFailed(dataResponse.getMessage());
             }
         }else{
-            throw new BizException(redundantResponse.getResult());
+            throw new SupplierCreateOrderFailed(redundantResponse.getResult());
         }
     }
 

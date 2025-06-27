@@ -64,22 +64,22 @@ mybatis:
 
 
 
-# 向供应商提交订单
+# 向供应商提交订单，间隔2秒
 SubmitChannelTask:
   initDelay: 2000
   fixedDelay: 2000
 
-# 从供应商查询订单状态
+# 从供应商查询订单状态，间隔30查询一次
 QueryChannelTask:
   initDelay: 30000
   fixedDelay: 30000
 
-# 根据供应商订单状态，调用充值合约的结算/退款接口
+# 根据供应商订单状态，调用充值合约的结算/退款接口，间隔2秒查询一次
 CallbackContractTask:
   initDelay: 4000
   fixedDelay: 2000
 
-# 主动push通知商户订单的状态
+# 主动push通知商户订单的状态，间隔5秒推送过一次
 OrderStatusNotifyTask:
   initDelay: 1000
-  fixedDelay: 500
+  fixedDelay: 3000

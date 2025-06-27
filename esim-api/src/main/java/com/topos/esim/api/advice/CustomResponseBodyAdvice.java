@@ -47,7 +47,7 @@ public class CustomResponseBodyAdvice implements ResponseBodyAdvice<Object> {
         try {
             // 把响应体序列化为 JSON 字符串
             String jsonText = this.objectMapper.writeValueAsString(body);
-            log.debug("请求：{} 响应JSON：{}",  request.getURI().getPath(), jsonText);
+            log.debug("请求路径：{} 响应JSON：{}",  request.getURI().getPath(), jsonText);
 
             //如果是商户的请求，响应头中需增加签名
             if ( returnType.hasMethodAnnotation(ApiUser.class)) {

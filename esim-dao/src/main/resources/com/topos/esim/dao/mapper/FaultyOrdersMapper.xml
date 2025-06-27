@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.topos.esim.dao.mapper.FaultyOrdersMapper">
+
+    <resultMap id="BaseResultMap" type="com.topos.esim.dao.entity.FaultyOrders">
+            <id property="id" column="id" />
+            <result property="orderId" column="order_id" />
+            <result property="currentStatus" column="current_status" />
+            <result property="nextStatus" column="next_status" />
+            <result property="description" column="description" />
+            <result property="createTime" column="create_time" />
+            <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,order_id,current_status,next_status,description,create_time,
+        update_time
+    </sql>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from faulty_orders
+        where  id = #{id} 
+    </select>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        delete from faulty_orders
+        where  id = #{id} 
+    </delete>
+    <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.FaultyOrders" useGeneratedKeys="true">
+        insert into faulty_orders
+        ( id,order_id,current_status,next_status,description,create_time,
+        update_time)
+        values (#{id},#{orderId},#{currentStatus},#{nextStatus},#{description},#{createTime},
+        #{updateTime})
+    </insert>
+    <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.FaultyOrders" useGeneratedKeys="true">
+        insert into faulty_orders
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="id != null">id,</if>
+                <if test="orderId != null">order_id,</if>
+                <if test="currentStatus != null">current_status,</if>
+                <if test="nextStatus != null">next_status,</if>
+                <if test="description != null">description,</if>
+                <if test="createTime != null">create_time,</if>
+                <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+                <if test="id != null">#{id},</if>
+                <if test="orderId != null">#{orderId},</if>
+                <if test="currentStatus != null">#{currentStatus},</if>
+                <if test="nextStatus != null">#{nextStatus},</if>
+                <if test="description != null">#{description},</if>
+                <if test="createTime != null">#{createTime},</if>
+                <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+    <insert id="insertBatchFaultyOrders">
+        <if test="faultyOrdersList !=null and faultyOrdersList.size()>0">
+            insert into faulty_orders
+            (order_id,current_status,next_status,description)
+            values
+            <foreach collection="faultyOrdersList" item="item" separator=",">
+                (#{item.orderId},#{item.currentStatus},#{item.nextStatus},#{item.description})
+            </foreach>
+        </if>
+    </insert>
+
+
+    <update id="updateByPrimaryKeySelective" parameterType="com.topos.esim.dao.entity.FaultyOrders">
+        update faulty_orders
+        <set>
+                <if test="orderId != null">
+                    order_id = #{orderId},
+                </if>
+                <if test="currentStatus != null">
+                    current_status = #{currentStatus},
+                </if>
+                <if test="nextStatus != null">
+                    next_status = #{nextStatus},
+                </if>
+                <if test="description != null">
+                    description = #{description},
+                </if>
+                <if test="createTime != null">
+                    create_time = #{createTime},
+                </if>
+                <if test="updateTime != null">
+                    update_time = #{updateTime},
+                </if>
+        </set>
+        where   id = #{id} 
+    </update>
+    <update id="updateByPrimaryKey" parameterType="com.topos.esim.dao.entity.FaultyOrders">
+        update faulty_orders
+        set 
+            order_id =  #{orderId},
+            current_status =  #{currentStatus},
+            next_status =  #{nextStatus},
+            description =  #{description},
+            create_time =  #{createTime},
+            update_time =  #{updateTime}
+        where   id = #{id} 
+    </update>
+</mapper>

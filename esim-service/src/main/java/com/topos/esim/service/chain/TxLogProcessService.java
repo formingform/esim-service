@@ -2,17 +2,12 @@ package com.topos.esim.service.chain;
 
 
 import com.alibaba.fastjson2.JSON;
-import com.topos.esim.common.JsonUtils;
-import com.topos.esim.common.SystemConfig;
 import com.topos.esim.common.TimeUtils;
-import com.topos.esim.common.config.KmsConfig;
-import com.topos.esim.common.exception.OrderNotFound;
-import com.topos.esim.dao.entity.Orders;
+import com.topos.esim.common.exception.BizException;
 import com.topos.esim.dao.entity.Network;
+import com.topos.esim.dao.entity.Orders;
 import com.topos.esim.dao.entity.OrdersResultNotify;
 import com.topos.esim.dao.mapper.OrdersMapper;
-import com.topos.esim.dao.mapper.OrdersResultNotifyMapper;
-import com.topos.esim.service.Metadata;
 import com.topos.esim.service.NetworkService;
 import com.topos.esim.service.NotifyService;
 import com.topos.esim.service.OrderService;
@@ -61,29 +56,15 @@ public class TxLogProcessService {
     @Resource
     private OrdersMapper orderMapper;
 
-
-    @Resource
-    private OrdersResultNotifyMapper ordersResultNotifyMapper;
-
-
     @Resource
     NetworkService networkService;
-    @Resource
-    private SystemConfig systemConfig;
-
-    @Resource
-    private KmsConfig kmsConfig;
 
     @Resource
     private AbiDecoder abiDecoder;
 
 
-    private final List<Orders> prepaySuccessCache = new ArrayList<>();
-    private final List<Orders> prepayFailCache = new ArrayList<>();
-    private final List<Orders> completedCache = new ArrayList<>();
-    private final List<Orders> completeFailCache = new ArrayList<>();
-    private final List<Orders> canceledCache = new ArrayList<>();
-    private final List<Orders> cancelFailCache = new ArrayList<>();
+    private final List<Orders> updatedOrderCache = new ArrayList<>();
+
 
     private final List<OrdersResultNotify> ordersResultNotifyCache = new ArrayList<>();
 
@@ -91,7 +72,8 @@ public class TxLogProcessService {
     private final static String settleMethod = "0xfae8c029";
     private final static String refundMethod = "0xc4d252f5";
 
-
+    //bytes4(keccak256("Error(string)"))
+    private final static String Error_Selector = "0x08c379a0";
 
     @Autowired
     private DataSourceTransactionManager dataSourceTransactionManager;
@@ -101,8 +83,8 @@ public class TxLogProcessService {
     @Autowired
     private OrderService orderService;
 
-    /*@Autowired
-    private EsimOrderMapper esimOrderMapper;*/
+
+
 
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -172,43 +154,37 @@ public class TxLogProcessService {
 
                 log.debug("contract method: {}", method);
                 //String method =  transaction.getInput().substring(0,10);
+                Orders order = null;
                 switch (method) {
                     //case createMethod:
                     case "create":
+                        log.debug("监听到链上下单交易回执, txHash:{}", transaction.getHash());
+                        order = orderService.checkByCreateTxHash(transaction.getHash());
+                        if(order.getStatus() != Orders.Status.INIT){
+                            log.error("处理链上下单交易，而订单本地状态不是INIT");
+                            throw new BizException("order status should be INTI to handle create transaction");
+                        }
+
                         if (transactionReceipt.isStatusOK()) {
                             ContractOrderCreated created = reusableStandardCollateralPaymentContract.getContractOrderCreatedEvent(transactionReceipt);
 
-                            log.debug("监听到链上充值下单的事件, txHash:{}, event:{}", transaction.getHash(), JSON.toJSONString(created));
-                            Orders order = new Orders();
+                            log.debug("链上下单交易成功, txHash:{}, event:{}", transaction.getHash(), JSON.toJSONString(created));
 
-                            Long orderId;
-                            if(JsonUtils.isValid(created.getMetadata())){
-                                Metadata metadata = JSON.parseObject(created.getMetadata(), Metadata.class);
-                                orderId = metadata.getOrderId();
-                            }else{
-                                orderId = Long.parseLong(created.getMetadata());
-                            }
-
-                            order.setId(orderId);
                             order.setContractOrderId(created.getContractOrderId());
                             order.setStatus(Orders.Status.PREPAY_SUCCESS);
-                            prepaySuccessCache.add(order);
+                            updatedOrderCache.add(order);
 
                         }else{
                             String revertReason = web3jClient.getRevertReason(networkId, transactionReceipt, transaction.getInput());
-                            log.error("create order failed, txHash:{}, reason:{}", transaction.getHash(), revertReason);
-                            Orders order = orderService.findByCreateTxHash(transaction.getHash());
-                            if(order == null){
-                                log.error("order not found by create txHash:{}", transaction.getHash());
-                                throw new OrderNotFound();
-                            }
+                            log.error("链上下单交易失败, txHash:{}, reason:{}", transaction.getHash(), revertReason);
+
                             order.setCreateTxHash(transaction.getHash());
                             order.setStatus(Orders.Status.PREPAY_FAIL);
-                            order.setStatusDesc(StringUtils.substring(revertReason, 0 ,256));
-                            prepayFailCache.add(order);
+                            order.setStatusDesc(StringUtils.substring(StringUtils.replace(revertReason, "\u0000",""), 0 ,256));
+                            updatedOrderCache.add(order);
 
 
-
+                            //最终状态，需要通知客户端
                             OrdersResultNotify ordersResultNotify = new OrdersResultNotify();
                             ordersResultNotify.setOrderId(order.getId());
                             ordersResultNotify.setType("order");
@@ -222,24 +198,23 @@ public class TxLogProcessService {
 
                     //case settleMethod:
                     case "complete":
+                        log.debug("监听到链上结算交易回执, txHash:{}", transaction.getHash());
+
+                        order = orderService.checkBySettleTxHash(transaction.getHash());
+                        if(order.getStatus() != Orders.Status.CALL_COMPLETE){
+                            log.error("处理链上结算交易，而订单本地状态不是CALL_COMPLETE");
+                            throw new BizException("order status should be CALL_COMPLETE to handle settle transaction");
+                        }
+
                         if (transactionReceipt.isStatusOK()) {
                             ContractOrderCompleted event = reusableStandardCollateralPaymentContract.getContractOrderCompletedEvent(transactionReceipt);
-
-                            log.debug("监听到链上结算事件, txHash:{}, event:{}", transaction.getHash(), JSON.toJSONString(event));
-                            Orders order = new Orders();
-                            order.setContractOrderId(event.getContractOrderId());
-                            order.setSettleTxHash(transaction.getHash());
+                            log.debug("链上结算交易成功, txHash:{}, event:{}", transaction.getHash(), JSON.toJSONString(event));
                             order.setStatus(Orders.Status.COMPLETED);
-                            completedCache.add(order);
+                            updatedOrderCache.add(order);
 
+                            //最终状态，需要通知客户端
                             OrdersResultNotify ordersResultNotify = new OrdersResultNotify();
-                            Orders originOrder = orderService.findBySettleTxHash(transaction.getHash());
-                            if(originOrder == null){
-                                log.error("order not found by settle txHash:{}", transaction.getHash());
-                                throw new OrderNotFound();
-                            }
-
-                            ordersResultNotify.setOrderId(originOrder.getId());
+                            ordersResultNotify.setOrderId(order.getId());
                             ordersResultNotify.setType("order");
                             ordersResultNotify.setStatus(OrdersResultNotify.convertStatus(order.getStatus()));
                             ordersResultNotify.setNotifyResult(OrdersResultNotify.NotifyResult.TOBE);
@@ -249,49 +224,33 @@ public class TxLogProcessService {
 
                         }else{
                             String revertReason = web3jClient.getRevertReason(networkId, transactionReceipt, transaction.getInput());
-                            log.error("complete order failed, txHash:{}, reason:{}", transaction.getHash(), revertReason);
+                            log.error("链上结算交易失败, txHash:{}, reason:{}", transaction.getHash(), revertReason);
 
-                            Orders order = new Orders();
-                            order.setSettleTxHash(transaction.getHash());
-
-                            /*if(revertReason.indexOf("payment: the order was expired")> 0){
-                                EsimOrder originOrder  = esimOrderMapper.findBySettleTxHash(transaction.getHash());
-                                if(originOrder == null){
-                                    log.error("can't find order by settleTxHash:{}", transaction.getHash());
-                                }
-                                try {
-                                    String refundTxHash = reusableStandardCollateralPaymentContract.cancel(originOrder.getContractOrderId());
-                                    order.setStatus(EsimOrder.Status.CALL_CANCEL);
-                                    order.setRefundTxHash(refundTxHash);
-                                }catch (Exception e){
-                                    log.error("failed to callback esim topup contract while settlement is expired", e);
-                                }
-
-                            }else{*/
-                                order.setStatus(Orders.Status.COMPLETE_FAIL);
-                                order.setStatusDesc(StringUtils.substring(revertReason, 0 ,256));
-                            //}
-                            completeFailCache.add(order);
+                            order.setStatus(Orders.Status.COMPLETE_FAIL);
+                            order.setStatusDesc(StringUtils.substring(StringUtils.replace(revertReason, "\u0000",""), 0 ,256));
+                            updatedOrderCache.add(order);
                         }
                         break;
                     //case refundMethod:
                     case "cancel":
+                        log.debug("监听到链上退款交易回执, txHash:{} ", transaction.getHash());
+
+                        order = orderService.checkByRefundTxHash(transaction.getHash());
+                        if(order.getStatus() != Orders.Status.CALL_CANCEL){
+                            log.error("处理链上退款结算交易，而订单本地状态不是CALL_CANCEL");
+                            throw new BizException("order status should be CALL_CANCEL to handle refund transaction");
+                        }
+
                         if (transactionReceipt.isStatusOK()) {
                             ContractOrderCanceled event = reusableStandardCollateralPaymentContract.getContractOrderCanceledEvent(transactionReceipt);
-                            log.debug("监听到链上退款事件, txHash:{}, event:{}", transaction.getHash(), JSON.toJSONString(event));
-                            Orders order = new Orders();
-                            order.setContractOrderId(event.getContractOrderId());
-                            order.setRefundTxHash(transaction.getHash());
-                            order.setStatus(Orders.Status.CANCELED);
-                            canceledCache.add(order);
+                            log.debug("链上退款交易成功, txHash:{}, event:{}", transaction.getHash(), JSON.toJSONString(event));
 
+                            order.setStatus(Orders.Status.CANCELED);
+                            updatedOrderCache.add(order);
+
+                            //最终状态，需要通知客户端
                             OrdersResultNotify ordersResultNotify = new OrdersResultNotify();
-                            Orders originOrder = orderService.findByRefundTxHash(transaction.getHash());
-                            if(originOrder == null){
-                                log.error("order not found by refund txHash:{}", transaction.getHash());
-                                throw new OrderNotFound();
-                            }
-                            ordersResultNotify.setOrderId(originOrder.getId());
+                            ordersResultNotify.setOrderId(order.getId());
                             ordersResultNotify.setType("order");
                             ordersResultNotify.setStatus(OrdersResultNotify.convertStatus(order.getStatus()));
                             ordersResultNotify.setNotifyResult(OrdersResultNotify.NotifyResult.TOBE);
@@ -301,12 +260,10 @@ public class TxLogProcessService {
 
                         }else{
                             String revertReason = web3jClient.getRevertReason(networkId, transactionReceipt, transaction.getInput());
-                            log.error("cancel order failed, txHash:{}, reason:{}", transaction.getHash(), revertReason);
-                            Orders order = new Orders();
-                            order.setRefundTxHash(transaction.getHash());
+                            log.error("链上退款交易失败, txHash:{}, reason:{}", transaction.getHash(), revertReason);
                             order.setStatus(Orders.Status.CANCEL_FAIL);
-                            order.setStatusDesc(StringUtils.substring(revertReason, 0 ,256));
-                            cancelFailCache.add(order);
+                            order.setStatusDesc(StringUtils.substring(StringUtils.replace(revertReason, "\u0000",""), 0 ,256));
+                            updatedOrderCache.add(order);
                         }
                         break;
                     default:
@@ -336,48 +293,21 @@ public class TxLogProcessService {
 
 
     private void cacheClean() {
-        prepaySuccessCache.clear();
-        prepayFailCache.clear();
-        completedCache.clear();
-        completeFailCache.clear();
-        canceledCache.clear();
-        cancelFailCache.clear();
+        updatedOrderCache.clear();
+        ordersResultNotifyCache.clear();
     }
 
 
     private void dbCommit(Integer networkId, Date blockTime) {
 
-        if (!prepaySuccessCache.isEmpty()) {
-            orderMapper.batchUpdate4prepaySuccess(prepaySuccessCache);
-        }
-
-        if (!prepayFailCache.isEmpty()) {
-            orderMapper.batchUpdate4prepayFail(prepayFailCache);
-        }
-
-        if (!completedCache.isEmpty()) {
+        if (!updatedOrderCache.isEmpty()) {
             //新增用户订单（购买/赎回），需要处理用户统计/产品统计情况
-            orderMapper.batchUpdate4completed(completedCache);
-        }
-
-        if (!completeFailCache.isEmpty()) {
-            //新增用户订单（购买/赎回），需要处理用户统计/产品统计情况
-            orderMapper.batchUpdate4completeFail(completeFailCache);
-        }
-
-        if (!canceledCache.isEmpty()) {
-            //新增用户订单（购买/赎回），需要处理用户统计/产品统计情况
-            orderMapper.batchUpdate4canceled(canceledCache);
-        }
-
-        if (!cancelFailCache.isEmpty()) {
-            //新增用户订单（购买/赎回），需要处理用户统计/产品统计情况
-            orderMapper.batchUpdate4cancelFail(cancelFailCache);
+            orderMapper.batchUpdate(updatedOrderCache);
         }
 
 
         if(!ordersResultNotifyCache.isEmpty()) {
-            ordersResultNotifyMapper.insertBatch(ordersResultNotifyCache);
+            notifyService.insertBatch(ordersResultNotifyCache);
         }
     }
 

@@ -103,14 +103,13 @@ public class Orders {
     private String statusDesc;
 
     /**
-     * 订单最终结束时间
-     */
-    private LocalDateTime finishTime;
-
-    /**
      * 订单状态变更回调接口
      */
     private String callbackUrl;
+
+    private int querySupplierTimes;
+
+    private int dataVersion;
 
     /**
      * 创建时间

@@ -23,8 +23,9 @@
             <result property="refundTxHash" column="refund_tx_hash" />
             <result property="status" column="status" />
             <result property="statusDesc" column="status_desc" />
-            <result property="finishTime" column="finish_time" />
             <result property="callbackUrl" column="callback_url" />
+            <result property="querySupplierTimes" column="query_supplier_times" />
+            <result property="dataVersion" column="data_version" />
             <result property="createTime" column="create_time" />
             <result property="updateTime" column="update_time" />
     </resultMap>
@@ -33,7 +34,7 @@
         id,merchant_id,merchant_order_ref,from_account,product_code,product_type,
         currency,retail_price,qty,retail_amount,supply_price,
         supply_amount,contract_order_id,create_tx_hash,settle_tx_hash,refund_tx_hash,
-        status,status_desc,finish_time,callback_url,create_time,
+        status,status_desc,callback_url,query_supplier_times,data_version,create_time,
         update_time
     </sql>
 
@@ -58,7 +59,30 @@
         <foreach collection="array" item="status" index="index" open="(" close=")" separator=",">
             #{status}
         </foreach>
+    </select>
 
+
+    <select id="listToQuerySupplier" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from orders
+        WHERE status IN
+        <foreach collection="statusArray" item="status" index="index" open="(" close=")" separator=",">
+            #{status}
+        </foreach>
+        and query_supplier_times <![CDATA[ < ]]> #{querySupplierMaxTimes}
+    </select>
+
+    <select id="listByIds" resultMap="BaseResultMap">
+        <if test="orderIdList !=null and orderIdList.size()>0">
+            select
+                <include refid="Base_Column_List" />
+            from orders
+            WHERE id IN
+            <foreach collection="orderIdList" item="id" index="index" open="(" close=")" separator=",">
+                #{id}
+            </foreach>
+        </if>
     </select>
 
 
@@ -125,6 +149,8 @@
         where  refund_tx_hash = #{refundTxHash}
     </select>
 
+
+
     <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
         delete from orders
         where  id = #{id} 
@@ -134,12 +160,12 @@
         ( id,merchant_id,merchant_order_ref,from_account,product_code,product_type,
         currency,retail_price,qty,retail_amount,supply_price,
         supply_amount,contract_order_id,create_tx_hash,settle_tx_hash,refund_tx_hash,
-        status,status_desc,finish_time,callback_url,create_time,
+        status,status_desc,callback_url,data_version,create_time,
         update_time)
         values (#{id},#{merchantId},#{merchantOrderRef},#{fromAccount},#{productCode},#{productType},
         #{currency},#{retailPrice},#{qty},#{retailAmount},#{supplyPrice},
         #{supplyAmount},#{contractOrderId},#{createTxHash},#{settleTxHash},#{refundTxHash},
-        #{status},#{statusDesc},#{finishTime},#{callbackUrl},#{createTime},
+        #{status},#{statusDesc},#{callbackUrl},#{dataVersion},#{createTime},
         #{updateTime})
     </insert>
     <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.Orders" useGeneratedKeys="true">
@@ -163,8 +189,9 @@
                 <if test="refundTxHash != null">refund_tx_hash,</if>
                 <if test="status != null">status,</if>
                 <if test="statusDesc != null">status_desc,</if>
-                <if test="finishTime != null">finish_time,</if>
                 <if test="callbackUrl != null">callback_url,</if>
+                <if test="querySupplierTimes != null">query_supplier_times,</if>
+                <if test="dataVersion != null">data_version,</if>
                 <if test="createTime != null">create_time,</if>
                 <if test="updateTime != null">update_time,</if>
         </trim>
@@ -187,8 +214,9 @@
                 <if test="refundTxHash != null">#{refundTxHash},</if>
                 <if test="status != null">#{status},</if>
                 <if test="statusDesc != null">#{statusDesc},</if>
-                <if test="finishTime != null">#{finishTime},</if>
                 <if test="callbackUrl != null">#{callbackUrl},</if>
+                <if test="querySupplierTimes != null">#{querySupplierTimes},</if>
+                <if test="dataVersion != null">#{dataVersion},</if>
                 <if test="createTime != null">#{createTime},</if>
                 <if test="updateTime != null">#{updateTime},</if>
         </trim>
@@ -247,11 +275,14 @@
                 <if test="statusDesc != null">
                     status_desc = #{statusDesc},
                 </if>
-                <if test="finishTime != null">
-                    finish_time = #{finishTime},
-                </if>
                 <if test="callbackUrl != null">
                     callback_url = #{callbackUrl},
+                </if>
+                <if test="querySupplierTimes != null">
+                    query_supplier_times = #{querySupplierTimes},
+                </if>
+                <if test="dataVersion != null">
+                    data_version = #{dataVersion},
                 </if>
                 <if test="createTime != null">
                     create_time = #{createTime},
@@ -282,76 +313,39 @@
             refund_tx_hash =  #{refundTxHash},
             status =  #{status},
             status_desc =  #{statusDesc},
-            finish_time =  #{finishTime},
             callback_url =  #{callbackUrl},
+            query_supplier_times = #{querySupplierTimes},
+            data_version = data_version + 1,
             create_time =  #{createTime},
             update_time =  #{updateTime}
-        where   id = #{id} 
+        where   id = #{id}  and  data_version = #{dataVersion}
     </update>
-    <update id="batchUpdate4rechargeResult">
+    <update id="batchUpdate4rechargeCallbackResult">
         <if test="rechargeResultList !=null and rechargeResultList.size()>0">
             <foreach collection="rechargeResultList" item="item" index="index" open="" close="" separator=";">
                 update `orders`
-                set `status` = #{item.status}
-                where `id` =  #{item.id}
+                set `status` = #{item.status}, data_version = data_version + 1
+                where `id` =  #{item.id} and data_version = #{item.dataVersion}
             </foreach>
         </if>
     </update>
 
-
-    <update id="batchUpdate4prepaySuccess">
-        <foreach collection="prepaySuccessList" item="item" index="index" open="" close="" separator=";">
-            update `orders`
-            set `status` =  #{item.status}, `contract_order_id` = #{item.contractOrderId}
-            where `id` =  #{item.id}
-        </foreach>
-    </update>
-    <update id="batchUpdate4prepayFail">
-        <foreach collection="prepayFailList" item="item" index="index" open="" close="" separator=";">
-            update `orders`
-            set `status` = #{item.status}, `status_desc` = #{item.statusDesc}
-            where `create_tx_hash` =  #{item.createTxHash}
-        </foreach>
+    <update id="batchUpdate4rechargeQuerySupplierResult">
+        <if test="rechargeResultList !=null and rechargeResultList.size()>0">
+            <foreach collection="rechargeResultList" item="item" index="index" open="" close="" separator=";">
+                update `orders`
+                set `status` = #{item.status}, query_supplier_times = query_supplier_times + 1, data_version = data_version + 1
+                where `id` =  #{item.id} and data_version = #{item.dataVersion}
+            </foreach>
+        </if>
     </update>
 
-    <update id="batchUpdate4completed">
-        <foreach collection="completedList" item="item" index="index" open="" close="" separator=";">
-            update `orders`
-            set `status` = #{item.status}, `settle_tx_hash` =  #{item.settleTxHash}
-            where `contract_order_id` =  #{item.contractOrderId}
-        </foreach>
-    </update>
-
-    <update id="batchUpdate4completeFail">
-        <foreach collection="completeFailList" item="item" index="index" open="" close="" separator=";">
-            update `orders`
-            set `status` = #{item.status},  `status_desc` = #{item.statusDesc}
-            where `settle_tx_hash` =  #{item.settleTxHash}
-        </foreach>
-    </update>
-
-
-    <update id="batchUpdate4canceled">
-        <foreach collection="canceledList" item="item" index="index" open="" close="" separator=";">
-            update `orders`
-            set `status` = #{item.status}, `refund_tx_hash` =  #{item.refundTxHash}
-            where `contract_order_id` =  #{item.contractOrderId}
-        </foreach>
-    </update>
-
-    <update id="batchUpdate4cancelFail">
-        <foreach collection="cancelFailList" item="item" index="index" open="" close="" separator=";">
-            update `orders`
-            set `status` = #{item.status},  `status_desc` = #{item.statusDesc}
-            where `refund_tx_hash` =  #{item.refundTxHash}
-        </foreach>
-    </update>
     <update id="batchUpdate4callCompleteSuccess">
         <if test="callCompleteSuccessList !=null and callCompleteSuccessList.size()>0">
             <foreach collection="callCompleteSuccessList" item="item" index="index" open="" close="" separator=";">
                 update `orders`
-                set `status` = #{item.status}, `settle_tx_hash` = #{item.settleTxHash}
-                where `id` =  #{item.id}
+                set `status` = #{item.status}, `settle_tx_hash` = #{item.settleTxHash}, data_version = data_version + 1
+                where `id` =  #{item.id} and data_version = #{item.dataVersion}
             </foreach>
         </if>
     </update>
@@ -360,8 +354,8 @@
         <if test="callCancelSuccessList !=null and callCancelSuccessList.size()>0">
             <foreach collection="callCancelSuccessList" item="item" index="index" open="" close="" separator=";">
                 update `orders`
-                set `status` = #{item.status}, `refund_tx_hash` = #{item.refundTxHash}
-                where `id` =  #{item.id}
+                set `status` = #{item.status}, `refund_tx_hash` = #{item.refundTxHash}, data_version = data_version + 1
+                where `id` =  #{item.id} and data_version = #{item.dataVersion}
             </foreach>
         </if>
     </update>
@@ -369,8 +363,8 @@
         <if test="submitSuccessList !=null and submitSuccessList.size()>0">
             <foreach collection="submitSuccessList" item="item" index="index" open="" close="" separator=";">
                 update `orders`
-                set `status` = #{item.status},  supply_amount =  #{item.supplyAmount}
-                where `id` =  #{item.id}
+                set `status` = #{item.status},  supply_amount =  #{item.supplyAmount}, data_version = data_version + 1
+                where `id` =  #{item.id} and data_version = #{item.dataVersion}
             </foreach>
         </if>
     </update>
@@ -379,17 +373,46 @@
         <if test="submitFailedList !=null and submitFailedList.size()>0">
             <foreach collection="submitFailedList" item="item" index="index" open="" close="" separator=";">
                 update `orders`
-                set `status` = #{item.status} ,  `status_desc` = #{item.statusDesc}
-                where `id` =  #{item.id}
+                set `status` = #{item.status} ,  `status_desc` = #{item.statusDesc}, data_version = data_version + 1
+                where `id` =  #{item.id} and data_version = #{item.dataVersion}
             </foreach>
         </if>
     </update>
-    <update id="batchUpdate4rechargeFail">
-        <if test="rechargeFailOrderIdList !=null and rechargeFailOrderIdList.size()>0">
-            <foreach collection="rechargeFailOrderIdList" item="item" index="index" open="" close="" separator=";">
+    <update id="updateQuerySupplierTimes">
+        <if test="orderList !=null and orderList.size()>0">
+            <foreach collection="orderList" item="item" index="index" open="" close="" separator=";">
                 update `orders`
-                set `status` = 'RECHARGE_FAIL'
-                where `id` =  #{item}
+                set `query_supplier_times` = `query_supplier_times` + 1, `data_version` = `data_version` + 1
+                where `id` =  #{item.id} and data_version = #{item.dataVersion}
+            </foreach>
+        </if>
+    </update>
+    <update id="batchUpdate">
+        <if test="orderList !=null and orderList.size()>0">
+            <foreach collection="orderList" item="item" index="index" open="" close="" separator=";">
+               update orders
+                set
+                    merchant_id =  #{item.merchantId},
+                    merchant_order_ref =  #{item.merchantOrderRef},
+                    from_account =  #{item.fromAccount},
+                    product_code =  #{item.productCode},
+                    product_type =  #{item.productType},
+                    currency =  #{item.currency},
+                    retail_price =  #{item.retailPrice},
+                    qty =  #{item.qty},
+                    retail_amount =  #{item.retailAmount},
+                    supply_price =  #{item.supplyPrice},
+                    supply_amount =  #{item.supplyAmount},
+                    contract_order_id =  #{item.contractOrderId},
+                    create_tx_hash =  #{item.createTxHash},
+                    settle_tx_hash =  #{item.settleTxHash},
+                    refund_tx_hash =  #{item.refundTxHash},
+                    status =  #{item.status},
+                    status_desc =  #{item.statusDesc},
+                    callback_url =  #{item.callbackUrl},
+                    query_supplier_times = #{item.querySupplierTimes},
+                    data_version = data_version + 1
+                where id = #{item.id} and data_version = #{item.dataVersion}
             </foreach>
         </if>
     </update>

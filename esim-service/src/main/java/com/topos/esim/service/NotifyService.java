@@ -6,6 +6,7 @@ import com.topos.esim.common.CipherUtils;
 import com.topos.esim.common.SystemConfig;
 import com.topos.esim.dao.entity.MerchantKey;
 import com.topos.esim.dao.entity.Orders;
+import com.topos.esim.dao.entity.OrdersResultNotify;
 import com.topos.esim.dao.entity.RichOrders;
 import com.topos.esim.dao.mapper.OrdersMapper;
 import com.topos.esim.dao.mapper.OrdersResultNotifyMapper;
@@ -139,4 +140,7 @@ public class NotifyService {
         ordersResultNotifyMapper.updateByOrderIdAndMaxNotifyId(richOrder.getId(), richOrder.getMaxNotifyId());
     }
 
+    public void insertBatch(List<OrdersResultNotify> ordersResultNotifyList) {
+        ordersResultNotifyMapper.insertBatch(ordersResultNotifyList);
+    }
 }

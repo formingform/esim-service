@@ -28,19 +28,16 @@ public interface OrdersMapper {
 
     Orders findOrderByMerchantIdAndMerchantOrderRef(@Param("merchantId") String merchantId, @Param("merchantOrderRef") String merchantOrderRef);
 
-    void batchUpdate4rechargeResult(@Param("rechargeResultList")List<Orders> rechargeResultList);
-
-
-    void batchUpdate4prepaySuccess(@Param("prepaySuccessList") List<Orders> prepaySuccessList);
-    void batchUpdate4prepayFail(@Param("prepayFailList")List<Orders> prepayFailList);
-
-    void batchUpdate4completed(@Param("completedList") List<Orders> completedList);
-    void batchUpdate4completeFail(@Param("completeFailList") List<Orders> completeFailList);
-
-    void batchUpdate4canceled(@Param("canceledList") List<Orders> canceledList);
-    void batchUpdate4cancelFail(@Param("cancelFailList") List<Orders> cancelFailList);
+    void batchUpdate4rechargeCallbackResult(@Param("rechargeResultList")List<Orders> rechargeResultList);
+    void batchUpdate4rechargeQuerySupplierResult(@Param("rechargeResultList")List<Orders> rechargeResultList);
 
     List<Orders> listByStatus(Orders.Status... statusList);
+
+    List<Orders> listToQuerySupplier(@Param("querySupplierMaxTimes")int querySupplierMaxTimes, @Param("statusArray") Orders.Status[] status);
+
+    List<Orders> listByIds(@Param("orderIdList")List<Long> orderIdList);
+
+
 
     void batchUpdate4callCompleteSuccess(@Param("callCompleteSuccessList") List<Orders> callCompleteSuccessList);
 
@@ -60,5 +57,8 @@ public interface OrdersMapper {
 
     Orders findByRefundTxHash(@Param("refundTxHash")String refundTxHash);
 
-    void batchUpdate4rechargeFail(@Param("rechargeFailOrderIdList")List<Long> rechargeFailOrderIdList);
+    void updateQuerySupplierTimes(@Param("orderList")List<Orders> orderList);
+
+
+    void batchUpdate(@Param("orderList")List<Orders> orderList);
 }

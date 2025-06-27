@@ -2,12 +2,15 @@ package com.topos.esim.api.task;
 
 import com.topos.esim.common.SystemConfig;
 import com.topos.esim.dao.entity.Orders;
+import com.topos.esim.dao.entity.OrdersResultNotify;
 import com.topos.esim.dao.entity.Token;
+import com.topos.esim.service.NotifyService;
 import com.topos.esim.service.OrderService;
 import com.topos.esim.service.TokenService;
 import com.topos.esim.service.chain.ReusableStandardCollateralPaymentContract;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -30,12 +33,15 @@ public class CallbackContractTask {
 
     @Resource
     private TokenService tokenService;
+    @Autowired
+    private NotifyService notifyService;
 
     @Scheduled(initialDelayString = "${CallbackContractTask.initDelay}", fixedDelayString = "${CallbackContractTask.fixedDelay}")
     public void callComplete() {
 
         log.debug("开始CallbackContractTask");
-        List<Orders> ordersList = orderService.listByStatus(Orders.Status.RECHARGE_SUCCESS, Orders.Status.RECHARGE_FAIL, Orders.Status.COMPLETE_FAIL, Orders.Status.CANCEL_FAIL);
+        //List<Orders> ordersList = orderService.listByStatus(Orders.Status.RECHARGE_SUCCESS, Orders.Status.RECHARGE_FAIL, Orders.Status.COMPLETE_FAIL, Orders.Status.CANCEL_FAIL);
+        List<Orders> ordersList = orderService.listByStatus(Orders.Status.RECHARGE_SUCCESS, Orders.Status.RECHARGE_FAIL);
 
         log.debug("一共有：{}充值结果需要回调充值合约", ordersList.size());
         if(ordersList.isEmpty()) {
@@ -44,13 +50,12 @@ public class CallbackContractTask {
 
         List<Orders> callCompleteSuccessList = new ArrayList<Orders>();
         List<Orders> callCancelSuccessList = new ArrayList<Orders>();
+
+        List<OrdersResultNotify> ordersResultNotifyList = new ArrayList<>();
+
         for(Orders orders : ordersList){
             try {
-                if (Orders.Status.RECHARGE_SUCCESS == orders.getStatus() || Orders.Status.COMPLETE_FAIL == orders.getStatus()) {
-                    if(Orders.Status.COMPLETE_FAIL == orders.getStatus() && StringUtils.containsAnyIgnoreCase("order was expired")){
-                        //超时的不重新结算
-                        continue;
-                    }
+                if (Orders.Status.RECHARGE_SUCCESS == orders.getStatus()) {
 
                     Token token = tokenService.checkToken(orders.getCurrency());
                     BigInteger tokenAmount = orders.getRetailAmount().movePointRight(token.getDecimals()).toBigInteger();
@@ -66,6 +71,17 @@ public class CallbackContractTask {
                     orders.setStatus(Orders.Status.CALL_CANCEL);
                     orders.setRefundTxHash(txHash);
                     callCancelSuccessList.add(orders);
+
+
+                    //退款状态，需要通知客户端
+                    OrdersResultNotify ordersResultNotify = new OrdersResultNotify();
+                    ordersResultNotify.setOrderId(orders.getId());
+                    ordersResultNotify.setType("order");
+                    ordersResultNotify.setStatus(OrdersResultNotify.convertStatus(orders.getStatus()));
+                    ordersResultNotify.setNotifyResult(OrdersResultNotify.NotifyResult.TOBE);
+                    ordersResultNotify.setRetryTimes(0);
+
+                    ordersResultNotifyList.add(ordersResultNotify);
                 }
             }catch (Exception e){
                 log.error("failed to callback esim topup contract", e);
@@ -77,6 +93,9 @@ public class CallbackContractTask {
         }
         if(!callCancelSuccessList.isEmpty()){
             orderService.batchUpdate4callCancelSuccess(callCancelSuccessList);
+        }
+        if(!ordersResultNotifyList.isEmpty()){
+            notifyService.insertBatch(ordersResultNotifyList);
         }
     }
 }

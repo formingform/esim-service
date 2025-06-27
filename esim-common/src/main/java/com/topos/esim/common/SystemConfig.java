@@ -27,6 +27,9 @@ public class SystemConfig {
     //供应商的产品类型。目前只支持：esim
     private List<String> supplierProductType;
 
+    //从供应商处查询订单状态，最多重试多少次
+    private int querySupplierMaxTimes;
+
     // 充值合约结算时，token的收款人，
     private String orderSettleRecipient;
 

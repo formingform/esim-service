@@ -191,7 +191,7 @@ public class EsimController {
         BaseResp<List<OrderStatusPojo>> resp = new BaseResp<>();
         resp.setData(orderStatusPojoList);
 
-        notifyService.updateOrderNotifyResult(richOrderList);
+        // notifyService.updateOrderNotifyResult(richOrderList);
         return resp;
 
     }
@@ -211,7 +211,12 @@ public class EsimController {
             throw new OrderNotFound();
         }
 
-        OrderPlan orderPlan = orderService.findOrderPlan(order.getId());
+        if(order.getStatus()!=Orders.Status.COMPLETED){
+            //订单状态不是成功状态，不返回订单中的套餐信息
+            throw new OderPlanNotFound();
+        }
+
+        OrderPlan orderPlan = orderService.findOrderPlan(order);
         if(orderPlan==null){
             log.error("order plan not found, merchantId:{}, merchantOrderRef:{}", merchantId, request.getMerchantOrderRef());
             throw new OderPlanNotFound();

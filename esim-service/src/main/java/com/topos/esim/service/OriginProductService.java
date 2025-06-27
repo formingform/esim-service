@@ -119,7 +119,10 @@ public class OriginProductService {
                 }else if ("data_size".equals(originProductParameter.getCode())) {
                     dataSize = originProductParameter.getValue();
                 }else if ("mcc".equals(originProductParameter.getCode())) {
-                    mcc = originProductParameter.getValue();
+                    if(originProductParameter.getValue().length()>128){
+                        log.warn("mcc length exceeds 128, product_code:{}, mcc:{}", originProduct.getProductCode(), originProductParameter.getValue());
+                    }
+                    mcc = StringUtils.substring(originProductParameter.getValue(),0,128);
                 }
             }
 

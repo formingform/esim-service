@@ -10,7 +10,6 @@ import com.topos.esim.service.chain.exception.AppException;
 import com.topos.esim.service.chain.function.ExceptionSupplier;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.ibatis.type.EnumTypeHandler;
 import org.springframework.stereotype.Component;
 import org.web3j.abi.FunctionEncoder;
 import org.web3j.abi.FunctionReturnDecoder;
@@ -33,8 +32,6 @@ import org.web3j.protocol.http.HttpService;
 import org.web3j.protocol.websocket.WebSocketService;
 import org.web3j.tx.gas.ContractGasProvider;
 import org.web3j.tx.gas.DefaultGasProvider;
-import org.web3j.tx.response.PollingTransactionReceiptProcessor;
-import org.web3j.tx.response.TransactionReceiptProcessor;
 import org.web3j.utils.RevertReasonExtractor;
 
 import javax.annotation.Resource;
