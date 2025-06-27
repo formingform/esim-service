@@ -96,6 +96,14 @@ public class OrderService {
     public OrderPlan findOrderPlan(Orders order) {
         log.debug("findOrderPlan, orderId:{}", order.getId());
         OrderPlan orderPlan = orderPlanMapper.findOrderPlan(order.getId());
+        if(systemConfig.isMockPlanData()){
+            if(orderPlan == null){
+                return mockOrderPlan(order);
+            }else{
+                return orderPlan;
+            }
+        }
+
         if(orderPlan!=null && orderPlan.getPlanState().equalsIgnoreCase("stoped")){
             //套餐已经结束
             return orderPlan;
@@ -112,9 +120,6 @@ public class OrderService {
         }
         if(dataPlanStatus==null){
             //暂时返回本地套餐信息
-            if(systemConfig.isMockPlanData()){
-                return mockOrderPlan(order);
-            }
             return orderPlan;
         }else{
             if(orderPlan==null){
@@ -136,9 +141,6 @@ public class OrderService {
             }else{
                 //刷新套餐数据
                 orderPlanMapper.updateByPrimaryKey(orderPlan);
-            }
-            if(systemConfig.isMockPlanData()){
-                return mockOrderPlan(order);
             }
             return orderPlan;
         }
