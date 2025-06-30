@@ -11,8 +11,8 @@ USE `esim_topup`;
 -- 配置PlatON现网链信息
 INSERT INTO `network` (`id`, `name`, `http_rpc`, `chain_id`, `symbol`, `sync_block_number`, `topup_contract`) VALUES (1, 'PlatON现网', 'https://samurai.platon.network', 210425, 'LAT', 122449469, '0x8077b8C78deDfAe7Edc05Df24643CdD09043b448');
 
-# 初始化内置账户表（可以配置多个，由KMS生成的，负责发送上链交易，需要充值LAT）
-INSERT INTO `kms_account` (`kms_key_id`, `address`) VALUES ('2utKIgLHPnGm1FSZ2n1sh3jW66V', '0x14f8c045bd1be118121370c94af23436eada3c69');
+# 初始化内置账户表（可以配置多个，由KMS生成的，负责发送上链交易，需要充值LAT；需配置到充值合约的manger里。）
+# INSERT INTO `kms_account` (`kms_key_id`, `address`) VALUES ('2utKIgLHPnGm1FSZ2n1sh3jW66V', '0x14f8c045bd1be118121370c94af23436eada3c69');
 
 
 # 配置供应商(OPEN API)信息

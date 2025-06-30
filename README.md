@@ -60,9 +60,11 @@ JDK version: 17.0+
 
   - 系统内置账户
 
-esim服务系统内置账户，需要承担发送充值交易、结算交易、退款交易上链时的LAT手续费,因此，需要预先充值LAT
+    1. esim服务系统内置账户，需要承担发送充值交易、结算交易、退款交易上链时的LAT手续费,因此，需要预先充值LAT
 
-为esim服务申请一个或多个内部账户，记录下：kms key id 和 账户地址。通过修改esim-topup-service-v1.0.0-all-init.sql，存放到kms_accountibao中.
+    为esim服务申请一个或多个内部账户，记录下：kms key id 和 账户地址。通过修改esim-topup-service-v1.0.0-all-init.sql，存放到kms_account表中.
+
+    2. 这些内置账户，需要配置到充值合约的manager里，因为只有manager的账户才能调用充值合约的结算/退款方法。
 
 在docs/esim-topup-service-v1.0.0-all-init.sql中配置 kms_account表记录。
   
