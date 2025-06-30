@@ -117,18 +117,24 @@ public class TxLogProcessService {
 
             log.debug("process blockNumber:{}, blockHash:{}, blockTime:{}, transaction hash:{}, from:{}, to:{}", blockNumber, block.getHash(), blockTime, transaction.getHash(), transaction.getFrom(), transaction.getTo());
 
-            int retry = 0;
-            Optional<TransactionReceipt> transactionReceiptOptional;
+            //有交易，必须拿到交易收据
+            /*Optional<TransactionReceipt> transactionReceiptOptional = Optional.empty();
             do {
-                transactionReceiptOptional = web3jClient.getTransactionReceipt(networkId, transaction.getHash());
                 try {
-                    TimeUnit.SECONDS.sleep(1);
-                } catch (InterruptedException e) {
-                    log.error("time sleep interrupted", e);
+                    transactionReceiptOptional = web3jClient.getTransactionReceipt(networkId, transaction.getHash());
+                }catch (Exception e){
+                    try {
+                        TimeUnit.SECONDS.sleep(2);
+                    } catch (InterruptedException ex) {
+                        log.error("time sleep interrupted", ex);
+                    }
+                    log.error("get transaction receipt error", e);
                 }
-                retry++;
+            }while (transactionReceiptOptional.isEmpty());*/
 
-            }while (transactionReceiptOptional.isEmpty() && retry < 5);
+
+            //web3jClient封装了retry
+            Optional<TransactionReceipt> transactionReceiptOptional = web3jClient.getTransactionReceipt(networkId, transaction.getHash());
 
 
             if(transactionReceiptOptional.isPresent()){

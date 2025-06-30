@@ -10,6 +10,8 @@ import com.topos.esim.service.chain.exception.AppException;
 import com.topos.esim.service.chain.function.ExceptionSupplier;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import okhttp3.Interceptor;
+import okhttp3.OkHttpClient;
 import org.springframework.stereotype.Component;
 import org.web3j.abi.FunctionEncoder;
 import org.web3j.abi.FunctionReturnDecoder;
@@ -35,6 +37,7 @@ import org.web3j.tx.gas.DefaultGasProvider;
 import org.web3j.utils.RevertReasonExtractor;
 
 import javax.annotation.Resource;
+import javax.validation.constraints.NotNull;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -43,6 +46,7 @@ import java.net.SocketTimeoutException;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -89,7 +93,7 @@ public class Web3jClient {
 
     private Optional<Web3j> getWeb3j(String url) {
         if (url.toLowerCase().startsWith(Web3jProtocolEnum.HTTP.getHead()) || url.toLowerCase().startsWith(Web3jProtocolEnum.HTTPS.getHead())) {
-            return Optional.of(Web3j.build(new HttpService(url, false)));
+            return Optional.of(Web3j.build(new HttpService(url, new CustomOkHttpClient(30, 0),false)));
         }
         if (url.toLowerCase().startsWith(Web3jProtocolEnum.WS.getHead()) || url.toLowerCase().startsWith(Web3jProtocolEnum.WSS.getHead())) {
             WebSocketService webSocketService = new WebSocketService(url, false);
@@ -389,4 +393,7 @@ public class Web3jClient {
         System.out.println("_domainSeparator:::" + _domainSeparator);
         web3j.shutdown();
     }*/
+
+
+
 }

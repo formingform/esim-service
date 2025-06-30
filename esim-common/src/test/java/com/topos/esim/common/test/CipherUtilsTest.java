@@ -92,7 +92,7 @@ public class CipherUtilsTest {
         System.out.println("hash:" + Hash.MD5.checksum("65c343ad-8d49-481a-badc-a5830b2fafa4"));
 
         //String plain = "{}";
-        String plain = "{\"countryCode\":\"SG\",\"pageNo\":1,\"pageSize\":20}";
+        String plain = "{\"countryCode\":\"SG\",\"pageNo\":1,\"pageSize\":1000}";
 
         System.out.println("plain 256:"+StringUtils.substring(plain, 0 ,256));
         //商户的私钥
