@@ -1,13 +1,16 @@
 package com.topos.esim.service.test;
 
 
+import com.alibaba.fastjson2.JSON;
 import com.topos.esim.common.enums.PayCurrency;
 import com.topos.esim.dao.entity.MerchantProduct;
+import com.topos.esim.dao.entity.RichMerchantProduct;
 import com.topos.esim.dao.entity.Token;
 import com.topos.esim.dao.mapper.TokenMapper;
 import com.topos.esim.service.MerchantService;
 import com.topos.esim.service.NetworkService;
 import com.topos.esim.service.chain.util.Web3jClient;
+import com.topos.esim.service.pojo.ProductPojo;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -42,6 +45,47 @@ public class MerchantServiceTest {
         System.out.println("balance: " + balance);
     }
 
+    @Test
+    public void test_listRichMerchantProductDetailByMerchantIdBetter(){
+        // 开始时间
+        long stime = System.currentTimeMillis();
+        List<RichMerchantProduct> richMerchantProductList = merchantService.listRichMerchantProductDetailByMerchantIdBetter("eip3009_kHxy1m", "SG", 0, 10);
+        List<ProductPojo> productPojoList  = ProductPojo.convert(richMerchantProductList);
+
+        // 结束时间
+        long etime = System.currentTimeMillis();
+        // 计算执行时间
+        System.out.printf("执行时长：%d 毫秒.", (etime - stime));
+
+        System.out.println("richMerchantProductList: " + JSON.toJSONString(productPojoList));
+
+        //--------------
+        // 开始时间3
+        long stime3 = System.currentTimeMillis();
+        List<RichMerchantProduct> richMerchantProductList3 = merchantService.listRichMerchantProductDetailByMerchantIdBest("eip3009_kHxy1m", "SG", 0, 10);
+        List<ProductPojo> productPojoList3  = ProductPojo.convert(richMerchantProductList3);
+        // 结束时间3
+        long etime3 = System.currentTimeMillis();
+        // 计算执行时间
+        System.out.printf("执行时长3：%d 毫秒.", (etime3 - stime3));
+
+        System.out.println("merchantProductList: " + JSON.toJSONString(productPojoList3));
+
+        //--------------
+        // 开始时间2
+        long stime2 = System.currentTimeMillis();
+        List<MerchantProduct> merchantProductList = merchantService.listMerchantProductDetailByMerchantId("eip3009_kHxy1m", "SG", 0, 10);
+        List<ProductPojo> productPojoList2  = ProductPojo.convert2(merchantProductList);
+         // 结束时间2
+        long etime2 = System.currentTimeMillis();
+        // 计算执行时间
+        System.out.printf("执行时长2：%d 毫秒.", (etime2 - stime2));
+
+        System.out.println("merchantProductList: " + JSON.toJSONString(productPojoList2));
+
+
+
+    }
 
 
 }

@@ -1,5 +1,6 @@
 package com.topos.esim.service.pojo;
 
+import com.topos.esim.dao.entity.RichMerchantProduct;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.apache.commons.collections4.CollectionUtils;
@@ -39,6 +40,43 @@ public class ProductPojo {
     private List<SupportedCountryPojo> supportedCountries;
 
 
+    public static List<ProductPojo> convert(List<com.topos.esim.dao.entity.RichMerchantProduct> richMerchantProductList) {
+        List<ProductPojo> pojoList = new ArrayList<>();
+
+        if(CollectionUtils.isNotEmpty(richMerchantProductList)) {
+            for (com.topos.esim.dao.entity.RichMerchantProduct richMerchantProductDomain : richMerchantProductList) {
+                ProductPojo pojo = convert(richMerchantProductDomain);
+                pojoList.add(pojo);
+            }
+        }
+
+        return pojoList;
+    }
+
+    public static ProductPojo convert(RichMerchantProduct richMerchantProduct) {
+        if(richMerchantProduct == null) {
+            return null;
+        }
+
+        ProductPojo pojo = new ProductPojo();
+        pojo.productCode = richMerchantProduct.getProductCode();
+        pojo.productName = richMerchantProduct.getProductName();
+        //pojo.currency = merchantProductDomain.getEsimProduct().getCurrency();
+
+        //TODO: 先固定，后续在merchant_product中，增加一个字段：currency
+        pojo.currency = "USDC";
+        pojo.retailPrice = richMerchantProduct.getRetailPrice();
+        pojo.days =  richMerchantProduct.getDays();
+        pojo.dataSize =  richMerchantProduct.getDataSize();
+
+        pojo.planType =  richMerchantProduct.getPlanType();
+        pojo.throttledSpeed =  richMerchantProduct.getThrottledSpeed();
+
+        pojo.supportedCountries = SupportedCountryPojo.convert(richMerchantProduct.getProductCountryList());
+
+        return pojo;
+
+    }
     public static ProductPojo convert(com.topos.esim.dao.entity.MerchantProduct merchantProductDomain) {
         if(merchantProductDomain == null) {
             return null;
@@ -62,10 +100,9 @@ public class ProductPojo {
         return pojo;
     }
 
-    public static List<ProductPojo> convert(List<com.topos.esim.dao.entity.MerchantProduct> merchantProductDomainList) {
+    public static List<ProductPojo> convert2(List<com.topos.esim.dao.entity.MerchantProduct> merchantProductDomainList) {
 
         List<ProductPojo> pojoList = new ArrayList<>();
-
         if(CollectionUtils.isNotEmpty(merchantProductDomainList)) {
             for (com.topos.esim.dao.entity.MerchantProduct merchantProductDomain : merchantProductDomainList) {
                 ProductPojo pojo = convert(merchantProductDomain);

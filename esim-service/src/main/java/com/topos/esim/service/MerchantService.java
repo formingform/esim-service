@@ -1,7 +1,6 @@
 package com.topos.esim.service;
 
 import com.topos.esim.common.AbiUtils;
-import com.topos.esim.common.CipherUtils;
 import com.topos.esim.common.SystemConfig;
 import com.topos.esim.common.config.KmsConfig;
 import com.topos.esim.common.enums.PayCurrency;
@@ -144,6 +143,16 @@ public class MerchantService {
         }
         this.loadMerchantProductDetail(merchantProduct);
         return merchantProduct;
+    }
+
+    public List<RichMerchantProduct> listRichMerchantProductDetailByMerchantIdBest(String merchantId, String countryCode, int startRowNo, int pageSize) {
+        List<RichMerchantProduct> merchantProductList = merchantProductMapper.listRichMerchantProductByMerchantIdBest(merchantId, countryCode, startRowNo, pageSize);
+        return merchantProductList;
+    }
+
+    public List<RichMerchantProduct> listRichMerchantProductDetailByMerchantIdBetter(String merchantId, String countryCode, int startRowNo, int pageSize) {
+        List<RichMerchantProduct> merchantProductList = merchantProductMapper.listRichMerchantProductByMerchantIdBetter(merchantId, countryCode, startRowNo, pageSize);
+        return merchantProductList;
     }
 
     public List<MerchantProduct> listMerchantProductDetailByMerchantId(String merchantId, String countryCode, int startRowNo, int pageSize) {

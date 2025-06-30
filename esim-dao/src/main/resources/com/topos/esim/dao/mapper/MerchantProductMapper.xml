@@ -28,6 +28,77 @@
         from merchant_product mp
         join esim_product ep on mp.merchant_id = #{merchantId}  and mp.product_code = ep.product_code and mp.off_shelve = false and ep.product_code =  #{productCode} and ep.off_shelve = false
     </select>
+
+    <resultMap id="RichMerchantProductBaseResultMap_2" type="com.topos.esim.dao.entity.RichMerchantProduct">
+        <id property="id" column="id" />
+        <result property="merchantId" column="merchant_id" />
+        <result property="productCode" column="product_code" />
+        <result property="productType" column="product_type" />
+        <result property="retailPrice" column="retail_price" />
+        <result property="offShelve" column="off_shelve" />
+        <result property="productName" column="product_name" />
+        <result property="planType" column="plan_type" />
+        <result property="days" column="days" />
+        <result property="dataSize" column="data_size" />
+        <result property="throttledSpeed" column="throttled_speed" />
+        <result property="originProductCode" column="origin_product_code" />
+        <collection property="productCountryList" javaType="java.util.List" ofType="com.topos.esim.dao.entity.ProductCountry">
+            <result property="countryCode" column="country_code"/>
+            <result property="countryName" column="country_name"/>
+            <result property="provider" column="provider"/>
+            <result property="network" column="network"/>
+            <result property="hotspotSharing" column="hotspot_sharing"/>
+            <result property="apn" column="apn"/>
+        </collection>
+    </resultMap>
+
+    <select id="listRichMerchantProductByMerchantIdBest" resultMap="RichMerchantProductBaseResultMap_2">
+        select t.*, c.country_code, c.country_name, c.provider, c.network, c.hotspot_sharing, c.apn
+        from (
+            select mp.*, ep.product_name, ep.plan_type, ep.days, ep.data_size, ep.throttled_speed, ep.origin_product_code
+            from merchant_product mp
+            join esim_product ep on mp.merchant_id = #{merchantId}  and mp.product_code = ep.product_code and mp.off_shelve = false and ep.off_shelve = false
+            <if test="countryCode != null">
+                join product_country pc on ep.origin_product_code = pc.origin_product_code and pc.country_code = #{countryCode}
+            </if>
+            order by mp.id
+            LIMIT #{startRowNo}, #{pageSize}
+        ) t
+        join product_country c on t.origin_product_code = c.origin_product_code
+    </select>
+
+
+    <resultMap id="RichMerchantProductBaseResultMap" type="com.topos.esim.dao.entity.RichMerchantProduct">
+        <id property="id" column="id" />
+        <result property="merchantId" column="merchant_id" />
+        <result property="productCode" column="product_code" />
+        <result property="productType" column="product_type" />
+        <result property="retailPrice" column="retail_price" />
+        <result property="offShelve" column="off_shelve" />
+        <result property="productName" column="product_name" />
+        <result property="planType" column="plan_type" />
+        <result property="days" column="days" />
+        <result property="dataSize" column="data_size" />
+        <result property="throttledSpeed" column="throttled_speed" />
+        <result property="originProductCode" column="origin_product_code" />
+        <collection property="productCountryList"
+                    javaType="java.util.List"
+                    column="origin_product_code"
+                    select="com.topos.esim.dao.mapper.ProductCountryMapper.listProductCountryByOriginProductCode"/>
+
+    </resultMap>
+
+    <select id="listRichMerchantProductByMerchantIdBetter" resultMap="RichMerchantProductBaseResultMap">
+        select mp.*, ep.product_name, ep.plan_type, ep.days, ep.data_size, ep.throttled_speed, ep.origin_product_code
+        from merchant_product mp
+        join esim_product ep on mp.merchant_id = #{merchantId}  and mp.product_code = ep.product_code and mp.off_shelve = false and ep.off_shelve = false
+        <if test="countryCode != null">
+            join product_country pc on ep.origin_product_code = pc.origin_product_code and pc.country_code = #{countryCode}
+        </if>
+        order by mp.id
+        LIMIT #{startRowNo}, #{pageSize}
+    </select>
+
     <select id="listMerchantProductByMerchantId" resultMap="BaseResultMap">
         select mp.*
         from merchant_product mp

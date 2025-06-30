@@ -1,7 +1,6 @@
 package com.topos.esim.api.controller;
 
 
-import com.alibaba.fastjson2.JSON;
 import com.topos.esim.api.request.*;
 import com.topos.esim.api.response.BaseResp;
 import com.topos.esim.api.response.PagingData;
@@ -22,8 +21,6 @@ import org.springframework.web.bind.annotation.*;
 import springfox.documentation.annotations.ApiIgnore;
 
 import javax.annotation.Resource;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -116,10 +113,12 @@ public class EsimController {
         log.debug("start listProduct");
         String merchantId = headers.get("merchant-id");
         BaseResp<PagingData<ProductPojo>> resp = new BaseResp<>();
-        List<MerchantProduct> merchantProductList = merchantService.listMerchantProductDetailByMerchantId(merchantId, request.getCountryCode(), request.getStartRowNo(), request.getPageSize());
+        //List<MerchantProduct> merchantProductList = merchantService.listMerchantProductDetailByMerchantId(merchantId, request.getCountryCode(), request.getStartRowNo(), request.getPageSize());
+        List<RichMerchantProduct> richMerchantProductList = merchantService.listRichMerchantProductDetailByMerchantIdBest(merchantId, request.getCountryCode(), request.getStartRowNo(), request.getPageSize());
+
         int total = merchantService.listMerchantProductDetailByMerchantIdCount(merchantId, request.getCountryCode());
 
-        List<ProductPojo> productPojoList  = ProductPojo.convert(merchantProductList);
+        List<ProductPojo> productPojoList  = ProductPojo.convert(richMerchantProductList);
         resp.setData(new PagingData<ProductPojo>(productPojoList, total, request));
 
         return resp;
