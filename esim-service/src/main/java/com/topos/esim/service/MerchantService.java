@@ -208,6 +208,12 @@ public class MerchantService {
             throw new InsufficientBalance();
         }
 
+
+        //零售价格低过供应商价格
+        if(merchantProduct.getRetailPrice().compareTo(merchantProduct.getEsimProduct().getSupplyPrice()) < 0){
+            throw new LowRetailPrice();
+        }
+
         Orders orders = orderService.createOrder(merchantProduct,fromAddress, merchantOrderRef, payCurrency, callBackUrl);
 
         log.debug("create a new merchant order id:{}",orders.getId());
