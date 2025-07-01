@@ -214,4 +214,14 @@
             </foreach>
         </if>
     </update>
+    <update id="offShelveVariant">
+        <if test="variantCodeList !=null and variantCodeList.size()>0">
+            update esim_product
+            set off_shelve = true
+            where origin_variant_code in
+            <foreach collection="variantCodeList" item="variantCode" index="index" open="(" close=")" separator=",">
+                #{variantCode}
+            </foreach>
+        </if>
+    </update>
 </mapper>

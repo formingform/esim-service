@@ -29,7 +29,8 @@ public class SyncData {
     public enum Action {
         PRODUCT_INFO("accept_product_info_from_internal"),
         PRODUCT_PRICE("accept_product_price_from_internal"),
-        ORDER_STATUS("accept_order_status_from_internal");
+        ORDER_STATUS("accept_order_status_from_internal"),
+        VARIANT_OFFSHELVE("accept_product_offshelve_from_internal");;
 
         public final String value;
         Action(String value) {
@@ -52,12 +53,12 @@ public class SyncData {
     }
 
 
-    public static void main(String[] args) {
+   /* public static void main(String[] args) {
         SyncData syncData = new SyncData();
         syncData.action = Action.ORDER_STATUS;
         syncData.setData("test data");
         System.out.println(JSON.toJSONString(syncData));
-    }
+    }*/
 }
 
 

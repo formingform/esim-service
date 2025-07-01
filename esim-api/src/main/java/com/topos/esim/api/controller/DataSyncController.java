@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.*;
 import springfox.documentation.annotations.ApiIgnore;
 
 import javax.annotation.Resource;
+import javax.validation.constraints.NotNull;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -58,40 +59,51 @@ public class DataSyncController {
 
         log.debug("start sync, action: {}, data:{}", request.getAction(), request.getData());
         validateHeaders(headers, resp, request.getPlainText());
-        if(resp.getCode()!=0){
+        if (resp.getCode() != 0) {
             return SupplierDataSyncResponse.fail(resp.getMsg());
         }
 
         try {
-            switch (request.getAction()){
+            switch (request.getAction()) {
                 case PRODUCT_INFO:
-                        handleProductInfo(request.getData());
-                        break;
+                    handleProductInfo(request.getData());
+                    break;
                 case PRODUCT_PRICE:
-                        handleProductPrice(request.getData());
-                        break;
+                    handleProductPrice(request.getData());
+                    break;
                 case ORDER_STATUS:
-                        handleOrderStatus(request.getData());
-                        break;
-                default :
+                    handleOrderStatus(request.getData());
+                    break;
+                case VARIANT_OFFSHELVE:
+                    handleVariantOffShelve(request.getData());
+                    break;
+                default:
                     return SupplierDataSyncResponse.fail("action not supported");
             }
 
-        }catch(Exception e){
+        } catch (Exception e) {
             log.error("/esim/sync error", e);
             return SupplierDataSyncResponse.fail("sync data error");
         }
         return SupplierDataSyncResponse.success();
     }
 
+    private void handleVariantOffShelve(String data) {
+        OriginVariantOffShelve originVariantOffShelve = JSON.parseObject(data, new TypeReference<OriginVariantOffShelve>() {
+        }, JSONReader.Feature.SupportSmartMatch);
 
-    private void handleProductInfo(String data){
+        originProductService.offShelveVariant(originVariantOffShelve.getVariants());
+    }
+
+
+    private void handleProductInfo(String data) {
         List<String> productTypeList = systemConfig.getSupplierProductType();
 
         List<OriginProduct> supportOriginProductList = new ArrayList<>();
-        List<OriginProduct> tempOriginProductList = JSON.parseObject(data,  new TypeReference<List<OriginProduct>>(){}, JSONReader.Feature.SupportSmartMatch);
-        for(OriginProduct originProduct : tempOriginProductList){
-            if(productTypeList.contains(originProduct.getProductType().getType())){
+        List<OriginProduct> tempOriginProductList = JSON.parseObject(data, new TypeReference<List<OriginProduct>>() {
+        }, JSONReader.Feature.SupportSmartMatch);
+        for (OriginProduct originProduct : tempOriginProductList) {
+            if (productTypeList.contains(originProduct.getProductType().getType())) {
                 supportOriginProductList.add(originProduct);
             }
 
@@ -99,14 +111,16 @@ public class DataSyncController {
         originProductService.save(supportOriginProductList);
     }
 
-    private void handleProductPrice(String data){
-        List<OriginVariantPrice> originVariantPriceList = JSON.parseObject(data,  new TypeReference<List<OriginVariantPrice>>(){}, JSONReader.Feature.SupportSmartMatch);
+    private void handleProductPrice(String data) {
+        List<OriginVariantPrice> originVariantPriceList = JSON.parseObject(data, new TypeReference<List<OriginVariantPrice>>() {
+        }, JSONReader.Feature.SupportSmartMatch);
         originProductService.updateVariantPrice(originVariantPriceList);
     }
 
-    private void handleOrderStatus(String data){
+    private void handleOrderStatus(String data) {
 
-        List<SaleOrder> saleOrderList = JSON.parseObject(data,  new TypeReference<List<SaleOrder>>(){}, JSONReader.Feature.SupportSmartMatch);
+        List<SaleOrder> saleOrderList = JSON.parseObject(data, new TypeReference<List<SaleOrder>>() {
+        }, JSONReader.Feature.SupportSmartMatch);
 
         //顾虑出订单id
         List<Long> orderIdList = saleOrderList.stream().map(saleOrder -> Long.parseLong(saleOrder.getCustomer_order_ref())).toList();
@@ -115,10 +129,10 @@ public class DataSyncController {
 
         //查询出订单记录，基于此更新订单记录
         List<Orders> orderList = orderService.listByIds(orderIdList);
-        Map<Long, Orders> ordersMap =  orderList.stream().collect(Collectors.toMap(Orders::getId, each->each,(value1, value2) -> value1));
+        Map<Long, Orders> ordersMap = orderList.stream().collect(Collectors.toMap(Orders::getId, each -> each, (value1, value2) -> value1));
 
 
-        Triple<List<Orders>, List<FaultyOrders>, List<OrderQrcode>> triple =  OpenApiConverter.convertSaleOrder(saleOrderList, ordersMap);
+        Triple<List<Orders>, List<FaultyOrders>, List<OrderQrcode>> triple = OpenApiConverter.convertSaleOrder(saleOrderList, ordersMap);
         List<Orders> updateOrderList = triple.getLeft();
         List<OrderQrcode> orderQrcodeList = triple.getRight();
         List<FaultyOrders> faultyOrdersList = triple.getMiddle();
@@ -127,13 +141,13 @@ public class DataSyncController {
     }
 
 
-    private <T> void validateHeaders(Map<String, String> headers, BaseResp<T> resp, String requestPlainText ){
-        String apiKey =  headers.get("api-key");
-        String nonce =  headers.get("nonce");
-        String timestampStr =  headers.get("timestamp");
+    private <T> void validateHeaders(Map<String, String> headers, BaseResp<T> resp, String requestPlainText) {
+        String apiKey = headers.get("api-key");
+        String nonce = headers.get("nonce");
+        String timestampStr = headers.get("timestamp");
         String signature = headers.get("signature");
 
-        if(apiKey==null || nonce==null || timestampStr==null || signature==null) {
+        if (apiKey == null || nonce == null || timestampStr == null || signature == null) {
             resp.setCode(-1);
             resp.setMsg("request header error");
             return;
@@ -141,25 +155,25 @@ public class DataSyncController {
 
 
         long timestamp = 0;
-        try{
+        try {
             timestamp = Long.parseLong(timestampStr);
-        }catch (NumberFormatException e){
+        } catch (NumberFormatException e) {
             resp.setCode(-1);
             resp.setMsg("request header error");
-            return ;
+            return;
         }
 
         if (!ApiAuthorizationUtils.isTimestampValid(timestamp)) {
             resp.setCode(-1);
             resp.setMsg("timestamp timeout");
-            return ;
+            return;
         }
 
         Supplier supplier = supplierService.findSupplierByCallbackAccessId(apiKey);
-        if(supplier==null) {
+        if (supplier == null) {
             resp.setCode(-1);
             resp.setMsg("invalid api-key");
-            return ;
+            return;
         }
 
 
@@ -172,11 +186,12 @@ public class DataSyncController {
 
 
         //if(!JUnitTestUtils.isRunningTest() && !"dev".equalsIgnoreCase(SpringUtils.getActiveProfile())) {
-            if (!ApiAuthorizationUtils.verifyHmac256(apiKey, callbackAccessKey, timestamp, nonce, requestPlainText==null?"":requestPlainText, signature)) {
-                resp.setCode(-1);
-                resp.setMsg("invalid signature");
-                return ;
-            }
+        if (!ApiAuthorizationUtils.verifyHmac256(apiKey, callbackAccessKey, timestamp, nonce, requestPlainText == null ? "" : requestPlainText, signature)) {
+            resp.setCode(-1);
+            resp.setMsg("invalid signature");
+            return;
+        }
         //}
     }
+
 }

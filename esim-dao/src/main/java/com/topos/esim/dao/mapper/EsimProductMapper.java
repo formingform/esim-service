@@ -34,4 +34,6 @@ public interface EsimProductMapper {
 
 
     List<EsimProduct> listByOffShelve(@Param("offShelve")boolean offShelve);
+
+    void offShelveVariant(@Param("variantCodeList")List<String> variants);
 }

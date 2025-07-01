@@ -49,6 +49,7 @@ public class OriginVariant {
     @Schema(title = "币别", description = "币别", example = "CNY")
     private String currency;
 
+    private Boolean offShelve;
     /**
      * 创建时间
      */

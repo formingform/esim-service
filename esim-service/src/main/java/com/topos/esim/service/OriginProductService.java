@@ -8,6 +8,7 @@ import com.topos.esim.dao.entity.*;
 import com.topos.esim.dao.mapper.*;
 import com.topos.esim.service.openapi.OpenApiService;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -80,19 +81,17 @@ public class OriginProductService {
         this.save(totalOriginProductList);
     }
 
+    //全量推送
     @Transactional
     public void save(List<OriginProduct> originProductList){
         if(originProductList.isEmpty()){
             return;
         }
 
-
-
         List<OriginProductAttribute> originProductAttributeList = new ArrayList<>();
         List<OriginProductParameter> originProductParameterList = new ArrayList<>();
         List<OriginVariant> originVariantList = new ArrayList<>();
         List<OriginVariantAttribute> originVariantAttributeList = new ArrayList<>();
-
 
         List<ProductCountry> productCountryList = new ArrayList<>();
         List<EsimProduct> esimProductList = new ArrayList<>();
@@ -223,6 +222,9 @@ public class OriginProductService {
             originProductParameterList.addAll(originProduct.getProductParameters());
 
             for (OriginVariant variant : originProduct.getVariants()) {
+                //variant是否下架，跟随product
+                variant.setOffShelve(originProduct.getOffShelve());
+
                 EsimProduct esimProduct = new EsimProduct();
 
                 esimProduct.setProductCode(Hash.MD5.checksum(variant.getVariantCode()));
@@ -237,8 +239,8 @@ public class OriginProductService {
                 esimProduct.setPlanType(planType);
                 esimProduct.setDataSize(dataSize);
                 esimProduct.setMcc(mcc);
-                esimProduct.setOffShelve(originProduct.getOffShelve());
-
+                //跟随variant
+                esimProduct.setOffShelve(variant.getOffShelve());
 
                 originProduct.setOffShelve(originProduct.getOffShelve());
                 variant.setProductCode(originProduct.getProductCode());
@@ -266,32 +268,29 @@ public class OriginProductService {
             originVariantList.addAll(originProduct.getVariants());
         }
 
-        if(!originProductAttributeList.isEmpty()){
+        if(CollectionUtils.isNotEmpty(originProductList)){
             originProductMapper.saveBatch(originProductList);
         }
 
 
-        if(!originProductParameterList.isEmpty()){
+        if(CollectionUtils.isNotEmpty(originProductAttributeList)){
             originProductAttributeMapper.saveBatch(originProductAttributeList);
         }
 
 
-        if(!originVariantList.isEmpty()){
+        if(CollectionUtils.isNotEmpty(originProductParameterList)){
             originProductParameterMapper.saveBatch(originProductParameterList);
         }
 
-
-        if(!originVariantAttributeList.isEmpty()){
+        if(CollectionUtils.isNotEmpty(originVariantList)){
             originVariantMapper.saveBatch(originVariantList);
         }
 
-
-        if(!originProductList.isEmpty()){
+        if(CollectionUtils.isNotEmpty(originVariantAttributeList)){
             originVariantAttributeMapper.saveBatch(originVariantAttributeList);
         }
 
-
-        if(!esimProductList.isEmpty()){
+        if(CollectionUtils.isNotEmpty(esimProductList)){
             productService.saveProduct(productCountryList, esimProductList);
         }
 
@@ -330,7 +329,7 @@ public class OriginProductService {
 
     @Transactional
     public void updateVariantPrice(List<OriginVariantPrice> originVariantPriceList) {
-        if(!originVariantPriceList.isEmpty()){
+        if(CollectionUtils.isNotEmpty(originVariantPriceList)){
             List<EsimProduct> esimProductList = new ArrayList<>();
 
             for(OriginVariantPrice originVariantPrice : originVariantPriceList){
@@ -347,5 +346,13 @@ public class OriginProductService {
 
         }
 
+    }
+
+    @Transactional
+    public void offShelveVariant(List<String> variants) {
+        if(CollectionUtils.isNotEmpty(variants)){
+            originVariantMapper.offShelveVariant(variants);
+            esimProductMapper.offShelveVariant(variants);
+        }
     }
 }

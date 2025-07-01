@@ -11,6 +11,7 @@
             <result property="variantCode" column="variant_code" />
             <result property="supplyPrice" column="supply_price" />
             <result property="currency" column="currency" />
+            <result property="offShelve" column="off_shelve" />
             <result property="createTime" column="create_time" />
             <result property="updateTime" column="update_time" />
     </resultMap>
@@ -46,9 +47,9 @@
     </delete>
     <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.OriginVariant" useGeneratedKeys="true">
         insert into origin_variant
-        ( id,product_code,variant_name,variant_code,supply_price,currency,create_time,
+        ( id,product_code,variant_name,variant_code,supply_price,currency,off_shelve,create_time,
         update_time)
-        values (#{id},#{productCode},#{variantName},#{variantCode},#{supplyPrice},#{currency},#{createTime},
+        values (#{id},#{productCode},#{variantName},#{variantCode},#{supplyPrice},#{currency},#{offShelve},#{createTime},
         #{updateTime})
     </insert>
     <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.OriginVariant" useGeneratedKeys="true">
@@ -60,6 +61,7 @@
                 <if test="variantCode != null">variant_code,</if>
                 <if test="supplyPrice != null">supply_price,</if>
                 <if test="currency != null">currency,</if>
+                <if test="offShelve != null">off_shelve,</if>
                 <if test="createTime != null">create_time,</if>
                 <if test="updateTime != null">update_time,</if>
         </trim>
@@ -70,6 +72,7 @@
                 <if test="variantCode != null">#{variantCode},</if>
                 <if test="supplyPrice != null">#{supplyPrice},</if>
                 <if test="currency != null">#{currency},</if>
+                <if test="offShelve != null">#{offShelve},</if>
                 <if test="createTime != null">#{createTime},</if>
                 <if test="updateTime != null">#{updateTime},</if>
         </trim>
@@ -84,14 +87,16 @@
                 #{item.variantName},
                 #{item.variantCode},
                 #{item.supplyPrice},
-                #{item.currency})
+                #{item.currency},
+                #{offShelve})
             </foreach>
             ON DUPLICATE KEY UPDATE
             `product_code` = VALUES(`product_code`),
             `variant_name` = VALUES(`variant_name`),
             `variant_code` = VALUES(`variant_code`),
             `supply_price` = VALUES(`supply_price`),
-            `currency` = VALUES(`currency`)
+            `currency` = VALUES(`currency`),
+            `off_shelve` = VALUES(`off_shelve`)
         </if>
     </insert>
     <update id="updateByPrimaryKeySelective" parameterType="com.topos.esim.dao.entity.OriginVariant">
@@ -112,6 +117,9 @@
                 <if test="currency != null">
                     currency = #{currency},
                 </if>
+                <if test="offShelve != null">
+                    off_shelve = #{offShelve},
+                </if>
                 <if test="createTime != null">
                     create_time = #{createTime},
                 </if>
@@ -129,6 +137,7 @@
             variant_code =  #{variantCode},
             supply_price =  #{supplyPrice},
             currency =  #{currency},
+            off_shelve = #{offShelve},
             create_time =  #{createTime},
             update_time =  #{updateTime}
         where   id = #{id} 
@@ -142,6 +151,16 @@
                     currency = ${item.currency}
                 </set>
                 where variant_code = ${item.productCode}
+            </foreach>
+        </if>
+    </update>
+    <update id="offShelveVariant">
+        <if test="variantCodeList !=null and variantCodeList.size()>0">
+        update origin_variant
+        set off_shelve = true
+        where variant_code in
+            <foreach collection="variantCodeList" item="variantCode" index="index" open="(" close=")" separator=",">
+                #{variantCode}
             </foreach>
         </if>
     </update>
