@@ -513,7 +513,13 @@ public class MerchantService {
             merchantProduct.setProductCode(productCode);
             merchantProduct.setProductType("esim");
             merchantProduct.setRetailPrice(StringUtils.isEmpty(retailPrice)? BigDecimal.ZERO : new BigDecimal(retailPrice));
-            merchantProduct.setOffShelve(!offShelve.equalsIgnoreCase("FALSE")); //取反
+            merchantProduct.setOffShelve(!offShelve.equalsIgnoreCase("FALSE")); //取反，只有FALSE才会是上架，其他的都是下架
+
+            if(!merchantProduct.getOffShelve() && merchantProduct.getRetailPrice().compareTo(BigDecimal.ZERO)<=0){
+                log.error("上架商品价格错误：{}", merchantProduct.getRetailPrice());
+                throw new BizException("上架商品价格错误");
+            }
+
             merchantProductList.add(merchantProduct);
         }
 
