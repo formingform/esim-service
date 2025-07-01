@@ -506,7 +506,7 @@ public class MerchantService {
             merchantProduct.setMerchantId(firstMerchantId);
             merchantProduct.setProductCode(productCode);
             merchantProduct.setProductType("esim");
-            merchantProduct.setRetailPrice(StringUtils.isEmpty(retailPrice)? null : new BigDecimal(retailPrice));
+            merchantProduct.setRetailPrice(StringUtils.isEmpty(retailPrice)? BigDecimal.ZERO : new BigDecimal(retailPrice));
             merchantProduct.setOffShelve(!offShelve.equalsIgnoreCase("FALSE")); //取反
             merchantProductList.add(merchantProduct);
         }
