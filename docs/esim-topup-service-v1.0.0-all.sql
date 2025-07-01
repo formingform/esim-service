@@ -170,7 +170,7 @@ CREATE TABLE `merchant`
 (
     `merchant_id`    varchar(40) NOT NULL COMMENT '商户id，可以是UUID',
     `merchant_name`  varchar(128) NOT NULL COMMENT '商户名称，如：TopWallet, KuCoin',
-    `enable`      boolean COMMENT '是否允许接入, true / false',
+    `enable`      boolean NOT NULL default  false COMMENT '是否允许接入, true / false',
     `description`  varchar(256) COMMENT '说明',
     `email` varchar(256) COMMENT 'email地址',
     `phone` varchar(256) COMMENT '联系电话',
