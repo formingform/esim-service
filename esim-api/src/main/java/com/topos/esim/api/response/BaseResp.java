@@ -29,12 +29,12 @@ public class BaseResp<T> {
         this.data=data;
     }
 
-    public String getMsg() {
+/*    public String getMsg() {
         if(code > 0 && StringUtils.isEmpty(msg)){
             msg = I18NUtils.getInstance().getResource(code);
         }
         return msg;
-    }
+    }*/
 
     /** 静态构造返回对象 */
     public static <T> BaseResp<T> build(Integer code, String errMsg, T data){
