@@ -103,6 +103,12 @@ select 99 union
 select 100;
 
 
+-- 供应商产品/变体，发生变化告警
+-- 此SQL将会返回变体最近修改的时间戳（秒），如果此时间戳发生变化，说明供应商最近推送了产品/变体数据（新增/修改）
+select unix_timestamp(max(update_time)) as latest_update_timestamp
+from origin_variant;
+
+
 -- 6.1 概览：
 -- 库存产品,变体总数
 select p.product_count, v.varian_count
