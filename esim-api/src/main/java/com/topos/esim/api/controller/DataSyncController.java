@@ -122,8 +122,8 @@ public class DataSyncController {
         List<SaleOrder> saleOrderList = JSON.parseObject(data, new TypeReference<List<SaleOrder>>() {
         }, JSONReader.Feature.SupportSmartMatch);
 
-`        //顾虑出订单Ref
-        var orderRefList = saleOrderList.stream().map(saleOrder -> saleOrder.getCustomer_order_ref()).toList();
+        //顾虑出订单Ref
+        List<String> orderRefList = saleOrderList.stream().map(SaleOrder::getCustomer_order_ref).toList();
 
         log.debug("received orders from supplier, orderRefList:{}", JSON.toJSONString(orderRefList));
 
