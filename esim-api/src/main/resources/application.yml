@@ -72,7 +72,7 @@ SubmitChannelTask:
 # 从供应商查询订单状态，间隔30查询一次
 QueryChannelTask:
   initDelay: 30000
-  fixedDelay: 30000
+  fixedDelay: 10000
 
 # 根据供应商订单状态，调用充值合约的结算/退款接口，间隔2秒查询一次
 CallbackContractTask:
