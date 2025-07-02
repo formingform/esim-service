@@ -122,13 +122,13 @@ public class DataSyncController {
         List<SaleOrder> saleOrderList = JSON.parseObject(data, new TypeReference<List<SaleOrder>>() {
         }, JSONReader.Feature.SupportSmartMatch);
 
-        //顾虑出订单id
-        List<Long> orderIdList = saleOrderList.stream().map(saleOrder -> Long.parseLong(saleOrder.getCustomer_order_ref())).toList();
+`        //顾虑出订单Ref
+        var orderRefList = saleOrderList.stream().map(saleOrder -> saleOrder.getCustomer_order_ref()).toList();
 
-        log.debug("received orders from supplier, orderIdList:{}", JSON.toJSONString(orderIdList));
+        log.debug("received orders from supplier, orderRefList:{}", JSON.toJSONString(orderRefList));
 
         //查询出订单记录，基于此更新订单记录
-        List<Orders> orderList = orderService.listByIds(orderIdList);
+        List<Orders> orderList = orderService.listByRefs(orderRefList);
         Map<String, Orders> ordersMap = orderList.stream().collect(Collectors.toMap(Orders::getOrderRef, each -> each, (value1, value2) -> value1));
 
         Triple<List<Orders>, List<FaultyOrders>, List<OrderQrcode>> triple = OpenApiConverter.convertSaleOrder(saleOrderList, ordersMap);

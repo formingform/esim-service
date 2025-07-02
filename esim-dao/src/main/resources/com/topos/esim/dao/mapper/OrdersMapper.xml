@@ -86,6 +86,17 @@
         </if>
     </select>
 
+    <select id="listByRefs" resultMap="BaseResultMap">
+        <if test="orderRefList !=null and orderRefList.size()>0">
+            select
+            <include refid="Base_Column_List" />
+            from orders
+            WHERE order_ref IN
+            <foreach collection="orderRefList" item="ref" index="index" open="(" close=")" separator=",">
+                #{ref}
+            </foreach>
+        </if>
+    </select>
 
     <resultMap id="ResultMapForRichOrders" type="com.topos.esim.dao.entity.RichOrders" extends="BaseResultMap">
         <result property="qrcodeContent" column="qrcode_content"/>

@@ -37,7 +37,7 @@ public interface OrdersMapper {
 
     List<Orders> listByIds(@Param("orderIdList")List<Long> orderIdList);
 
-
+    List<Orders> listByRefs(@Param("orderRefList") List<String> orderRefList);
 
     void batchUpdate4callCompleteSuccess(@Param("callCompleteSuccessList") List<Orders> callCompleteSuccessList);
 
@@ -61,4 +61,6 @@ public interface OrdersMapper {
 
 
     void batchUpdate(@Param("orderList")List<Orders> orderList);
+
+
 }

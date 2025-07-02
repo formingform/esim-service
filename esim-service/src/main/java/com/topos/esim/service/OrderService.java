@@ -314,6 +314,15 @@ public class OrderService {
         return new ArrayList<Orders>();
     }
 
+
+
+    public List<Orders> listByRefs(List<String> orderRefList) {
+        if(CollectionUtils.isNotEmpty(orderRefList)){
+            return ordersMapper.listByRefs(orderRefList);
+        }
+        return new ArrayList<Orders>();
+    }
+
     /**
      * 本地主动轮询供应商订单，无明确订单状态后，更新本地订单记录.
      * 更新：
