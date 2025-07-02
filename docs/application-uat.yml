@@ -49,6 +49,9 @@ system:
     # 随机EOA账户地址，用户发送某些只能有EOA地址发起的CALL调用
     temp_eoa_address: "0x463118eb1d62eb3ef6382e7958d497b89735cdff"
 
+    # 从供应商处查询订单状态，最多重试多少次
+    query_supplier_max_times: 20
+
     # 供应商ID，需要在Supplier表中存在的。目前只有1个：OpenAPI。
     supplier_id: 1
 

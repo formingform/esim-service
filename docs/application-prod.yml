@@ -56,6 +56,9 @@ system:
     supplier_product_type:
       - esim
 
+    # 从供应商处查询订单状态，最多重试多少次
+    query_supplier_max_times: 20
+
     # 充值合约结算时，token的收款人，
     order_settle_recipient: "0xb2DcC0DB46FF5D334F4965fac777566Ca4503023"
 
