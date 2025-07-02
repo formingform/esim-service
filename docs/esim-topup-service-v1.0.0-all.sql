@@ -279,7 +279,7 @@ DROP TABLE IF EXISTS `orders`;
 CREATE TABLE `orders`
 (
     `id`                int            NOT NULL AUTO_INCREMENT COMMENT 'ID',
-    `order_ref`         varchar(36)    NOT NULL DEFAULT (UUID()) COMMENT '订单号',
+    `order_ref`         varchar(36)    NOT NULL COMMENT '订单对外编号',
     `merchant_id`       varchar(40)            NOT NULL COMMENT '商户ID',
     `merchant_order_ref`     varchar(64)    NOT NULL COMMENT '商户的订单编号',
     `from_account`      varchar(42) COMMENT '下单的账户地址',
