@@ -122,18 +122,12 @@ from (
  
 -- 6.2 订单 
 -- 每日订单量趋势（折线图）
--- 说明，其中的7表示最近7填
-SELECT date_format(t_day.order_day,'%Y-%m-%d') as order_day, ifnull(t_order.order_count,0) as order_count 
-FROM (
-  SELECT DATE_ADD(CURRENT_DATE, INTERVAL n - 7 + 1 DAY) as order_day
-  FROM (SELECT n from view_number100 limit 0, 7) t_num
-) t_day
-left join(
-  select DATE_FORMAT( create_time, '%Y-%m-%d') as order_day, count(1) as order_count
-  from orders
-  group by DATE_FORMAT(create_time, '%Y-%m-%d')
-) t_order on t_day.order_day = t_order.order_day
-order by t_day.order_day;
+-- 说明，其中的INTERVAL 7 DAY，表示统计最近7天的数据
+-- 每日订单量趋势（折线图）,Grafana只需要有数据的就可以，无需构造每天记录
+select DATE_FORMAT(DATE_ADD(create_time, INTERVAL 8 HOUR), '%Y-%m-%d') as order_day, count(1) as order_count
+from orders
+WHERE DATE_FORMAT(create_time, '%Y-%m-%d') > DATE_SUB(CURRENT_DATE, INTERVAL 7 DAY)
+group by order_day
 
 -- 6.2 订单 
 -- 产品维度销量排行（Top10 产品）
