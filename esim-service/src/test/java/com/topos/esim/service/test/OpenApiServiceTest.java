@@ -5,11 +5,9 @@ import com.alibaba.fastjson2.filter.PropertyFilter;
 import com.topos.esim.dao.entity.OriginProduct;
 import com.topos.esim.dao.entity.OriginProductParameter;
 import com.topos.esim.service.openapi.OpenApiService;
-import com.topos.esim.service.openapi.request.CreateEsimOrderRequest;
-import com.topos.esim.service.openapi.request.GetSaleOrderEsimQrcodeRequest;
-import com.topos.esim.service.openapi.request.GetSaleOrderStatusRequest;
-import com.topos.esim.service.openapi.request.OrderLine;
+import com.topos.esim.service.openapi.request.*;
 import com.topos.esim.service.openapi.response.CreatePurchaseOrderResponse;
+import com.topos.esim.service.openapi.response.DataPlanStatus;
 import com.topos.esim.service.openapi.response.SaleOrder;
 import com.topos.esim.service.openapi.response.SaleOrderEsimQrcode;
 import org.junit.jupiter.api.Test;
@@ -146,5 +144,18 @@ public class OpenApiServiceTest {
 
         //product total count:879
         System.out.println("get_sale_order_esim_qrcode response:" + JSON.toJSONString(response));
+    }
+
+
+    @Test
+    public void test_getDataPlanStatus() {
+
+        GetDataPlanStatusRequest request = new GetDataPlanStatusRequest();
+        request.setCustomer_order_ref("1");
+        request.setCustomer_order_line_ref("1");
+        DataPlanStatus response =  openApiService.getDataPlanStatus(request);
+
+        //product total count:879
+        System.out.println("getDataPlanStatus response:" + JSON.toJSONString(response));
     }
 }

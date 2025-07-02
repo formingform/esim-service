@@ -279,6 +279,7 @@ DROP TABLE IF EXISTS `orders`;
 CREATE TABLE `orders`
 (
     `id`                int            NOT NULL AUTO_INCREMENT COMMENT 'ID',
+    `order_ref`         varchar(36)    NOT NULL DEFAULT (UUID()) COMMENT '订单号',
     `merchant_id`       varchar(40)            NOT NULL COMMENT '商户ID',
     `merchant_order_ref`     varchar(64)    NOT NULL COMMENT '商户的订单编号',
     `from_account`      varchar(42) COMMENT '下单的账户地址',
@@ -303,6 +304,7 @@ CREATE TABLE `orders`
     `update_time`       timestamp      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
 
     PRIMARY KEY (`id`),
+    UNIQUE KEY (`order_ref`),
     UNIQUE KEY (`merchant_id`, `merchant_order_ref`),
     UNIQUE KEY (`contract_order_id`),
     INDEX (`product_code`),

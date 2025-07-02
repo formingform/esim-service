@@ -17,6 +17,13 @@ public class Orders {
      */
     private Long id;
 
+
+    /**
+     * 商户ID
+     */
+    private String orderRef;
+
+
     /**
      * 商户ID
      */

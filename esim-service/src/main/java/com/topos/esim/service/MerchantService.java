@@ -216,7 +216,7 @@ public class MerchantService {
 
         Orders orders = orderService.createOrder(merchantProduct,fromAddress, merchantOrderRef, payCurrency, callBackUrl);
 
-        log.debug("create a new merchant order id:{}",orders.getId());
+        log.debug("create a new merchant order id:{}", orders.getId());
 
         //这个id用来在ReceiveAuthorization中作为nonce,避免测试时,order表重建后,ID又从1开始,造成重复
         //byte[] nonceBytes = Numeric.hexStringToByteArray(Hash.sha3(Long.toHexString(esimOrder.getId())));
@@ -269,7 +269,7 @@ public class MerchantService {
         /*Metadata metadata = new Metadata();
         metadata.setOrderId(orders.getId());
         metadata.setBeneficialAccount(beneficialAccount);*/
-        String txHash = reusableStandardCollateralPaymentContract.create(fromAddress, token.getId(), tokenAmount, expireTime, String.valueOf(orders.getId()), receiveAuthorizationBytes);
+        String txHash = reusableStandardCollateralPaymentContract.create(fromAddress, token.getId(), tokenAmount, expireTime, orders.getOrderRef(), receiveAuthorizationBytes);
 
         orders.setCreateTxHash(txHash);
         orderService.update(orders);

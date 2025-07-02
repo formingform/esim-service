@@ -60,11 +60,11 @@ public class SubmitChannelTask {
             try {
                 EsimProduct esimProduct = productService.findEsimProductByProductCode(orders.getProductCode());
                 CreateEsimOrderRequest request = new CreateEsimOrderRequest();
-                request.setCustomer_order_ref(String.valueOf(orders.getId()));
+                request.setCustomer_order_ref(orders.getOrderRef());
                 request.setPayment_method("prepaid");
 
                 OrderLine orderLine = new OrderLine();
-                orderLine.setCustomer_order_line_ref(String.valueOf(orders.getId()));
+                orderLine.setCustomer_order_line_ref(orders.getOrderRef());
                 orderLine.setProduct_code(esimProduct.getOriginVariantCode());
                 orderLine.setProduct_uom_qty(orders.getQty());
 

@@ -129,8 +129,7 @@ public class DataSyncController {
 
         //查询出订单记录，基于此更新订单记录
         List<Orders> orderList = orderService.listByIds(orderIdList);
-        Map<Long, Orders> ordersMap = orderList.stream().collect(Collectors.toMap(Orders::getId, each -> each, (value1, value2) -> value1));
-
+        Map<String, Orders> ordersMap = orderList.stream().collect(Collectors.toMap(Orders::getOrderRef, each -> each, (value1, value2) -> value1));
 
         Triple<List<Orders>, List<FaultyOrders>, List<OrderQrcode>> triple = OpenApiConverter.convertSaleOrder(saleOrderList, ordersMap);
         List<Orders> updateOrderList = triple.getLeft();

@@ -9,6 +9,7 @@ import com.topos.esim.dao.entity.OrderQrcode;
 import com.topos.esim.service.OrderService;
 import com.topos.esim.service.openapi.OpenApiService;
 import com.topos.esim.service.openapi.request.GetSaleOrderStatusRequest;
+import com.topos.esim.service.openapi.response.SaleOrder;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.tuple.Pair;
@@ -42,20 +43,20 @@ public class QuerychannelTask {
         log.debug("一共有：{}订单，需要从供应商处查询充值结果", queryOrdersList.size());
 
         if(!queryOrdersList.isEmpty()) {
-            Map<Long, Orders> ordersMap =  queryOrdersList.stream().collect(Collectors.toMap(Orders::getId,each->each,(value1, value2) -> value1));
+            Map<String, Orders> ordersMap =  queryOrdersList.stream().collect(Collectors.toMap(Orders::getOrderRef,each->each,(value1, value2) -> value1));
 
-            List<String> orderIdList = queryOrdersList.stream().map(order -> String.valueOf(order.getId())).toList();
-            log.debug("需要查询的本地订单ID:{}", JSON.toJSONString(orderIdList));
+            List<String> orderRefList = queryOrdersList.stream().map(Orders::getOrderRef).toList();
+            log.debug("需要查询的本地订单ref:{}", JSON.toJSONString(orderRefList));
             GetSaleOrderStatusRequest request = new GetSaleOrderStatusRequest();
-            request.setCustomer_order_ref(orderIdList);
+            request.setCustomer_order_ref(orderRefList);
 
             //这里返回的订单数量，应该和我们查询的orderIdList数量一致
             List<com.topos.esim.service.openapi.response.SaleOrder> saleOrderList = openApiService.getSaleOrderStatus(request);
 
             //返回有响应的订单
             //List<Long> responseOrderIdList = saleOrderList.stream().map(order -> Long.parseLong(order.getCustomer_order_ref())).toList();
-            Set<Long> responseOrderIdSet= saleOrderList.stream().map(order -> Long.parseLong(order.getCustomer_order_ref())).collect(Collectors.toSet());
-            log.debug("从供应商处查询返回的订单ID:{}", JSON.toJSONString(responseOrderIdSet));
+            Set<String> responseOrderRefSet= saleOrderList.stream().map(SaleOrder::getCustomer_order_ref).collect(Collectors.toSet());
+            log.debug("从供应商处查询返回的订单ref:{}", JSON.toJSONString(responseOrderRefSet));
 
 
             //返回有最终结果的订单，以及成功的二维码

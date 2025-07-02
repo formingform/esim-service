@@ -17,7 +17,7 @@ import java.util.Map;
 public class OpenApiConverter {
 
     //返回有明确状态的订单，以及成功的二维码
-    public static ImmutableTriple<List<Orders>, List<FaultyOrders>, List<OrderQrcode>> convertSaleOrder(List<com.topos.esim.service.openapi.response.SaleOrder> saleOrderList, Map<Long,Orders> ordersMap){
+    public static ImmutableTriple<List<Orders>, List<FaultyOrders>, List<OrderQrcode>> convertSaleOrder(List<com.topos.esim.service.openapi.response.SaleOrder> saleOrderList, Map<String,Orders> ordersMap){
         List<Orders> updateOrderList = new ArrayList<Orders>();
         List<OrderQrcode> orderQrcodeList = new ArrayList<OrderQrcode>();
         List<FaultyOrders> faultyOrderList = new ArrayList<>();
@@ -28,10 +28,10 @@ public class OpenApiConverter {
                 if (saleOrder.getOrder_lines().get(0) != null){
                     //delivered-已发货(有实物卡) no_active-待激活(无实物卡,已经发货等待用户激活), 表示套餐已进入可激活状态; actived-已激活;
                     //
-                    Long orderId = Long.parseLong(saleOrder.getCustomer_order_ref());
-                    Orders orders = ordersMap.get(orderId);
+                    String orderRef = saleOrder.getCustomer_order_ref();
+                    Orders orders = ordersMap.get(orderRef);
                     if(orders==null) {
-                        log.error("供应商推送的订单，本地没有找到, orderId={}", orderId);
+                        log.error("供应商推送的订单，本地没有找到, orderRef={}", orderRef);
                         continue;
                     }
 

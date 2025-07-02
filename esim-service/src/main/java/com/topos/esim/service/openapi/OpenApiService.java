@@ -150,7 +150,7 @@ public class OpenApiService {
         log.debug("createPurchaseOrder request: {}", JSON.toJSONString(request));
 
         ResponseEntity<String> response = restTemplate.postForEntity(url, httpEntity, String.class);
-        log.debug("createPurchaseOrder response: {}", response);
+            log.debug("createPurchaseOrder response: {}", response);
 
         RedundantResponse redundantResponse = JSON.parseObject(response.getBody(), RedundantResponse.class, JSONReader.Feature.SupportSmartMatch);
 

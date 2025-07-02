@@ -19,6 +19,7 @@ import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -65,6 +66,7 @@ public class OrderService {
     @Transactional
     public Orders createOrder(MerchantProduct merchantProduct, String fromAddress, String merchantOrderRef, PayCurrency currency, String callBackUrl) {
         Orders orders = new Orders();
+        orders.setOrderRef(UUID.randomUUID().toString());
         orders.setProductCode(merchantProduct.getProductCode());
         orders.setProductType(merchantProduct.getProductType());
         orders.setMerchantId(merchantProduct.getMerchantId());

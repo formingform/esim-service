@@ -11,6 +11,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.TimeZone;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -219,6 +220,9 @@ public class TimeUtils {
 
 /*
     public static void main(String[] args) {
+
+        System.out.println("UUID:+" + UUID.randomUUID());
+
         TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
 
         Instant instant =  Instant.ofEpochSecond(1726042499L);
