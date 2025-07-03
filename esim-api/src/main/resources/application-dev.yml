@@ -16,17 +16,10 @@ server:
 swagger3:
   enable: true
 
-# 数据库等密码的加密，加密用的缺省密码是：123456
-jasypt:
-  encryptor:
-    password: ${JASYPT_ENCRYPTOR_PASSWORD:123456}
-
-
 mysql:
   username: polardbroot
-  password: ENC(clJkpql5DMdKfII32280FFg+/3XEKqKJ)
+  password: 98t3MtGuaz/Q7wDyGZY9uA==
   url: jdbc:mysql://al-n9e6z7o3zd1vpbdk4.rwlb.rds.aliyuncs.com:3306/esim_topup?useSSL=false&useServerPrepStmts=true&rewriteBatchedStatements=true&allowMultiQueries=true&useUnicode=true&characterEncoding=UTF-8
-
 
 
 # kms配置
@@ -38,7 +31,6 @@ kms:
     host: http://10.2.8.108:8080
     # KMS签名接口地址
     sign_path: /api/v1/keys/{key_id}/sign
-
 
 # 系统参数配置
 system:
@@ -69,17 +61,11 @@ system:
     # EIP 3009方法签名，一般不需要修改
     receive_with_authorization_type_hash: "0xd099cc98ef71107a616c4f0f941f04c322d8e254fe26b3c6668db87aae413de8"
 
-    # 系统数据库中敏感信息加密时的DES密码
-    des_password: ${DES_PASSWORD:12345678}
-
     # 重置合约调用的gas price
     gas_price: "10000000000"
 
     # 重置合约调用的gas limit
     gas_limit: "1000000"
-
-
-
 
     # 模拟激活后的套餐数据
     mock_plan_data: true

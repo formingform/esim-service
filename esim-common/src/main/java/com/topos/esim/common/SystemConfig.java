@@ -1,11 +1,16 @@
 package com.topos.esim.common;
 
 import lombok.Data;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.InitializingBean;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
@@ -14,7 +19,8 @@ import java.util.List;
 @Data
 @Component
 @ConfigurationProperties(prefix = "system.config")
-public class SystemConfig {
+@Slf4j
+public class SystemConfig implements InitializingBean {
 
     //网络ID，是NETWORK表中主键，注意和初始化SQL脚本中一致。一般不用修改
     private Integer networkId = 1;
@@ -74,5 +80,17 @@ public class SystemConfig {
 
     public BigDecimal getGasPriceMakeupPercent(){
         return new BigDecimal("0.05");
+    }
+
+
+    @Override
+    public void afterPropertiesSet() throws Exception {
+        if(!JUnitTestUtils.isRunningTest()){
+            log.info("Loading password from stdin");
+            BufferedReader reader = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
+            desPassword = reader.readLine();
+            reader.close();
+        }
+
     }
 }
