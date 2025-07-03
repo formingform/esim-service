@@ -54,13 +54,10 @@ public class CustomDruidDataSourceAutoConfigure {
     @ConditionalOnMissingBean({DruidDataSourceWrapper.class, DruidDataSource.class, DataSource.class})
     public DruidDataSourceWrapper dataSource() throws Exception {
         LOGGER.info("Init CustomDruidDataSourceAutoConfigure");
-        LOGGER.info("DataSourceProperties encrypted password: {}", properties.getPassword());
-        LOGGER.info("DataSourceProperties systemConfig DesPassword: {}", systemConfig.getDesPassword());
+        //LOGGER.info("DataSourceProperties encrypted password: {}", properties.getPassword());
         String  decryptedPassword = CipherUtils.decryptByDES(properties.getPassword(), systemConfig.getDesPassword());
-        LOGGER.info("DataSourceProperties decrypted password: {}", decryptedPassword);
 
         properties.setPassword(decryptedPassword);
-        LOGGER.info("DataSourceProperties password: {}", properties.getPassword());
         return new DruidDataSourceWrapper();
     }
 }

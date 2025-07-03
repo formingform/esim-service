@@ -76,18 +76,12 @@ function start() {
         if [[ -f newPackage/esim-api.jar ]]; then
             mv newPackage/esim-api.jar .
 	      fi
-        #read -s -p "Please input salt password: " salt
-        #export JASYPT_ENCRYPTOR_PASSWORD=${salt}
-
-        #echo "\n"
 
         read -s -p "Please input DES password(8char): " desPwd
-        #export DES_PASSWORD=${desPwd}
 
         echo ${passwd} | nohup java ${JAVA_OPTS} -jar -Xmx4G -Xms4G -Xmn2G ${APP_NAME} --spring.profiles.active=${APP_ENV} > /dev/null 2>&1 &
-        _echo_green "\n${APP_NAME} start success, PID=$!"
 
-        #unset JASYPT_ENCRYPTOR_PASSWORD
+        _echo_green "\n${APP_NAME} start success, PID=$!"
 
         unset cho ${passwd} |
     fi
