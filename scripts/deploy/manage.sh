@@ -81,7 +81,7 @@ function start() {
 
         #echo "\n"
 
-        read -s -p "Please input DES password: " desPwd
+        read -s -p "Please input DES password(8char): " desPwd
         #export DES_PASSWORD=${desPwd}
 
         echo ${passwd} | nohup java ${JAVA_OPTS} -jar -Xmx4G -Xms4G -Xmn2G ${APP_NAME} --spring.profiles.active=${APP_ENV} > /dev/null 2>&1 &
