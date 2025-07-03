@@ -80,7 +80,7 @@
     <insert id="saveBatch" >
         <if test="list !=null and list.size()>0">
             insert into origin_variant
-            ( product_code,variant_name,variant_code,supply_price,currency)
+            ( product_code,variant_name,variant_code,supply_price,currency,off_shelve)
             values
             <foreach collection="list" item="item" separator=",">
                 (#{item.productCode},
@@ -88,7 +88,7 @@
                 #{item.variantCode},
                 #{item.supplyPrice},
                 #{item.currency},
-                #{offShelve})
+                #{item.offShelve})
             </foreach>
             ON DUPLICATE KEY UPDATE
             `product_code` = VALUES(`product_code`),
