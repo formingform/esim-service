@@ -5,42 +5,25 @@ from origin_variant;
 
 
 -- 6.1 概览：
--- 库存产品,变体总数
+-- 产品总数, 供应商变体总数
 select p.product_count, v.varian_count
 from (
-select count(1) as product_count from origin_product
+select count(1) as product_count from esim_product
 ) p,
 (
 select count(1) as varian_count from origin_variant
-) v;
+) v
 
--- 库存product Daily/Total类型总数占比
-select opp.value as plan_type, count(op.product_code) as product_count
-from origin_product op 
-join origin_product_parameter opp on op.product_code = opp.product_code
-where opp.code='plan_type' and (opp.value = 'Daily' || opp.value = 'Total')
-group by opp.value;
+-- 产品 Daily/Total类型总数占比
+select ep.plan_type, count(ep.product_code) as product_count
+from esim_product ep 
+where ep.plan_type = 'Daily' or ep.plan_type = 'Total'
+group by ep.plan_type
 
-
--- 库存product Daily/Total类型总数占比
-select opp.value as plan_type, count(op.product_code) as product_count
-from origin_product op 
-join origin_product_parameter opp on op.product_code = opp.product_code
-where opp.code='plan_type' and (opp.value = 'Daily' || opp.value = 'Total')
-group by opp.value;
-
--- 库存variant Daily/Total类型总数占比
--- select opp.value as plan_type, count(ov.product_code) as product_count
--- from origin_variant ov 
--- join origin_product_parameter opp on ov.product_code = opp.product_code
--- where opp.code='plan_type' and (opp.value = 'Daily' || opp.value = 'Total')
--- group by opp.value
-
-
--- 库存product 上架 vs 下架占比
-select op.off_shelve, count(op.product_code) as product_count
-from origin_product op 
-group by op.off_shelve;
+-- 产品 上架 vs 下架占比
+select ep.off_shelve, count(ep.product_code) as product_count
+from esim_product ep 
+group by ep.off_shelve;
 
 
 -- 6.1 库存表：产品Code| 产品名称 | 变体名称|变体Code|数据大小 | 天数 | 类型 | 支持国家 | 描述 |  库存状态
