@@ -28,7 +28,7 @@ group by ep.off_shelve;
 
 -- 6.1 库存表：产品Code| 产品名称 | 变体名称|变体Code|数据大小 | 天数 | 类型 | 支持国家 | 描述 |  库存状态
 
-select pp.product_code, pp.product_name, vv.variant_name, vv.variant_code, pp.data_size, vv.days, pp.plan_type, pp.country, pp.website_description, vv.off_shelve
+select pp.product_code, pp.product_name, vv.variant_name, vv.variant_code, vv.supply_price, pp.data_size, vv.days, pp.plan_type, pp.country, pp.website_description, vv.off_shelve
 from (
   SELECT p.id as product_id, p.name as product_name, p.product_code, p.product_type, p.website_description, pa.days, pm1.country, pm2.data_size, pm3.plan_type 
   FROM `origin_product` p
@@ -73,7 +73,7 @@ order by pp.plan_type, pp.product_id, vv.days;
 
 -- 6.1 产品表：产品ID | 产品名称 | 数据大小 | 天数 | 类型 | 支持国家 | 描述 | 变体ID | 库存状态（渠道上下架）
 
-select ep.product_code, ep.product_name,  ep.data_size, ep.days, ep.plan_type, c.support_countries, c.website_description, ep.origin_variant_code, ep.off_shelve
+select ep.product_code, ep.product_name, ep.supply_price, ep.data_size, ep.days, ep.plan_type, c.support_countries, c.website_description, ep.origin_variant_code, ep.off_shelve
 from esim_product ep 
 join (
   select op.product_code, opp.value as support_countries, op.website_description
