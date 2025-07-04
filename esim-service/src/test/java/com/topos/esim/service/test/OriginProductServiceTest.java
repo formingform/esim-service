@@ -8,10 +8,14 @@ import com.google.common.io.Files;
 import com.topos.esim.common.SystemConfig;
 import com.topos.esim.dao.entity.Orders;
 import com.topos.esim.dao.entity.OriginProduct;
+import com.topos.esim.dao.entity.Supplier;
 import com.topos.esim.service.OrderService;
 import com.topos.esim.service.OriginProductService;
+import com.topos.esim.service.SupplierService;
+import com.topos.esim.service.kms.KmsService;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import javax.annotation.Resource;
@@ -29,12 +33,11 @@ public class OriginProductServiceTest {
 
     @Resource
     private SystemConfig systemConfig;
+    @Resource
+    private KmsService kmsService;
 
-    @Test
-    public void test_initData() {
-         originProductService.initData();
-    }
-
+    @Resource
+    private SupplierService supplierService;
 
     @Test
     public void test_parseData() {
@@ -57,7 +60,8 @@ public class OriginProductServiceTest {
 
     @Test void test_parseData2() throws IOException {
 
-        List<String> productTypeList = systemConfig.getSupplierProductType();
+        List<String> productTypeList = new ArrayList<>();
+        productTypeList.add("esim");
 
         String data = Files.asCharSource(new File("d://downloads/product.txt"), Charsets.UTF_8).read();
 
@@ -71,7 +75,9 @@ public class OriginProductServiceTest {
             }
 
         }
-        originProductService.save(supportOriginProductList);
+
+        Supplier supplier = supplierService.checkCurrentSupplier();
+        originProductService.save(supplier, supportOriginProductList);
 
     }
 

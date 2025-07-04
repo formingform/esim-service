@@ -4,6 +4,8 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.filter.PropertyFilter;
 import com.topos.esim.dao.entity.OriginProduct;
 import com.topos.esim.dao.entity.OriginProductParameter;
+import com.topos.esim.dao.entity.Supplier;
+import com.topos.esim.service.SupplierService;
 import com.topos.esim.service.openapi.OpenApiService;
 import com.topos.esim.service.openapi.request.*;
 import com.topos.esim.service.openapi.response.CreatePurchaseOrderResponse;
@@ -24,6 +26,8 @@ public class OpenApiServiceTest {
     private OpenApiService openApiService;
 
 
+    @Resource
+    private SupplierService supplierService;
 
 
     PropertyFilter filter = (source, key, value) -> {
@@ -50,8 +54,10 @@ public class OpenApiServiceTest {
         int totalCount= 0;
         String productType = "esim";
         int maxWebsiteLength = 0;
+
+        Supplier supplier = supplierService.checkCurrentSupplier();
         while(true){
-            List<OriginProduct> originProductList = openApiService.getProductList(productType, (pageNo-1) * length, length);
+            List<OriginProduct> originProductList = openApiService.getProductList(supplier, productType, (pageNo-1) * length, length);
 
             PropertyFilter filter = (source, key, value) -> {
                 if (value == null) {
