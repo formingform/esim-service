@@ -69,9 +69,6 @@ public class EsimServiceApplication implements ApplicationRunner {
     public void run(ApplicationArguments args) throws Exception {
         // 初始化链相关服务
         sysManager.initChainModel();
-
-        // 初始化链相关服务
-        originProductService.initData();
         //初始化同步区块
         if (JUnitTestUtils.isRunningTest()) {
             return;

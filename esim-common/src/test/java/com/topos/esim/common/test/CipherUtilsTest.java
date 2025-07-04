@@ -44,6 +44,12 @@ public class CipherUtilsTest {
 
         System.out.println("OK:"+ok);
 
+        String planText = "Ki86pRHpdjnjTyoIfQIjCwXLeji9pV0WMfyfNPPNBK8=";
+
+        System.out.println("KMS access key:" + CipherUtils.encryptByDES(planText, "12345678"));
+
+        System.out.println("supplier callback access key:" + CipherUtils.encryptByDES("f4f27059-329a-47cb-ac5b-ddc485448e36", "12345678"));
+
     }
 
     @Test

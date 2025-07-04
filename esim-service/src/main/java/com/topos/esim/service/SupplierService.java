@@ -8,6 +8,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import javax.validation.constraints.NotBlank;
+import java.util.List;
 
 @Service
 @Slf4j
@@ -21,12 +23,48 @@ public class SupplierService {
         return supplierMapper.findSupplierByCallbackAccessId(callbackAccessId);
     }
 
-    public Supplier checkBySupplierId(int supplierId) {
-        Supplier supplier = supplierMapper.selectByPrimaryKey(supplierId);
+    public Supplier checkBySupplierName(String supplierName) {
+        Supplier supplier = supplierMapper.findBySupplierName(supplierName);
         if(supplier == null) {
-            log.error("supplier ID:{} not found", supplierId);
+            log.error("supplier name:{} not found", supplierName);
             throw new BizException("cannot find supplier");
         }
         return supplier;
+    }
+
+    public Supplier checkCurrentSupplier() {
+        List<Supplier> supplierList = supplierMapper.findCurrentSupplier();
+        if(supplierList == null || supplierList.isEmpty()) {
+            throw new BizException("cannot find enabled supplier");
+        }
+        if(supplierList.size() != 1) {
+            throw new BizException("find multi enabled supplier");
+        }
+       return supplierList.get(0);
+    }
+
+
+    public void initSupplier(String supplierName, String accessUrl, String accessId, String encryptedAccessKey, String callbackAccessId, String encryptedCallbackAccessKey, String productType) {
+        Supplier supplier = supplierMapper.findBySupplierName(supplierName);
+        if(supplier != null) {
+            throw new BizException("supplier name exists");
+        }
+
+        List<Supplier> supplierList = supplierMapper.findCurrentSupplier();
+        if(supplierList != null || supplierList.size()>0) {
+            throw new BizException("enabled supplier exists");
+        }
+
+        supplier = new Supplier();
+        supplier.setSupplierName(supplierName);
+        supplier.setAccessUrl(accessUrl);
+        supplier.setAccessId(accessId);
+        supplier.setAccessKey(encryptedAccessKey);
+        supplier.setCallbackAccessId(callbackAccessId);
+        supplier.setCallbackAccessKey(encryptedCallbackAccessKey);
+        supplier.setProductType(productType);
+        supplier.setEnable(true);
+
+        supplierMapper.insert(supplier);
     }
 }

@@ -12,17 +12,8 @@ USE `esim_topup`;
 INSERT INTO `network` (`id`, `name`, `http_rpc`, `chain_id`, `symbol`, `sync_block_number`, `topup_contract`) VALUES (1, 'PlatON现网', 'https://samurai.platon.network', 210425, 'LAT', 122449469, '0x8077b8C78deDfAe7Edc05Df24643CdD09043b448');
 
 # 初始化内置账户表（可以配置多个，由KMS生成的，负责发送上链交易，需要充值LAT；需配置到充值合约的manger里。）
-# INSERT INTO `kms_account` (`kms_key_id`, `address`) VALUES ('2utKIgLHPnGm1FSZ2n1sh3jW66V', '0x14f8c045bd1be118121370c94af23436eada3c69');
+INSERT INTO `kms_account` (`kms_key_id`, `address`) VALUES ('2utKIgLHPnGm1FSZ2n1sh3jW66V', '0x14f8c045bd1be118121370c94af23436eada3c69');
 
-
-# 配置供应商(OPEN API)信息
-# access_url: 供应商接口地址( 生产环境：http://openapi.qiaolinkj.top/openapi/v3/)
-# access_id：供应商给esim的access id
-# access_key：供应商给esim的access key（需DES加密）
-# callback_access_id：esim给供应商的回调用access id
-# callback_access_key：esim给供应商的回调用access key（需DES加密）
--- 供应商初始化
-insert into `supplier` (`id`, `supplier_name`, `access_url`, `access_id`, `access_key`, `callback_access_id`, `callback_access_key`) values (1, 'OpenAPI_PROD', 'http://openapi.qiaolinkj.top/openapi/v3/', '2ac42943-1189-4406-adcd-423bbdce5098', 'kRk9tkqV+FadnMM9qCFD0ne0BkzWExItksFd6R5QfGcKymXlesKPUw==', 'c17d38da-359f-4daa-9ed4-cb5ccfe601fb', 'RuHWD9SSh/hBNZv9Qjdv01lLwqE4ysEwEbcsMBlzE68xU0bwz8n7Aw==');
 
 # PlatON现网TOKEN配置，配置完成后，token.ID(1和2，要配置到充值合约中)
 # network_id: 参考network表中的初始化ID

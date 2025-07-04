@@ -1,12 +1,15 @@
 package com.topos.esim.common.config;
 
 import com.alibaba.fastjson2.JSON;
+import com.topos.esim.common.CipherUtils;
+import com.topos.esim.common.SystemConfig;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.PostConstruct;
+import javax.annotation.Resource;
 import java.math.BigInteger;
 import java.util.List;
 import java.util.Map;
@@ -20,13 +23,9 @@ import java.util.stream.Collectors;
 @Component
 @ConfigurationProperties(prefix = "kms.config")
 public class KmsConfig {
-
-/*    private BigInteger gasPrice = BigInteger.valueOf(10000000000L);
-    private BigInteger gasLimit = BigInteger.valueOf(1000000);*/
     private BigInteger transferLimit = BigInteger.valueOf(500000);
 
     public static final String CLASSPATH = "classpath:";
-
 
 
     /**
@@ -43,40 +42,8 @@ public class KmsConfig {
     private String accessKeyId;
     private String accessKeySecret;
 
+    @Resource
+    private SystemConfig systemConfig;
 
-
- /*   private List<KmsAccount> accountList;
-
-
-    private Map<String, KmsAccount> kmsAccountMap;
-
-    //名字和配置yml中一致
-    public enum KmsAccountNames{
-        system;
-    }
-
-    public  KmsAccount getKmsAccount(String kmsName){
-        return kmsAccountMap.get(kmsName);
-    }
-
-    @Data
-    public static class KmsAccount {
-        private String name;
-        private String keyId;
-        private String address;
-    }
-
-    @PostConstruct
-    public void init() throws Exception {
-        log.info("KMS configuration information parsing starts...");
-        try {
-            kmsAccountMap = accountList.stream().collect(Collectors.toMap(KmsAccount::getName, kmsAccount -> kmsAccount));
-
-        } catch (Exception e) {
-            log.error("KMS configuration information parsing failed.", e);
-            throw e;
-        }
-        log.info("KMS configuration information parsing ended...\n{}", JSON.toJSONString(kmsAccountMap));
-    }*/
 
 }

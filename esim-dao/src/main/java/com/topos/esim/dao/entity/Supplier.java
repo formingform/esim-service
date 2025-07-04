@@ -44,6 +44,9 @@ public class Supplier {
      */
     private String callbackAccessKey;
 
+    private String productType;
+
+    private Boolean enable;
     /**
      * 创建时间
      */

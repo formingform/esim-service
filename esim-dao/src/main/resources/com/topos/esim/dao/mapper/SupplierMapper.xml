@@ -12,13 +12,15 @@
             <result property="accessKey" column="access_key" />
             <result property="callbackAccessId" column="callback_access_id" />
             <result property="callbackAccessKey" column="callback_access_key" />
+        <result property="productType" column="product_type" />
+        <result property="enable" column="enable" />
             <result property="createTime" column="create_time" />
             <result property="updateTime" column="update_time" />
     </resultMap>
 
     <sql id="Base_Column_List">
         id,supplier_name,access_url,access_id,access_key,callback_access_id,
-        callback_access_key,create_time,update_time
+        callback_access_key,product_type,enable,create_time,update_time
     </sql>
 
     <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
@@ -39,6 +41,13 @@
         from supplier
         where  supplier_name = #{supplierName}
     </select>
+    <select id="findCurrentSupplier" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from supplier
+        where  enable = true
+
+    </select>
 
     <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
         delete from supplier
@@ -47,65 +56,11 @@
     <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.Supplier" useGeneratedKeys="true">
         insert into supplier
         ( id,supplier_name,access_url,access_id,access_key,callback_access_id,
-        callback_access_key,create_time,update_time)
+        callback_access_key,product_type,enable,create_time,update_time)
         values (#{id},#{supplierName},#{accessUrl},#{accessId},#{accessKey},#{callbackAccessId},
-        #{callbackAccessKey},#{createTime},#{updateTime})
+        #{callbackAccessKey},#{productType},#{enable},#{createTime},#{updateTime})
     </insert>
-    <insert id="insertSelective" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.Supplier" useGeneratedKeys="true">
-        insert into supplier
-        <trim prefix="(" suffix=")" suffixOverrides=",">
-                <if test="id != null">id,</if>
-                <if test="supplierName != null">supplier_name,</if>
-                <if test="accessUrl != null">access_url,</if>
-                <if test="accessId != null">access_id,</if>
-                <if test="accessKey != null">access_key,</if>
-                <if test="callbackAccessId != null">callback_access_id,</if>
-                <if test="callbackAccessKey != null">callback_access_key,</if>
-                <if test="createTime != null">create_time,</if>
-                <if test="updateTime != null">update_time,</if>
-        </trim>
-        <trim prefix="values (" suffix=")" suffixOverrides=",">
-                <if test="id != null">#{id},</if>
-                <if test="supplierName != null">#{supplierName},</if>
-                <if test="accessUrl != null">#{accessUrl},</if>
-                <if test="accessId != null">#{accessId},</if>
-                <if test="accessKey != null">#{accessKey},</if>
-                <if test="callbackAccessId != null">#{callbackAccessId},</if>
-                <if test="callbackAccessKey != null">#{callbackAccessKey},</if>
-                <if test="createTime != null">#{createTime},</if>
-                <if test="updateTime != null">#{updateTime},</if>
-        </trim>
-    </insert>
-    <update id="updateByPrimaryKeySelective" parameterType="com.topos.esim.dao.entity.Supplier">
-        update supplier
-        <set>
-                <if test="supplierName != null">
-                    supplier_name = #{supplierName},
-                </if>
-                <if test="accessUrl != null">
-                    access_url = #{accessUrl},
-                </if>
-                <if test="accessId != null">
-                    access_id = #{accessId},
-                </if>
-                <if test="accessKey != null">
-                    access_key = #{accessKey},
-                </if>
-                <if test="callbackAccessId != null">
-                    callback_access_id = #{callbackAccessId},
-                </if>
-                <if test="callbackAccessKey != null">
-                    callback_access_key = #{callbackAccessKey},
-                </if>
-                <if test="createTime != null">
-                    create_time = #{createTime},
-                </if>
-                <if test="updateTime != null">
-                    update_time = #{updateTime},
-                </if>
-        </set>
-        where   id = #{id} 
-    </update>
+
     <update id="updateByPrimaryKey" parameterType="com.topos.esim.dao.entity.Supplier">
         update supplier
         set 
@@ -115,6 +70,8 @@
             access_key =  #{accessKey},
             callback_access_id =  #{callbackAccessId},
             callback_access_key =  #{callbackAccessKey},
+            product_type =  #{productType},
+            enable =  #{enable},
             create_time =  #{createTime},
             update_time =  #{updateTime}
         where   id = #{id} 

@@ -2,7 +2,9 @@ package com.topos.esim.service.kms;
 
 import cn.hutool.http.HttpUtil;
 import com.alibaba.fastjson2.JSON;
+import com.topos.esim.common.CipherUtils;
 import com.topos.esim.common.EthersUtils;
+import com.topos.esim.common.SystemConfig;
 import com.topos.esim.common.config.KmsConfig;
 import com.topos.esim.dao.entity.KmsAccount;
 import com.topos.esim.service.KmsAccountService;
@@ -23,6 +25,9 @@ import java.util.*;
 @Slf4j
 @Service
 public class KmsService {
+
+    @Resource
+    private SystemConfig systemConfig;
 
     @Resource
     private KmsConfig kmsConfig;
@@ -120,7 +125,10 @@ public class KmsService {
 
     protected String getSign(String signData) throws Exception {
         Mac mac = Mac.getInstance("HmacSHA256");
-        String accessKeySecret = kmsConfig.getAccessKeySecret();
+        String encryptAccessKeySecret = kmsConfig.getAccessKeySecret();
+
+        String accessKeySecret= CipherUtils.decryptByDES(encryptAccessKeySecret, systemConfig.getDesPassword());
+
         String accessKeyId = kmsConfig.getAccessKeyId();
         SecretKeySpec secretKeySpec = new SecretKeySpec(accessKeySecret.getBytes(), "HmacSHA256");
         mac.init(secretKeySpec);

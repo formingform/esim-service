@@ -23,9 +23,9 @@ public class EsimProduct  {
     private String productCode;
 
     /**
-     * 供应商ID,supplier.id
+     * 供应商名称,supplier.supplier_name
      */
-    private Integer supplierId;
+    private String supplierName;
 
 
     /**

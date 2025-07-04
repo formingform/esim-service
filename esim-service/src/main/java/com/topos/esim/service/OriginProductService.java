@@ -56,20 +56,17 @@ public class OriginProductService {
     private EsimProductMapper esimProductMapper;
 
     @Transactional
-    public void initData(){
-        if (originProductMapper.listAllCount() > 0 ) {
-            return;
-        }
-
+    public void syncData(){
+        Supplier supplier = supplierService.checkCurrentSupplier();
         int pageSize = 500;
 
         List<OriginProduct> totalOriginProductList = new ArrayList<>();
 
-        List<String> productTypeList = systemConfig.getSupplierProductType();
+        String[] productTypeList = StringUtils.split(supplier.getProductType(), ",");
         for (String productType : productTypeList) {
             int pageNo = 1;
             while(true){
-                List<OriginProduct> originProductList = openApiService.getProductList(productType, (pageNo-1) * pageSize, pageSize);
+                List<OriginProduct> originProductList = openApiService.getProductList(supplier, productType, (pageNo-1) * pageSize, pageSize);
                 totalOriginProductList.addAll(originProductList);
                 if(originProductList.size()<pageSize){
                     break;
@@ -77,16 +74,18 @@ public class OriginProductService {
                 pageNo++;
             }
         }
-        log.info("init product data size:{}", totalOriginProductList.size());
-        this.save(totalOriginProductList);
+        log.info("sync product data size:{}", totalOriginProductList.size());
+        this.save(supplier, totalOriginProductList);
     }
 
     //全量推送
     @Transactional
-    public void save(List<OriginProduct> originProductList){
+    public void save(Supplier supplier, List<OriginProduct> originProductList){
         if(originProductList.isEmpty()){
             return;
         }
+
+
 
         List<OriginProductAttribute> originProductAttributeList = new ArrayList<>();
         List<OriginProductParameter> originProductParameterList = new ArrayList<>();
@@ -230,7 +229,7 @@ public class OriginProductService {
                 esimProduct.setProductCode(Hash.MD5.checksum(variant.getVariantCode()));
                 //区域（国家名称）+ dataSize + days + PlanType
 
-                esimProduct.setSupplierId(systemConfig.getSupplierId());
+                esimProduct.setSupplierName(supplier.getSupplierName());
                 esimProduct.setOriginProductCode(originProduct.getProductCode());
                 esimProduct.setOriginVariantCode(variant.getVariantCode());
                 esimProduct.setSupplyPrice(variant.getSupplyPrice());

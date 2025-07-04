@@ -110,6 +110,8 @@ CREATE TABLE `supplier`
     `access_key`    varchar(128) COMMENT '供应商分配给esim-topup服务的接口访问access_key',
     `callback_access_id`     varchar(128) COMMENT 'esim-topup服务给供应商回调的access_id',
     `callback_access_key`    varchar(128) COMMENT 'esim-topup服务给供应商回调的access_key',
+    `product_type`  varchar(128) COMMENT '支持得产品，多个直接用,分开',
+    `enable`      boolean NOT NULL default  false COMMENT '是否启用，只能由一个启用。 true / false',
     `create_time`   timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `update_time`   timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     PRIMARY KEY (`id`),
@@ -219,7 +221,7 @@ CREATE TABLE `esim_product`
 (
     `id`                  int            NOT NULL COMMENT 'ID' AUTO_INCREMENT,
     `product_code`        varchar(32)    NOT NULL COMMENT 'origin_variant_code的MD5',
-    `supplier_id`         int            NOT NULL COMMENT '供应商ID,supplier.id',
+    `supplier_name`       varchar(128)   NOT NULL COMMENT '供应商名称,supplier.supplier_name',
     `origin_product_code` varchar(40)    NOT NULL COMMENT '原始product_code，example: 93c398f7-735d-4b37-8c54-9278292c29a3',
     `origin_variant_code` varchar(40)    NOT NULL COMMENT '原始variant_code，example: 93c398f7-735d-4b37-8c54-9278292c29a3',
     `product_name`        varchar(128)   NULL COMMENT '商品名称：区域（国家名称）+ dataSize + days + PlanType，从origin_product/origin_variant中解析出来',

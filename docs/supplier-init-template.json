@@ -1,0 +1,9 @@
+{
+  "supplierName": "OpenApi",
+  "accessUrl": "http://sg.runnto.com:40768/openapi/v3/",
+  "accessId": "2ac42943-1189-4406-adcd-423bbdce5098",
+  "accessKey": "7f1d2bfe-5a8d-4560-a639-a479b36b4102",
+  "productType": "esim",
+  "callbackAccessId": "c17d38da-359f-4daa-9ed4-cb5ccfe601fb",
+  "callbackAccessKey": "f4f27059-329a-47cb-ac5b-ddc485448e36"
+}

@@ -19,6 +19,9 @@ import com.topos.esim.service.SupplierService;
 import com.topos.esim.service.openapi.response.SaleOrder;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
+import org.apache.commons.lang3.ArrayUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.apache.commons.lang3.tuple.Triple;
 import org.springframework.validation.annotation.Validated;
@@ -27,10 +30,7 @@ import springfox.documentation.annotations.ApiIgnore;
 
 import javax.annotation.Resource;
 import javax.validation.constraints.NotNull;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @RestController
@@ -97,18 +97,20 @@ public class DataSyncController {
 
 
     private void handleProductInfo(String data) {
-        List<String> productTypeList = systemConfig.getSupplierProductType();
+        Supplier supplier = supplierService.checkCurrentSupplier();
+        String[] productTypeList = StringUtils.split(supplier.getProductType(),",");
+
 
         List<OriginProduct> supportOriginProductList = new ArrayList<>();
         List<OriginProduct> tempOriginProductList = JSON.parseObject(data, new TypeReference<List<OriginProduct>>() {
         }, JSONReader.Feature.SupportSmartMatch);
         for (OriginProduct originProduct : tempOriginProductList) {
-            if (productTypeList.contains(originProduct.getProductType().getType())) {
+            if (ArrayUtils.contains(productTypeList, originProduct.getProductType().getType())) {
                 supportOriginProductList.add(originProduct);
             }
 
         }
-        originProductService.save(supportOriginProductList);
+        originProductService.save(supplier, supportOriginProductList);
     }
 
     private void handleProductPrice(String data) {

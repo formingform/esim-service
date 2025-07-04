@@ -1,20 +1,22 @@
 package com.topos.esim.api.controller.manage;
 
 import com.topos.esim.api.request.ApiUser;
-import com.topos.esim.api.request.manage.InitMerchantRequest;
-import com.topos.esim.api.request.manage.MerchantPrepayAccountRequest;
-import com.topos.esim.api.request.manage.SetMerchantKeyRequest;
-import com.topos.esim.api.request.manage.SetMerchantPrepayAccountRequest;
+import com.topos.esim.api.request.manage.*;
 import com.topos.esim.api.response.BaseResp;
+import com.topos.esim.common.CipherUtils;
+import com.topos.esim.common.SystemConfig;
 import com.topos.esim.common.exception.BizException;
 import com.topos.esim.dao.entity.EsimProduct;
 import com.topos.esim.dao.entity.MerchantPrepayAccount;
 import com.topos.esim.dao.mapper.EsimProductMapper;
 import com.topos.esim.service.MerchantService;
+import com.topos.esim.service.OriginProductService;
+import com.topos.esim.service.SupplierService;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVPrinter;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -25,6 +27,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/esim/manage")
@@ -33,9 +36,54 @@ public class ManageController {
 
     @Resource
     private MerchantService merchantService;
-    @Autowired
+
+    @Resource
+    private SupplierService supplierService;
+
+    @Resource
     private EsimProductMapper esimProductMapper;
 
+    @Resource
+    private SystemConfig systemConfig;
+
+
+    @Resource
+    private OriginProductService originProductService;
+
+    @Operation(summary = "初始化供应商", description = "初始化供应商，并且返回esim提供给供应商回答访问得accessID / accessKey")
+    @PostMapping("/initSupplier")
+    @ApiUser(target = "manager")
+    public BaseResp<InitSupplierResponse> initSupplier(@Validated @RequestBody InitSupplierRequest request) throws Exception {
+        String encryptedAccessKey = CipherUtils.encryptByDES(request.getAccessKey(), systemConfig.getDesPassword());
+
+        String callbackAccessId = request.getCallbackAccessId();
+        String callbackAccessKey = request.getCallbackAccessKey();
+        if(StringUtils.isEmpty(callbackAccessId) || StringUtils.isEmpty(callbackAccessKey)) {
+            callbackAccessId = UUID.randomUUID().toString();
+            callbackAccessKey = UUID.randomUUID().toString();
+        }
+        String encryptedCallbackAccessKey  = CipherUtils.encryptByDES(callbackAccessKey, systemConfig.getDesPassword());
+
+        supplierService.initSupplier(request.getSupplierName(), request.getAccessUrl(), request.getAccessId(), encryptedAccessKey, callbackAccessId, encryptedCallbackAccessKey, request.getProductType());
+
+        InitSupplierResponse response = new InitSupplierResponse();
+        response.setSupplierName(request.getSupplierName());
+        response.setCallbackAccessId(callbackAccessId);
+        response.setCallbackAccessKey(callbackAccessKey);
+
+        BaseResp<InitSupplierResponse> baseResp = new BaseResp<>();
+        baseResp.setData(response);
+        return baseResp;
+    }
+
+    @Operation(summary = "初始化供应商", description = "初始化供应商，并且返回esim提供给供应商回答访问得accessID / accessKey")
+    @PostMapping("/syncSupplierData")
+    @ApiUser(target = "manager")
+    public BaseResp<Void> syncSupplierData() throws Exception {
+
+        originProductService.syncData();
+        return new BaseResp<Void>();
+    }
 
     @Operation(summary = "初始化商户", description = "初始商户信息")
     @PostMapping("/initMerchant")
@@ -50,9 +98,13 @@ public class ManageController {
     @Operation(summary = "设置商户相关密钥", description = "设置商户相关密钥")
     @PostMapping("/setMerchantKey")
     @ApiUser(target = "manager")
-    public BaseResp<Void> setMerchantKey(@Validated @RequestBody SetMerchantKeyRequest request) {
-
-        merchantService.setMerchantKey(request.getMerchantId(), request.getMerchantPublicKey(), request.getEsimPrivateKey());
+    public BaseResp<Void> setMerchantKey(@Validated @RequestBody SetMerchantKeyRequest request)  {
+        try {
+            merchantService.setMerchantKey(request.getMerchantId(), request.getMerchantPublicKey(), CipherUtils.encryptByDES(request.getEsimPrivateKey(), systemConfig.getDesPassword()));
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            throw new BizException("set merchant key error");
+        }
 
         return new BaseResp<Void>();
     }
@@ -73,7 +125,6 @@ public class ManageController {
             merchantPrepayAccount.setPrepayAddress(prepayAccountRequest.getPrepayAddress());
             merchantPrepayAccountList.add(merchantPrepayAccount);
         }
-
 
         merchantService.setMerchantPrepayAccount(merchantPrepayAccountList);
 
@@ -98,7 +149,6 @@ public class ManageController {
 
         try {
             ///设置文件名和文件类型
-
             response.setHeader("content-Disposition", "attachment; filename=\"esim_product.csv\"");
             response.setContentType("application/octet-stream;charset=UTF-8");
             response.setContentType("text/csv;charset=UTF-8");

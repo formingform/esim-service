@@ -27,12 +27,6 @@ public class SystemConfig implements InitializingBean {
 
     private String tempEoaAddress;
 
-    //供应商ID，需要在Supplier表中存在的。目前只有1个：OpenAPI。
-    private int supplierId;
-
-    //供应商的产品类型。目前只支持：esim
-    private List<String> supplierProductType;
-
     //从供应商处查询订单状态，最多重试多少次
     private int querySupplierMaxTimes;
 

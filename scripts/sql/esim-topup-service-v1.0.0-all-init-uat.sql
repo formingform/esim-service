@@ -15,15 +15,6 @@ INSERT INTO `network` (`id`, `name`, `http_rpc`, `chain_id`, `symbol`, `sync_blo
 INSERT INTO `kms_account` (`kms_key_id`, `address`) VALUES ('2uZdsy0r7Pjxkj0sYqyGEVExUCg', '0xc9e9a0ebc9237b77d52936a66bf95d43acf8bb00');
 
 
-# 配置供应商(OPEN API)信息
-# access_url: 供应商接口地址(测试环境：http://sg.runnto.com:40768/openapi/v3/   生产环境：http://openapi.qiaolinkj.top/openapi/v3/)
-# access_id：供应商给esim的access id
-# access_key：供应商给esim的access key（需DES加密）
-# callback_access_id：esim给供应商的回调用access id
-# callback_access_key：esim给供应商的回调用access key（需DES加密）
--- 供应商初始化
-insert into `supplier` (`id`, `supplier_name`, `access_url`, `access_id`, `access_key`, `callback_access_id`, `callback_access_key`) values (1, 'OpenAPI_dDEV', 'http://sg.runnto.com:40768/openapi/v3/', '2ac42943-1189-4406-adcd-423bbdce5098', 'kRk9tkqV+FadnMM9qCFD0ne0BkzWExItksFd6R5QfGcKymXlesKPUw==', 'c17d38da-359f-4daa-9ed4-cb5ccfe601fb', 'RuHWD9SSh/hBNZv9Qjdv01lLwqE4ysEwEbcsMBlzE68xU0bwz8n7Aw==');
-
 # PlatON开发网TOKEN配置，配置完成后，token.ID(1和2，要配置到充值合约中)
 # network_id: 参考network表中的初始化ID
 # name：USDT或者USDC

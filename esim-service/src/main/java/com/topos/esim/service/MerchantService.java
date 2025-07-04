@@ -30,6 +30,7 @@ import org.web3j.crypto.Sign;
 import org.web3j.utils.Numeric;
 
 import javax.annotation.Resource;
+import javax.validation.constraints.NotBlank;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -532,4 +533,6 @@ public class MerchantService {
         merchantProductMapper.updateOffShelveByMerchantId(merchantId, true);
         merchantProductMapper.putOnMerchantProduct(merchantProductList);
     }
+
+
 }

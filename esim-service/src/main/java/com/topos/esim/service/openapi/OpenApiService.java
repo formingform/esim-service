@@ -79,8 +79,7 @@ public class OpenApiService {
 
 
 
-    public List<OriginProduct> getProductList(String productType, int start, int length) {
-        Supplier supplier = supplierService.checkBySupplierId(systemConfig.getSupplierId());
+    public List<OriginProduct> getProductList(Supplier supplier, String productType, int start, int length) {
         String url = supplier.getAccessUrl() + "get_proudct_list";
 
 
@@ -112,7 +111,7 @@ public class OpenApiService {
     }
 
     public List<OriginVariantPrice> getProductPrice(String productCode) {
-        Supplier supplier = supplierService.checkBySupplierId(systemConfig.getSupplierId());
+        Supplier supplier = supplierService.checkCurrentSupplier();
         String url = supplier.getAccessUrl() + "get_proudct_price";
 
         GetOriginVariantPriceRequest request = new GetOriginVariantPriceRequest();
@@ -142,7 +141,7 @@ public class OpenApiService {
     }
 
     public CreatePurchaseOrderResponse createPurchaseOrder(CreateEsimOrderRequest request) {
-        Supplier supplier = supplierService.checkBySupplierId(systemConfig.getSupplierId());
+        Supplier supplier = supplierService.checkCurrentSupplier();
         String url = supplier.getAccessUrl() + "create_purchase_order";
 
         //HttpEntity<String> httpEntity = new HttpEntity<String>(JSON.toJSONString(request, filter), buildHttpHeaders(request, accessId, accessKey));
@@ -170,8 +169,7 @@ public class OpenApiService {
 
 
     public List<com.topos.esim.service.openapi.response.SaleOrder> getSaleOrderStatus(GetSaleOrderStatusRequest request) {
-
-        Supplier supplier = supplierService.checkBySupplierId(systemConfig.getSupplierId());
+        Supplier supplier = supplierService.checkCurrentSupplier();
 
         String url = supplier.getAccessUrl() + "get_sale_order_status";
 
@@ -196,7 +194,7 @@ public class OpenApiService {
     }
 
     public List<SaleOrderEsimQrcode> getSaleOrderEsimQrcode(GetSaleOrderEsimQrcodeRequest request) {
-        Supplier supplier = supplierService.checkBySupplierId(systemConfig.getSupplierId());
+        Supplier supplier = supplierService.checkCurrentSupplier();
         String url = supplier.getAccessUrl() + "get_sale_order_esim_qrcode";
 
         HttpEntity<GetSaleOrderEsimQrcodeRequest> httpEntity = new HttpEntity<GetSaleOrderEsimQrcodeRequest>(request, buildHttpHeaders(request, supplier.getAccessId(), supplier.getAccessKey()));
@@ -226,7 +224,7 @@ public class OpenApiService {
      * @return
      */
     public DataPlanStatus getDataPlanStatus(GetDataPlanStatusRequest request) {
-        Supplier supplier = supplierService.checkBySupplierId(systemConfig.getSupplierId());
+        Supplier supplier = supplierService.checkCurrentSupplier();
         String url = supplier.getAccessUrl() + "get_data_plan_status";
 
         HttpEntity<GetDataPlanStatusRequest> httpEntity = new HttpEntity<GetDataPlanStatusRequest>(request, buildHttpHeaders(request, supplier.getAccessId(), supplier.getAccessKey()));

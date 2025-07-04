@@ -51,12 +51,10 @@ JDK version: 17.0+
 
 准备一个收款人账号，订单的收入，将转入此账号。此账号需配置在application.yml(order_settle_recipient) 和 充值合约中。
 
-### 准备一个jasypt加密用密码，用来加密yml中敏感信息
-
-### 准备一个DES加密用密码，最低长度8个字符。用来加密存储在DB中的esim服务私钥，各方的access key。
+### 准备一个DES加密用密码，长度必须是8个字符，后续涉及的DES密码，都是同一个
 
 ###  KMS的准备(由运营人员，在KMS的控制台操作)
- esim服务需要接入KMS服务，申请访问KMS RPC服务的AccessKey ID /AccessKey Secret，
+ esim服务需要接入KMS服务，申请访问KMS RPC服务的AccessKey ID /AccessKey Secret
 
   - 系统内置账户
 
@@ -74,23 +72,21 @@ JDK version: 17.0+
 
 ###  供应商相关（目前只有OPEN API)
 #### 供应商提供给esim服务一对access id /access key
-   此access id/ access key，是esim服务访问供应商接口需要的。 
-   - 对access key进行DES加密，待用（需配置到供应商初始化数据的SQL脚本中，参考: [esim-topup-service-v1.0.0-all-init.sql](./docs/esim-topup-service-v1.0.0-all-init.sql)））
+   此access id/ access key，是esim服务访问供应商接口需要的。系统启动后，通过调用管理接口，完成初始化供应商。
 
 #### 为供应商准备一对access id /access key
    此access id/ access key 是作为供应商访问esim服务准备的。
-   - 对access key进行DES加密，待用（需配置到供应商初始化数据的SQL脚本中，参考: [esim-topup-service-v1.0.0-all-init.sql](./docs/esim-topup-service-v1.0.0-all-init.sql)））
+   系统启动后，在通过调用管理接口，完成初始化供应商后，将会得到供应商回调的access id / access key，把此信息通知供应商。
 #### 为供应商提供esim服务的回调接口地址: https://host:port/esim-topup-service/esim/sync
-   此回调地址是供应商主动推送数据给esim时需要
+   此回调地址是供应商主动推送数据给esim时需要，需要通知供应商
 ### 获取供应商出口IP
    此IP，可以配置到esim服务的nginx的IP白名单
 
 
-#### 准备服务配置文件，修改发布文件：docs/application-prod.yml
-  - 修改数据库名称
+#### 准备服务配置文件，修改发布文件：scripts/deploy/application-prod.yml
+  - 修改数据库相关信息（数据库访问密码，用sign_tool加密后，配置到yml中
   - 修改服务端口
-  - 修改KMS配置
-  - 对配置的敏感信息，用jasypt加密后配置
+  - 修改KMS配置（用sing_tool加密AccessKey Secret后，配置到yml中）
 
 #### 准备数据库脚本：修改发布文件：docs/esim-topup-servi ce-v1.0.0-all.sql
   - 修改数据名
@@ -98,43 +94,71 @@ JDK version: 17.0+
   - 修改数据库名
   - 参考SQL中的说明，根据实际情况，修改相关初始化数据
  
-
 #### 把esim-topup-service-v1.0.0-all-init.sql配置的token ID（1,2, 分别对应USDT, USDC），配置到充值合约（ReusableStandardCollateralPaymentV1）中
 - 修改数据库名
 - 修改商户ID
 
 ## 部署
-- copy发布目录的 docs/manage.sh到esim-topup服务部署目录
+- copy发布目录的 scripts/deploy/manage.sh到esim-topup服务部署目录
 - copy发布目录的 esim-api.jar到esim-topup服务部署目录
 - 把修改后的application-prod.yml，copy到esim-topup服务部署目录的子目录config
 - 执行修改后的 docs/esim-topup-service-v1.0.0-all.sql
 - 执行修改后的 docs/esim-topup-service-v1.0.0-all-init.sql
-- 执行 ./manage.sh prod start，并按提示输入JASYPT加密密码，DES加密密码
+- 执行 ./manage.sh prod start，并按提示输入DES密码
 
-### 部署后，管理接口访问配置
+### 部署后，访问管理接口继续配置
 需要把管理接口在nginx中单独配置，配置允许访问的IP白名单, 管理接口的路径如下：
-
 
 http://ip:port/esim-topup-service/esim/manage/
 
-## 接入商户
- 部署完成后，执行查询：select count(1) from esim_product; 等有结果后，就可以开始接入商户
- 
-#### esim服务为每个商户生成一个商户ID（可以是UUID，或者按一定规则生成，不重复, 如:mid-00001）
-#### 利用sign-tool, esim服务为每个商户生成一对RAS密钥（2048位）（参考[README_signTool.md](./docs/README_signTool.md)）
-- 把生成的公钥提供给商户，商户访问esim服务接口时，可以对响应消息进行验签。
-- 利用sign-tool工具，把私钥进行DES加密，待用
-#### 每个商户需自己生成一对RAS密钥（2048位）
-- 商户把公钥提供给esim服务，esim服务可以对商户的请求消息进行验签
+#### 初始化供应商
+1. 编辑docs/supplier-init-template.json，准备初始化供应商的JSON数据。注意供应商有测试环境/生产环境之分。
+   在命令行执行：
+```shell
+curl -X POST http://host:port/esim-topup-service/esim/manage/initSupplier -H "Content-Type: application/json" -d @./supplier-init-template.json
+```
+执行后，供应商提供的access key将会以DES加密后的形式保存到供应商表，并得到响应，需要把响应中的，callbackAccessId / callbackAccessKey 提供给供应商。
+```json
+{
+	"msg": "SUCCESS",
+	"code": 0,
+	"data": {
+		"supplierName": "OpenApi",
+		"callbackAccessId": "890671b8-ff8c-4bc5-9ced-7c8029ecded4",
+		"callbackAccessKey": "373fd446-6a96-4ac4-8582-f2e0eb827763"
+	}
+}
+```
 
+
+2. 同步供应商得产品数据
+    在命令行执行，将会全量同步供应商得产品信息到esim_product产品表
+```shell
+curl -X POST http://host:port/esim-topup-service/esim/manage/syncSupplierData 
+```
+
+
+
+#### 接入商户
+ 
 1. 编辑docs/merchant-init-template.json，准备初始化商户的JSON数据
-在命令行执行：
+   编辑时，需要esim服务为每个商户生成一个商户ID（可以是UUID，或者按一定规则生成，不重复, 如:mid-00001）
+
+   在命令行执行：
 ```shell
 curl -X POST http://host:port/esim-topup-service/esim/manage/initMerchant -H "Content-Type: application/json" -d @./merchant-init-template.json
 ```
 
 2. 编辑docs/merchant-key-template.json，准备初始化商户相关的KEY的JSON数据
-   在命令行执行：
+  
+每个商户和esim服务之间，各自生成一对RAS密钥（2048位），并各自保存自己的私钥，并把公钥互相交换
+
+生成RASK私钥，可以参考[README_signTool.md](./docs/README_signTool.md)
+
+编辑docs/merchant-key-template.json，把商户公钥，esim私钥信息填入
+   
+在命令行执行。执行完后，esim私钥将会以DES加密后的形式保存于商户表
+
 ```shell
 curl -X POST http://host:port/esim-topup-service/esim/manage/setMerchantKey -H "Content-Type: application/json" -d @./merchant-key-template.json
 ``` 
@@ -169,6 +193,7 @@ curl -o esip_product.csv http://192.168.16.109:40020/esim-topup-service/esim/man
 
 
 #### 为ESIM服务生成对应商户的RSA密钥对，用于对返回商户的消息进行签名，或者对推送到商户的消息进行签名
+在命令行执行，其中的merchantId，只是作为密钥生成时的seed
 ```shell
 java -cp ./sign-tool.jar platon.common.tools.SignTool generateRsaKeys --merchantId custom_merchantId_001
 ```
