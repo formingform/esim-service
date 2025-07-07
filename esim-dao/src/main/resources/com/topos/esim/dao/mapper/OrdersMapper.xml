@@ -120,7 +120,7 @@
              ) t2 on t1.id= t2.max_notify_id
         ) m on o.id = m.order_id
         WHERE o.callback_url is not null or o.callback_url !=''
-        order by m.max_notify_id
+        order by o.merchant_id, o.callback_url
     </select>
 
     <select id="listRichOrderWithQrCodeAndLatestStatus" resultMap="ResultMapForRichOrders">
