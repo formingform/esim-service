@@ -51,7 +51,7 @@ public class SupplierService {
         }
 
         List<Supplier> supplierList = supplierMapper.findCurrentSupplier();
-        if(supplierList != null || supplierList.size()>0) {
+        if(supplierList != null && !supplierList.isEmpty()) {
             throw new BizException("enabled supplier exists");
         }
 
