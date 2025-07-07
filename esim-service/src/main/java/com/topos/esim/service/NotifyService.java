@@ -60,11 +60,11 @@ public class NotifyService {
 
     @Transactional
     public void notifyMerchant(List<RichOrders> richOrderList){
-        richOrderList.sort(
+        /*richOrderList.sort(
                 Comparator
                         .comparing(Orders::getMerchantId)
                         .thenComparing(Orders::getCallbackUrl)
-        );
+        );*/
 
         String curMerchantId = "";
         String curCallbackUrl = "";
