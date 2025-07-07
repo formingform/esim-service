@@ -67,7 +67,6 @@ public class NotifyService {
         );
 
         String curMerchantId = "";
-        MerchantKey curMerchantKey = null;
         String curCallbackUrl = "";
 
         List<RichOrders> groupedOrderList = new ArrayList<>();
@@ -77,7 +76,7 @@ public class NotifyService {
                 if(curCallbackUrl.equals(richOrder.getCallbackUrl())){
                     groupedOrderList.add(richOrder);
                 }else{
-                    this.notifyMerchantGroupedOrders(groupedOrderList, curMerchantKey, curCallbackUrl);
+                    this.notifyMerchantGroupedOrders(groupedOrderList, curMerchantId, curCallbackUrl);
 
                     groupedOrderList.clear();
                     groupedOrderList.add(richOrder);
@@ -85,26 +84,28 @@ public class NotifyService {
                     curCallbackUrl = richOrder.getCallbackUrl();
                 }
             }else{
-                this.notifyMerchantGroupedOrders(groupedOrderList, curMerchantKey, curCallbackUrl);
+                this.notifyMerchantGroupedOrders(groupedOrderList, curMerchantId, curCallbackUrl);
 
                 groupedOrderList.clear();
                 groupedOrderList.add(richOrder);
 
                 curMerchantId = richOrder.getMerchantId();
                 curCallbackUrl = richOrder.getCallbackUrl();
-                curMerchantKey = merchantService.findMerchantKeyByMerchantId(curMerchantId);
+
             }
         }
 
-        this.notifyMerchantGroupedOrders(groupedOrderList, curMerchantKey, curCallbackUrl);
+        this.notifyMerchantGroupedOrders(groupedOrderList, curMerchantId, curCallbackUrl);
 
     }
 
     @Transactional
-    public void notifyMerchantGroupedOrders(List<RichOrders> richOrderList, MerchantKey merchantKey, String callbackUrl) {
+    public void notifyMerchantGroupedOrders(List<RichOrders> richOrderList, String curMerchantId, String callbackUrl) {
         if(richOrderList == null || richOrderList.isEmpty()){
             return;
         }
+
+        MerchantKey curMerchantKey = merchantService.findMerchantKeyByMerchantId(curMerchantId);
 
         List<OrderStatusPojo> orderStatusPojoList = richOrderList.stream().map(OrderStatusPojo::convertFromDynamicFields).toList();
         ObjectMapper mapper = new ObjectMapper();
@@ -112,14 +113,14 @@ public class NotifyService {
 
         try {
             String jsonText = mapper.writeValueAsString(orderStatusPojoList);
-            String signBase64 = CipherUtils.signByPrivateKey(jsonText, CipherUtils.decryptByDES(merchantKey.getEsimPrivateKey(), systemConfig.getDesPassword()));
+            String signBase64 = CipherUtils.signByPrivateKey(jsonText, CipherUtils.decryptByDES(curMerchantKey.getEsimPrivateKey(), systemConfig.getDesPassword()));
 
 
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON_UTF8);
             headers.set("signature", signBase64);
-            headers.set("merchant-id", merchantKey.getMerchantId());
+            headers.set("merchant-id", curMerchantId);
 
             //HttpEntity<List<OrderStatusPojo>> request = new HttpEntity<>(orderStatusPojoList, headers);
             HttpEntity<String> request = new HttpEntity<>(jsonText, headers);
