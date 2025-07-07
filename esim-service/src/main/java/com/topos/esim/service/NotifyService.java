@@ -147,6 +147,7 @@ public class NotifyService {
         ordersResultNotifyMapper.updateByOrderIdAndMaxNotifyId(richOrder.getId(), richOrder.getMaxNotifyId());
     }
 
+    @Transactional
     public void insertBatch(List<OrdersResultNotify> ordersResultNotifyList) {
         ordersResultNotifyMapper.insertBatch(ordersResultNotifyList);
     }
