@@ -117,7 +117,7 @@
                  from orders_result_notify orn
                  where orn.notify_result = 'TOBE'
                  GROUP BY orn.order_id
-             ) t2 on t1.order_id= t2.order_id
+             ) t2 on t1.id= t2.max_notify_id
         ) m on o.id = m.order_id
         WHERE o.callback_url is not null or o.callback_url !=''
         order by m.max_notify_id
