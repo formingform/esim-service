@@ -43,6 +43,12 @@ public class NotifyService {
     private SystemConfig systemConfig;
 
 
+    /**
+     * 返回订单的最后一个通知状态
+     * @param merchantId
+     * @param merchantOrderRef
+     * @return
+     */
     public List<RichOrders> listRichOrderWithQrCodeAndLatestStatus(String merchantId, List<String> merchantOrderRef) {
         return ordersMapper.listRichOrderWithQrCodeAndLatestStatus(merchantId, merchantOrderRef);
     }

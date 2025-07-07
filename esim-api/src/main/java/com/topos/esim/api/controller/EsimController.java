@@ -154,7 +154,8 @@ public class EsimController {
 
 
     /**
-     * 客户端查询过，即认为通知过
+     * 客户端查询订单状态（是通知表中的状态）
+     * 查询过的状态，仍会推送
      * @param headers 需要加上 @ApiIgnore 声明，这样就不会在DOC文档中展示headers这个参数了。。然后在com.topos.esim.api.config.Swagger3Config中，配置每个请求的header需要的参数
      * @param request
      * @return
@@ -166,16 +167,6 @@ public class EsimController {
         log.debug("start getOrderStatus:");
 
         String merchantId = headers.get("merchant-id");
-        //Orders order = merchantService.findOrderByMerchantIdAndMerchantOrderRef(merchantId, request.getMerchantOrderRef());
-
-        /*if(order==null){
-            log.error("order not found, merchantId:{}, merchantOrderRef:{}", merchantId, request.getMerchantOrderRef());
-            throw new BizException("cannot find order");
-        }
-
-        OrderQrcode orderQrcode = orderService.findOrderQrcode(order.getId());
-
-        OrderStatusPojo orderStatusPojo = OrderStatusPojo.convert(order, orderQrcode);*/
 
         List<RichOrders> richOrderList = notifyService.listRichOrderWithQrCodeAndLatestStatus(merchantId, request.getMerchantOrderRef());
         if(richOrderList.isEmpty()){
@@ -189,7 +180,7 @@ public class EsimController {
         //OrderStatusPojo orderStatusPojo = OrderStatusPojo.convertFromDynamicFields(order);
         BaseResp<List<OrderStatusPojo>> resp = new BaseResp<>();
         resp.setData(orderStatusPojoList);
-
+        // 查询过的状态，仍会推送
         // notifyService.updateOrderNotifyResult(richOrderList);
         return resp;
 
