@@ -319,7 +319,7 @@ CREATE TABLE `orders`
 ) COMMENT '商品订单，一个订单一个ESIM商品，也就是一个套餐';
 
 DROP TABLE IF EXISTS `faulty_orders`;
-CREATE TABLE `faulty_order`
+CREATE TABLE `faulty_orders`
 (
     `id`             int          NOT NULL AUTO_INCREMENT COMMENT 'ID',
     `order_id`       int          NOT NULL COMMENT '订单ID',
