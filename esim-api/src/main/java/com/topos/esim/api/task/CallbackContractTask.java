@@ -43,7 +43,9 @@ public class CallbackContractTask {
         //List<Orders> ordersList = orderService.listByStatus(Orders.Status.RECHARGE_SUCCESS, Orders.Status.RECHARGE_FAIL, Orders.Status.COMPLETE_FAIL, Orders.Status.CANCEL_FAIL);
         List<Orders> ordersList = orderService.listByStatus(Orders.Status.RECHARGE_SUCCESS, Orders.Status.RECHARGE_FAIL);
 
-        log.debug("一共有：{}充值结果需要回调充值合约", ordersList.size());
+
+
+        log.debug("一共有：{}条订单，供应商处理成功或者失败，需要回调充值合约", ordersList.size());
         if(ordersList.isEmpty()) {
             return;
         }
