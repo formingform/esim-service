@@ -42,9 +42,6 @@ system:
     # 随机EOA账户地址，用户发送某些只能有EOA地址发起的CALL调用
     temp_eoa_address: "0x463118Eb1d62eb3ef6382E7958d497B89735cdFf"
 
-    # 从供应商处查询订单状态，最多重试多少次
-    query_supplier_max_times: 20
-
     # 充值合约结算时，token的收款人，
     #这个地址要和充值合约的收款人设置一致。
     order_settle_recipient: "0xd4CA549FCdd2430C0c93134cD0D7cd8424fA7e05"

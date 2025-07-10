@@ -45,9 +45,6 @@ system:
     # 随机EOA账户地址，用户发送某些只能有EOA地址发起的CALL调用
     temp_eoa_address: "0x463118eb1d62eb3ef6382e7958d497b89735cdff"
 
-    # 从供应商处查询订单状态，最多重试多少次
-    query_supplier_max_times: 20
-
     # 充值合约结算时，token的收款人，
     order_settle_recipient: "0xb2DcC0DB46FF5D334F4965fac777566Ca4503023"
 
@@ -57,17 +54,12 @@ system:
     # EIP 3009方法签名，一般不需要修改
     receive_with_authorization_type_hash: "0xd099cc98ef71107a616c4f0f941f04c322d8e254fe26b3c6668db87aae413de8"
 
-    # 系统数据库中敏感信息加密时的DES密码
-    #des_password: ${DES_PASSWORD:12345678}
-
     # 重置合约调用的gas price
     gas_price: "10000000000"
 
     # 重置合约调用的gas limit
     gas_limit: "1000000"
 
-    # 模拟激活后的套餐数据
-    mock_plan_data: false
 
 #日志配置
 logging:
