@@ -109,9 +109,9 @@ public class OpenApiServiceTest {
 
 
         OrderLine orderLine = new OrderLine();
-        orderLine.setCustomer_order_line_ref("1");
-        orderLine.setProduct_code("ca0d3da1-4a9a-4a8b-b087-6265760646a3");
-        orderLine.setProduct_uom_qty(2);
+        orderLine.setCustomer_order_line_ref("31134743-2d08-4350-b084-99f62ceb3637");
+        orderLine.setProduct_code("0c554e50cf484782ab91ca1f5bc37a66");
+        orderLine.setProduct_uom_qty(1);
 
         List<OrderLine> orderLines = new ArrayList<>();
         orderLines.add(orderLine);

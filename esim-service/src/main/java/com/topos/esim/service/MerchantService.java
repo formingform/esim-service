@@ -165,6 +165,7 @@ public class MerchantService {
         return merchantProductList;
     }
 
+
     public int listMerchantProductDetailByMerchantIdCount(String merchantId, String countryCode){
         return merchantProductMapper.listMerchantProductByMerchantIdCount(merchantId, countryCode);
     }
@@ -172,6 +173,8 @@ public class MerchantService {
     public List<Map<String, Object>> listMerchantProductSummaryByMerchantId(String merchantId) {
         return merchantProductMapper.listMerchantProductSummaryByMerchantId(merchantId);
     }
+
+
 
     @Transactional
     public Orders createOrder(String merchantId, String merchantOrderRef, String productCode, PayType payType, PayCurrency payCurrency, String receiveAuthorization, String callBackUrl) {
@@ -181,6 +184,12 @@ public class MerchantService {
 
         if(merchantProduct.getEsimProduct()==null){
             throw new ProductNotFound();
+        }
+
+        Orders  merchantOrder = orderService.findByMerchantIdAndMerchantOrderRef(merchantId, merchantOrderRef);
+        if(merchantOrder!=null){
+            log.error("merchant order ref exist");
+            throw new MerchantOrderExist();
         }
 
         /*else if(!merchantProduct.getEsimProduct().getCurrency().equals(payCurrency.name())){

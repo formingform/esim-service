@@ -18,11 +18,10 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
+
+import static java.util.stream.Collectors.toList;
 
 @Slf4j
 @Component
@@ -39,8 +38,8 @@ public class QuerychannelTask {
     @Scheduled(initialDelayString = "${QueryChannelTask.initDelay}", fixedDelayString = "${QueryChannelTask.fixedDelay}")
     public void queryChannel() {
         log.debug("开始QueryChannelTask");
-        List<Orders> queryOrdersList = orderService.listToQuerySupplier(systemConfig.getQuerySupplierMaxTimes(), Orders.Status.SUBMIT_SUCCESS, Orders.Status.SUBMIT_FAIL);
-        log.debug("一共有：{}订单，需要从供应商处查询充值结果", queryOrdersList.size());
+        List<Orders> queryOrdersList = orderService.listByStatus(Orders.Status.SUBMIT_SUCCESS);
+        log.debug("一共有：{}订单成功提交到供应商，需要从供应商处查询处理状态", queryOrdersList.size());
 
         if(!queryOrdersList.isEmpty()) {
             Map<String, Orders> ordersMap =  queryOrdersList.stream().collect(Collectors.toMap(Orders::getOrderRef,each->each,(value1, value2) -> value1));
@@ -59,6 +58,9 @@ public class QuerychannelTask {
             log.debug("从供应商处查询返回的订单ref:{}", JSON.toJSONString(responseOrderRefSet));
 
 
+            Collection<String> orderRefNotExistInSupplier = CollectionUtils.subtract(orderRefList, responseOrderRefSet);
+            log.debug("从供应商处没有查询到的订单ref：{}", orderRefNotExistInSupplier);
+
             //返回有最终结果的订单，以及成功的二维码
             Triple<List<Orders>, List<FaultyOrders>, List<OrderQrcode>> triple = OpenApiConverter.convertSaleOrder(saleOrderList, ordersMap);
             List<Orders> confirmedOrderList = triple.getLeft();
@@ -72,7 +74,6 @@ public class QuerychannelTask {
 
                 //确切状态的订单ID，并没有包含所有查询订单
                 queryOrdersList.removeIf(cur -> confirmedOrderIdSet.contains(cur.getId()));
-
             }
 
             if(CollectionUtils.isNotEmpty(queryOrdersList)) {
@@ -84,40 +85,7 @@ public class QuerychannelTask {
                 log.debug("从供应商处查询，得到的异常的订单数量：{}", faultyOrdersList.size());
                 orderService.insertBatchFaultyOrders(faultyOrdersList);
             }
-
         }
-
-        /*List<Orders> submitFaiedOrdersList = orderService.listByStatus(Orders.Status.SUBMIT_FAIL);
-        log.debug("一共有：{}提交失败的订单需要查询充值结果", submitFaiedOrdersList.size());
-        if(!submitFaiedOrdersList.isEmpty()) {
-
-            // 这个返回的是read only的list
-            // List<String> orderIdList = submitFaiedOrdersList.stream().map(order -> String.valueOf(order.getId())).toList();
-            // 这个返回的是常用的ArrayList
-            List<String> requestOrderIdList = submitFaiedOrdersList.stream().map(order -> String.valueOf(order.getId())).collect(Collectors.toList());
-            GetSaleOrderStatusRequest request = new GetSaleOrderStatusRequest();
-            request.setCustomer_order_ref(requestOrderIdList);
-
-            //这里返回的订单数量，可能和和我们查询的orderIdList数量不一致
-            List<com.topos.esim.service.openapi.response.SaleOrder> saleOrderList = openApiService.getSaleOrderStatus(request);
-
-            //有响应的idList，没有响应的ID，都认为是提交失败（供应商没有收到订单）
-            List<String> responsedOrderIdList = saleOrderList.stream().map(order -> String.valueOf(order.getCustomer_order_ref())).collect(Collectors.toList());
-
-            //返回有最终结果的订单，以及成功的二维码
-            Pair<List<Orders>, List<OrderQrcode>> pair = OpenApiConverter.convertSaleOrder(saleOrderList);
-            List<Orders> updateOrderList = pair.getLeft();
-            List<OrderQrcode> orderQrcodeList = pair.getRight();
-
-            if (!updateOrderList.isEmpty()) {
-                orderService.batchUpdate4rechargeResult(updateOrderList, orderQrcodeList);
-            }
-
-            //没返回的都是提交失败的
-            requestOrderIdList.removeAll(responsedOrderIdList);
-            List<Long> rechargeFailOrderIdList = requestOrderIdList.stream().map(Long::parseLong).toList();
-            orderService.batchUpdate4rechargeFail(rechargeFailOrderIdList);
-        }*/
 
     }
 }

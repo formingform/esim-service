@@ -18,11 +18,11 @@ public interface OrdersMapper {
 
     int insert(Orders record);
 
-    int insertSelective(Orders record);
+
 
     Orders selectByPrimaryKey(Long id);
 
-    int updateByPrimaryKeySelective(Orders record);
+
 
     int updateByPrimaryKey(Orders record);
 
@@ -32,8 +32,6 @@ public interface OrdersMapper {
     void batchUpdate4rechargeQuerySupplierResult(@Param("rechargeResultList")List<Orders> rechargeResultList);
 
     List<Orders> listByStatus(Orders.Status... statusList);
-
-    List<Orders> listToQuerySupplier(@Param("querySupplierMaxTimes")int querySupplierMaxTimes, @Param("statusArray") Orders.Status[] status);
 
     List<Orders> listByIds(@Param("orderIdList")List<Long> orderIdList);
 
@@ -62,5 +60,5 @@ public interface OrdersMapper {
 
     void batchUpdate(@Param("orderList")List<Orders> orderList);
 
-
+    Orders findByMerchantIdAndMerchantOrderRef(@Param("merchantId")String merchantId, @Param("merchantOrderRef")String merchantOrderRef);
 }

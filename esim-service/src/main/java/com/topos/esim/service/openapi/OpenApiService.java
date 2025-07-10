@@ -9,6 +9,7 @@ import com.topos.esim.common.CipherUtils;
 import com.topos.esim.common.SystemConfig;
 import com.topos.esim.common.exception.BizException;
 import com.topos.esim.common.exception.SupplierCreateOrderFailed;
+import com.topos.esim.common.exception.SupplierOrderExist;
 import com.topos.esim.dao.entity.OriginProduct;
 import com.topos.esim.dao.entity.OriginVariantPrice;
 import com.topos.esim.dao.entity.Supplier;
@@ -17,6 +18,7 @@ import com.topos.esim.service.openapi.request.*;
 import com.topos.esim.service.openapi.response.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Hex;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -159,6 +161,8 @@ public class OpenApiService {
             assert dataResponse != null;
             if("ok".equalsIgnoreCase(dataResponse.getStatus())){
                 return dataResponse.getData();
+            }else if(StringUtils.contains(dataResponse.getMessage(),"duplicated") || StringUtils.contains(dataResponse.getMessage(), "订单已经存在")){
+                throw new SupplierOrderExist();
             }else{
                 throw new SupplierCreateOrderFailed(dataResponse.getMessage());
             }

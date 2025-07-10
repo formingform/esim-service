@@ -30,6 +30,12 @@ public class SystemConfig implements InitializingBean {
     //从供应商处查询订单状态，最多重试多少次
     private int querySupplierMaxTimes;
 
+    //向供应商提交订单重试次数，如果达到后仍然没有提交成功（非重复提交的情况下），则可以退款
+    private int submitSupplierMaxTimes;
+
+    //向供应商提交订单，失败次数超过此配置，认为提交失败，此后订单是否自动退款，true：自动退款；false：仅把订单标记为SUBMIT_FAIL
+    private boolean autoRefundIfSubmitFailAndNotExist = true;
+
     // 充值合约结算时，token的收款人，
     private String orderSettleRecipient;
 
@@ -48,11 +54,9 @@ public class SystemConfig implements InitializingBean {
     private String desPassword;
 
     //向供应商提交订单，失败次数超过此配置，认为提交失败（但是不退款）
-    private int submitRetryTimes = 5;
+    //private int submitRetryTimes = 5;
 
 
-    //向供应商提交订单，失败次数超过此配置，认为提交失败，此后订单是否自动退款，true：自动退款；false：仅把订单标记为SUBMIT_FAIL
-    private boolean refundIfSubmitFailed = false;
 
 
     //重置合约调用的gas price

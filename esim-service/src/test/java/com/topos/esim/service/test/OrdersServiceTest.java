@@ -70,12 +70,4 @@ public class OrdersServiceTest {
 
     }
 
-
-    @Test
-    public void test_listToQuerySupplier(){
-        List<Orders> ordersList =  orderService.listToQuerySupplier(5, Orders.Status.SUBMIT_SUCCESS, Orders.Status.SUBMIT_FAIL);
-        System.out.println("ordersList.size():" + ordersList.size());
-    }
-
-
 }

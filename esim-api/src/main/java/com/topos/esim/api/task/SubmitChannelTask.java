@@ -3,6 +3,7 @@ package com.topos.esim.api.task;
 
 import com.topos.esim.common.SystemConfig;
 import com.topos.esim.common.exception.SupplierCreateOrderFailed;
+import com.topos.esim.common.exception.SupplierOrderExist;
 import com.topos.esim.dao.entity.EsimProduct;
 import com.topos.esim.dao.entity.Orders;
 import com.topos.esim.service.OrderService;
@@ -19,6 +20,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
 import java.util.*;
 
 @Slf4j
@@ -37,7 +39,6 @@ public class SubmitChannelTask {
     @Resource
     private SystemConfig systemConfig;
 
-
     @Autowired
     private ReusableStandardCollateralPaymentContractImpl reusableStandardCollateralPaymentContractImpl;
 
@@ -45,10 +46,9 @@ public class SubmitChannelTask {
     public void submitChannel() {
 
         log.debug("开始SubmitChannelTask");
-        //List<Orders> ordersList = orderService.listByStatus(Orders.Status.PREPAY_SUCCESS, Orders.Status.SUBMIT_FAIL);
-        List<Orders> ordersList = orderService.listByStatus(Orders.Status.PREPAY_SUCCESS);
+        List<Orders> ordersList = orderService.listByStatus(Orders.Status.PREPAY_SUCCESS, Orders.Status.SUBMIT_FAIL);
 
-        log.debug("一共有：{}订单需要提交到充值服务", ordersList.size());
+        log.debug("一共有：{}订单需要提交到供应商", ordersList.size());
         if(ordersList.isEmpty()) {
             return;
         }
@@ -74,15 +74,21 @@ public class SubmitChannelTask {
 
                 orders.setSupplyAmount(response.getAmount_total());
                 orders.setStatus(Orders.Status.SUBMIT_SUCCESS);
-
+                orders.setStatusDesc("");
+                submitSuccessList.add(orders);
+            }catch (SupplierOrderExist e) {
+                log.error("供应商订单已经存在，无需重复提交 orderId: {}", orders.getId());
+                orders.setRetailAmount(orders.getRetailPrice().multiply(new BigDecimal(orders.getQty())));
+                orders.setStatus(Orders.Status.SUBMIT_SUCCESS);
+                orders.setStatusDesc("");
                 submitSuccessList.add(orders);
             }catch (SupplierCreateOrderFailed e) {
-                log.error("订单重复提交，需要退款，orderId: {}", orders.getId());
+                log.error("供应商创建订单失败，需要退款，orderId: {}", orders.getId());
                 orders.setStatus(Orders.Status.RECHARGE_FAIL);
                 orders.setStatusDesc(StringUtils.substring(e.getMessage(), 0, 255));
                 submitFailedList.add(orders);
             }catch (Exception e) {
-                log.error("call open openapi(create_purchase_order) failed", e);
+                log.error("向供应商提交订单异常，需重试", e);
                 orders.setStatus(Orders.Status.SUBMIT_FAIL);
                 orders.setStatusDesc(StringUtils.substring(e.getMessage(), 0, 255));
                 submitFailedList.add(orders);

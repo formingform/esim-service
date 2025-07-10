@@ -175,10 +175,6 @@ public class OrderService {
         return ordersMapper.listByStatus(status);
     }
 
-    public List<Orders> listToQuerySupplier(int querySupplierMaxTimes, Orders.Status... status) {
-        return ordersMapper.listToQuerySupplier(querySupplierMaxTimes, status);
-    }
-
     /**
      * 提交订单到供应商成功后，更新本地订单记录
      * data_version + 1
@@ -336,5 +332,7 @@ public class OrderService {
         }
     }
 
-
+    public Orders findByMerchantIdAndMerchantOrderRef(String merchantId, String merchantOrderRef) {
+        return ordersMapper.findByMerchantIdAndMerchantOrderRef(merchantId, merchantOrderRef);
+    }
 }

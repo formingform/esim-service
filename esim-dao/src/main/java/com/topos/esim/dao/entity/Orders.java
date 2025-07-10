@@ -114,7 +114,15 @@ public class Orders {
      */
     private String callbackUrl;
 
+    /**
+     * 查询供应商订单状态次数
+     */
     private int querySupplierTimes;
+
+    /**
+     * 向供应商提交订单重试次数
+     */
+    private int  submitSupplierTimes;
 
     private int dataVersion;
 

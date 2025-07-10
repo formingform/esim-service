@@ -5,26 +5,33 @@ import com.topos.esim.dao.entity.OrderPlan;
 import com.topos.esim.dao.entity.Orders;
 import com.topos.esim.dao.entity.OrderQrcode;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.apache.commons.lang3.tuple.ImmutableTriple;
 import org.apache.commons.lang3.tuple.Pair;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+
+import static java.util.stream.Collectors.toList;
 
 @Slf4j
 public class OpenApiConverter {
 
     //返回有明确状态的订单，以及成功的二维码
     public static ImmutableTriple<List<Orders>, List<FaultyOrders>, List<OrderQrcode>> convertSaleOrder(List<com.topos.esim.service.openapi.response.SaleOrder> saleOrderList, Map<String,Orders> ordersMap){
-        List<Orders> updateOrderList = new ArrayList<Orders>();
+        List<Orders> confirmedOrderList = new ArrayList<Orders>();
         List<OrderQrcode> orderQrcodeList = new ArrayList<OrderQrcode>();
         List<FaultyOrders> faultyOrderList = new ArrayList<>();
 
 
         for(com.topos.esim.service.openapi.response.SaleOrder saleOrder : saleOrderList){
-            if(saleOrder!=null && saleOrder.getOrder_lines()!=null && saleOrder.getOrder_lines().size()==1) {
+            BigDecimal supply_amountTotal = saleOrder.getAmount_total();
+
+            if(saleOrder.getOrder_lines()!=null && saleOrder.getOrder_lines().size()==1) {
                 if (saleOrder.getOrder_lines().get(0) != null){
                     //delivered-已发货(有实物卡) no_active-待激活(无实物卡,已经发货等待用户激活), 表示套餐已进入可激活状态; actived-已激活;
                     //
@@ -35,13 +42,17 @@ public class OpenApiConverter {
                         continue;
                     }
 
+                    if(orders.getSupplyAmount()==null || orders.getSupplyAmount().compareTo(BigDecimal.ZERO)==0) {
+                        orders.setSupplyAmount(supply_amountTotal);
+                    }
+
                     if ("delivered".equalsIgnoreCase(saleOrder.getOrder_lines().get(0).getStatus()) || "no_active".equalsIgnoreCase(saleOrder.getOrder_lines().get(0).getStatus())) {
                         //原记录状态是提交成功/提交失败才会更新
                         if(orders.getStatus() == Orders.Status.SUBMIT_SUCCESS || orders.getStatus() == Orders.Status.SUBMIT_FAIL){
                             orders.setStatus(Orders.Status.RECHARGE_SUCCESS);
                             //order更新前的dataVersion
                             orders.setDataVersion(orders.getDataVersion());
-                            updateOrderList.add(orders);
+                            confirmedOrderList.add(orders);
 
                             if(saleOrder.getOrder_lines().get(0).getData()!=null && !saleOrder.getOrder_lines().get(0).getData().isEmpty()) {
                                 orderQrcodeList.add(getOrderQrcode(orders.getId(), saleOrder.getOrder_lines().get(0).getData().get(0)));
@@ -72,7 +83,7 @@ public class OpenApiConverter {
                             orders.setStatus(Orders.Status.RECHARGE_FAIL);
                             //order更新前的dataVersion
                             orders.setDataVersion(orders.getDataVersion());
-                            updateOrderList.add(orders);
+                            confirmedOrderList.add(orders);
                         }else{
                             FaultyOrders faultyOrders = new FaultyOrders();
                             faultyOrders.setOrderId(orders.getId());
@@ -86,7 +97,10 @@ public class OpenApiConverter {
                 }
             }
         }
-        return new ImmutableTriple<List<Orders>, List<FaultyOrders>, List<OrderQrcode>>(updateOrderList, faultyOrderList, orderQrcodeList);
+
+
+
+        return new ImmutableTriple<List<Orders>, List<FaultyOrders>, List<OrderQrcode>>(confirmedOrderList, faultyOrderList, orderQrcodeList);
     }
 
     private static OrderQrcode getOrderQrcode(long orderId, Map<String, String> data) {
