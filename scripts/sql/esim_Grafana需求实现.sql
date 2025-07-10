@@ -127,11 +127,15 @@ join origin_variant ov on ep.origin_variant_code = ov.variant_code;
 
 
 -- 6.2 订单
--- 订单表：订单日期 | 订单ID |  | 客户ID | 产品ID |产品名称 | 订单状态 | 售卖价格（商户价格） | 支付价格（实际付款）| 成本价格（渠道价格）|变体Code|
+-- 订单表：订单日期 | 订单ID |  | 客户ID | 产品ID |产品名称 | 订单状态 | 售卖价格（商户价格） | 支付价格（实际付款）| 成本价格（渠道价格）|变体Code|是否有二维码
 -- 说明：支付价格（实际付款），没有这个东西
-select date_format(o.create_time,'%Y-%m-%d') as order_day, o.order_ref, o.merchant_id, o.product_code, p.product_name, o.`status`, o.retail_price, o.supply_price, p.origin_variant_code as variant_code
-from orders o 
+select date_format(o.create_time,'%Y-%m-%d') as order_day, o.order_ref, o.merchant_id, o.product_code, p.product_name, o.`status`, o.retail_price, o.supply_price, p.origin_variant_code as variant_code, ifnull(qr.has_qrcode, false)
+from orders o
 join esim_product p on o.product_code = p.product_code
+left join (
+    select order_id, qrcode_content is not null AND TRIM(qrcode_content) <> '' as has_qrcode
+    from order_qrcode
+) qr on o.id = qr.order_id
 order by order_day;
 
 
