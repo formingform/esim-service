@@ -59,6 +59,7 @@ public class CallbackContractTask {
             try {
                 if (Orders.Status.RECHARGE_SUCCESS == orders.getStatus()) {
 
+                    log.debug("调用合约结算方法, 订单id:{}", orders.getId());
                     Token token = tokenService.checkToken(orders.getCurrency());
                     BigInteger tokenAmount = orders.getRetailAmount().movePointRight(token.getDecimals()).toBigInteger();
 
@@ -68,6 +69,7 @@ public class CallbackContractTask {
                     orders.setSettleTxHash(txHash);
                     callCompleteSuccessList.add(orders);
                 } else {
+                    log.debug("调用合约退款方法，订单id:{}", orders.getId());
                     String txHash = reusableStandardCollateralPaymentContract.cancel(orders.getContractOrderId());
 
                     orders.setStatus(Orders.Status.CALL_CANCEL);
