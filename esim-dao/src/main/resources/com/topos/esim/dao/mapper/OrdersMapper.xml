@@ -98,7 +98,7 @@
     <select id="listRichOrderWithQrCodeAndLatestStatusToNotify" resultMap="ResultMapForRichOrders">
         select o.*, oq.qrcode_content, oq.valid_time, m.latest_status, m.max_notify_id
         from orders o
-        left join order_qrcode oq on o.id = oq.order_id
+        left join order_qrcode oq on o.id = oq.order_id and o.status = 'COMPLETED'
         join (
             select t1.order_id, t2.max_notify_id, t1.`status` as latest_status
             from orders_result_notify t1
@@ -116,7 +116,7 @@
     <select id="listRichOrderWithQrCodeAndLatestStatus" resultMap="ResultMapForRichOrders">
         select o.*, oq.qrcode_content, oq.valid_time, m.latest_status, m.max_notify_id
         from orders o
-        left join order_qrcode oq on o.id = oq.order_id
+        left join order_qrcode oq on o.id = oq.order_id and o.status = 'COMPLETED'
         left join (
             select t1.order_id, t2.max_notify_id, t1.`status` as latest_status
             from orders_result_notify t1
