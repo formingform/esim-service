@@ -60,7 +60,11 @@ public class OrderStatusPojo {
         pojo.setCreateTxHash(richOrderEntity.getCreateTxHash());
         pojo.setRefundTxHash(richOrderEntity.getRefundTxHash());
 
-        pojo.setQrCode(QrCodePojo.convert(richOrderEntity.getQrcodeContent(), richOrderEntity.getQrcodeValidTime()));
+        //只有完全成功的订单，用户才能得到二维码
+        if(richOrderEntity.getStatus() == Orders.Status.COMPLETED) {
+            pojo.setQrCode(QrCodePojo.convert(richOrderEntity.getQrcodeContent(), richOrderEntity.getQrcodeValidTime()));
+        }
+
         return pojo;
 
     }
