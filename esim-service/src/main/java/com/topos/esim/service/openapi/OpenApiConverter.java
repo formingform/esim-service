@@ -21,7 +21,14 @@ import static java.util.stream.Collectors.toList;
 @Slf4j
 public class OpenApiConverter {
 
-    //返回有明确状态的订单，以及成功的二维码
+
+
+    /**
+     *
+     * @param saleOrderList
+     * @param ordersMap
+     * @return 3个返回值。左：有最终状态的订单礼包；中：异常状态订单 （指查询/推送的状态，与订单当前的状态不匹配）；右：二维码记录
+     */
     public static ImmutableTriple<List<Orders>, List<FaultyOrders>, List<OrderQrcode>> convertSaleOrder(List<com.topos.esim.service.openapi.response.SaleOrder> saleOrderList, Map<String,Orders> ordersMap){
         List<Orders> confirmedOrderList = new ArrayList<Orders>();
         List<OrderQrcode> orderQrcodeList = new ArrayList<OrderQrcode>();
@@ -42,7 +49,8 @@ public class OpenApiConverter {
                         continue;
                     }
 
-                    if(orders.getSupplyAmount()==null || orders.getSupplyAmount().compareTo(BigDecimal.ZERO)==0) {
+                    if(supply_amountTotal != null && supply_amountTotal.compareTo(BigDecimal.ZERO) > 0 && orders.getSupplyAmount().compareTo(supply_amountTotal) != 0) {
+                        log.warn("supply price may be changed, productCode:{}, supplyAmount:{}, supplyAmount synced:{}", orders.getProductCode(), orders.getSupplyAmount(), supply_amountTotal);
                         orders.setSupplyAmount(supply_amountTotal);
                     }
 
@@ -51,7 +59,7 @@ public class OpenApiConverter {
                         if(orders.getStatus() == Orders.Status.SUBMIT_SUCCESS || orders.getStatus() == Orders.Status.SUBMIT_FAIL){
                             orders.setStatus(Orders.Status.RECHARGE_SUCCESS);
                             //order更新前的dataVersion
-                            orders.setDataVersion(orders.getDataVersion());
+                            //orders.setDataVersion(orders.getDataVersion());
                             confirmedOrderList.add(orders);
 
                             if(saleOrder.getOrder_lines().get(0).getData()!=null && !saleOrder.getOrder_lines().get(0).getData().isEmpty()) {
@@ -82,13 +90,13 @@ public class OpenApiConverter {
                         if(orders.getStatus() == Orders.Status.SUBMIT_SUCCESS || orders.getStatus() == Orders.Status.SUBMIT_FAIL){
                             orders.setStatus(Orders.Status.RECHARGE_FAIL);
                             //order更新前的dataVersion
-                            orders.setDataVersion(orders.getDataVersion());
+                            //orders.setDataVersion(orders.getDataVersion());
                             confirmedOrderList.add(orders);
                         }else{
                             FaultyOrders faultyOrders = new FaultyOrders();
                             faultyOrders.setOrderId(orders.getId());
                             faultyOrders.setCurrentStatus(orders.getStatus().name());
-                            faultyOrders.setNextStatus(Orders.Status.RECHARGE_SUCCESS.name());
+                            faultyOrders.setNextStatus(Orders.Status.RECHARGE_FAIL.name());
                             faultyOrders.setDescription("supplier pushed order status:" + saleOrder.getOrder_lines().get(0).getStatus());
                             faultyOrderList.add(faultyOrders);
                         }
