@@ -34,6 +34,8 @@ import org.web3j.protocol.http.HttpService;
 import org.web3j.protocol.websocket.WebSocketService;
 import org.web3j.tx.gas.ContractGasProvider;
 import org.web3j.tx.gas.DefaultGasProvider;
+import org.web3j.tx.response.PollingTransactionReceiptProcessor;
+import org.web3j.tx.response.TransactionReceiptProcessor;
 import org.web3j.utils.RevertReasonExtractor;
 
 import javax.annotation.Resource;
@@ -130,6 +132,27 @@ public class Web3jClient {
     public Optional<TransactionReceipt> getTransactionReceipt(Integer netWorkId, String hash) {
         return queryRpc(() -> getWeb3j(netWorkId).ethGetTransactionReceipt(hash))
                 .getTransactionReceipt();
+    }
+
+
+    /**
+     * 获取交易的回执, 重试6次，每次重试间隔2秒
+     *
+     * @param netWorkId
+     * @param hash
+     * @return
+     */
+    public Optional<TransactionReceipt> waitTransactionReceipt(Integer netWorkId, String hash) {
+        TransactionReceiptProcessor receiptProcessor = new PollingTransactionReceiptProcessor(
+                getWeb3j(netWorkId),
+                2000,
+                10);
+        try {
+            return Optional.ofNullable(receiptProcessor.waitForTransactionReceipt(hash));
+        } catch (Exception e) {
+            log.error("wait transaction receipt:" + hash, e);
+            return Optional.empty();
+        }
     }
 
     public Optional<byte[]> getDomainSeparator(Integer netWorkId, String eip7212Contract) {
