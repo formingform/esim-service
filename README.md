@@ -137,6 +137,20 @@ curl -X POST http://host:port/esim-topup-service/esim/manage/initSupplier -H "Co
 curl -X POST http://host:port/esim-topup-service/esim/manage/syncSupplierData 
 ```
 
+#### 查询esim在供应商处的余额
+在命令行执行：
+```shell
+curl -X POST http://host:port/esim-topup-service/esim/manage/getWalletBalance
+```
+执行后，得到如下响应，data返回的就是余额
+```json
+{
+	"msg": "SUCCESS",
+	"code": 0,
+	"data": 82964.47
+}
+```
+
 
 
 #### 接入商户
