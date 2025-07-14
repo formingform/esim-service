@@ -98,13 +98,6 @@ public class OrderService {
     public OrderPlan findOrderPlan(Orders order) {
         log.debug("findOrderPlan, orderId:{}", order.getId());
         OrderPlan orderPlan = orderPlanMapper.findOrderPlan(order.getId());
-        if(systemConfig.isMockPlanData()){
-            if(orderPlan == null){
-                return mockOrderPlan(order);
-            }else{
-                return orderPlan;
-            }
-        }
 
         if(orderPlan!=null && orderPlan.getPlanState().equalsIgnoreCase("stoped")){
             //套餐已经结束

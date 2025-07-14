@@ -60,6 +60,10 @@ system:
     # 重置合约调用的gas limit
     gas_limit: "1000000"
 
+    # esim在供应商的余额低于此配置值，则日志警告（有监控监听并报警），缺省是1000
+    min_esim_balance_at_supplier: 1000
+
+
 
 #日志配置
 logging:

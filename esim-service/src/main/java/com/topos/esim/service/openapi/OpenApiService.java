@@ -10,6 +10,7 @@ import com.topos.esim.common.SystemConfig;
 import com.topos.esim.common.exception.BizException;
 import com.topos.esim.common.exception.SupplierCreateOrderFailed;
 import com.topos.esim.common.exception.SupplierOrderExist;
+import com.topos.esim.dao.entity.Orders;
 import com.topos.esim.dao.entity.OriginProduct;
 import com.topos.esim.dao.entity.OriginVariantPrice;
 import com.topos.esim.dao.entity.Supplier;
@@ -18,7 +19,10 @@ import com.topos.esim.service.openapi.request.*;
 import com.topos.esim.service.openapi.response.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Hex;
+import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.time.DateFormatUtils;
+import org.apache.commons.lang3.time.DateUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -29,9 +33,11 @@ import org.springframework.util.DigestUtils;
 import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
-import java.util.Collections;
-import java.util.List;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 
 @Service
 @Slf4j
@@ -50,15 +56,19 @@ public class OpenApiService {
         headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
         headers.setContentType(MediaType.APPLICATION_JSON);
 
-        //String json = JSON.toJSONString(request, filter);
-
         try {
             accessKey = CipherUtils.decryptByDES(accessKey, systemConfig.getDesPassword());
         }catch (Exception e){
             log.error("DES decrypt supplier's access key error", e);
         }
-        String json = JSON.toJSONString(request);
-        String plain = accessKey + UnicodeUtil.toUnicode(json, true) + accessId;
+        String data = "";
+        if(request instanceof String){
+            data = (String) request;
+        }else{
+            data = JSON.toJSONString(request);
+        }
+
+        String plain = accessKey + UnicodeUtil.toUnicode(data, true) + accessId;
         plain  = plain.replaceAll(" ", "");
 
         System.out.println("plain:" + plain);
@@ -79,6 +89,43 @@ public class OpenApiService {
     }
 
 
+
+    private HttpHeaders buildHttpHeaders(Object request, String accessId, String accessKey, MediaType mediaType) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setAccept(Collections.singletonList(mediaType));
+        headers.setContentType(mediaType);
+
+        try {
+            accessKey = CipherUtils.decryptByDES(accessKey, systemConfig.getDesPassword());
+        }catch (Exception e){
+            log.error("DES decrypt supplier's access key error", e);
+        }
+        String data = "";
+        if(request instanceof String){
+            data = (String) request;
+        }else{
+            data = JSON.toJSONString(request);
+        }
+
+        String plain = accessKey + UnicodeUtil.toUnicode(data, true) + accessId;
+        plain  = plain.replaceAll(" ", "");
+
+        System.out.println("plain:" + plain);
+
+        byte[] utf8Bytes = plain.getBytes(StandardCharsets.UTF_8);
+
+        String digest = Hex.encodeHexString(DigestUtils.md5Digest(utf8Bytes));
+
+        System.out.println("digest:" + digest);
+
+        headers.add("Content-Type", mediaType.getType());
+        headers.add("X-Channel-Id", accessId);
+        headers.add("X-Channel-Language", "en_US");
+        headers.add("X-sign-Method", "md5");
+        headers.add("X-Sign-Value", digest);
+
+        return headers;
+    }
 
 
     public List<OriginProduct> getProductList(Supplier supplier, String productType, int start, int length) {
@@ -143,6 +190,10 @@ public class OpenApiService {
     }
 
     public CreatePurchaseOrderResponse createPurchaseOrder(CreateEsimOrderRequest request) {
+        if(systemConfig.isMockSupplier()){
+            return mockCreatePurchaseOrder(request);
+        }
+
         Supplier supplier = supplierService.checkCurrentSupplier();
         String url = supplier.getAccessUrl() + "create_purchase_order";
 
@@ -171,8 +222,17 @@ public class OpenApiService {
         }
     }
 
+    public CreatePurchaseOrderResponse mockCreatePurchaseOrder(CreateEsimOrderRequest request) {
+        CreatePurchaseOrderResponse  createPurchaseOrderResponse = new CreatePurchaseOrderResponse();
+        createPurchaseOrderResponse.setCustomer_order_ref(request.getCustomer_order_ref());
+        return createPurchaseOrderResponse;
+    }
 
     public List<com.topos.esim.service.openapi.response.SaleOrder> getSaleOrderStatus(GetSaleOrderStatusRequest request) {
+        if(systemConfig.isMockSupplier()){
+            return getMockSaleOrderStatus(request);
+        }
+
         Supplier supplier = supplierService.checkCurrentSupplier();
 
         String url = supplier.getAccessUrl() + "get_sale_order_status";
@@ -195,6 +255,33 @@ public class OpenApiService {
         }else{
             throw new BizException(redundantResponse.getResult());
         }
+    }
+
+    public List<com.topos.esim.service.openapi.response.SaleOrder> getMockSaleOrderStatus(GetSaleOrderStatusRequest request) {
+        List<com.topos.esim.service.openapi.response.SaleOrder> saleOrders = new ArrayList<>();
+        SaleOrder saleOrder = new SaleOrder();
+        saleOrder.setCustomer_order_ref(request.getCustomer_order_ref().get(0));
+        saleOrder.setAmount_total(BigDecimal.ZERO);
+
+        List<SaleOrderLine> order_lines = new ArrayList<>();
+
+        SaleOrderLine orderLine = new SaleOrderLine();
+        orderLine.setStatus("delivered");
+        orderLine.setDelivered_qty(1);
+        orderLine.setCustomer_order_line_ref(request.getCustomer_order_ref().get(0));
+
+        List<Map<String, String>> dataMapList = new ArrayList<>();
+        Map<String, String> map = new HashMap<>();
+        map.put("qrCodeContent", "LPA:1$dummy.simmesh.com$0Z12J5KKD0VB2ECZDI2UOPQM60CK7GV6");
+        map.put("validTime", DateFormatUtils.format(DateUtils.addDays(new Date(), 1), "yyyy-MM-dd HH:mm:ss"));
+        dataMapList.add(map);
+
+        orderLine.setData(dataMapList);
+
+        order_lines.add(orderLine);
+        saleOrder.setOrder_lines(order_lines);
+
+        return saleOrders;
     }
 
     public List<SaleOrderEsimQrcode> getSaleOrderEsimQrcode(GetSaleOrderEsimQrcodeRequest request) {
@@ -228,6 +315,10 @@ public class OpenApiService {
      * @return
      */
     public DataPlanStatus getDataPlanStatus(GetDataPlanStatusRequest request) {
+        if(systemConfig.isMockSupplier()){
+            return getMockDataPlanStatus(request);
+        }
+
         Supplier supplier = supplierService.checkCurrentSupplier();
         String url = supplier.getAccessUrl() + "get_data_plan_status";
 
@@ -251,7 +342,42 @@ public class OpenApiService {
         }
     }
 
+    final private static DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
+    public DataPlanStatus getMockDataPlanStatus(GetDataPlanStatusRequest request) {
+        DataPlanStatus dataPlanStatus = new DataPlanStatus();
+        dataPlanStatus.setData_size(RandomStringUtils.randomNumeric(4));
+        dataPlanStatus.setUsed_size(RandomStringUtils.randomNumeric(3));
+        dataPlanStatus.setPlan_state("actived");
+        dataPlanStatus.setBuy_date(LocalDateTime.now().format(formatter));
+        dataPlanStatus.setActive_time(LocalDateTime.now().plusHours(1).format(formatter));
+        dataPlanStatus.setExpiry_time(LocalDateTime.now().plusDays(10).format(formatter));
+        dataPlanStatus.setPlan_type("Total");
+        return dataPlanStatus;
+    }
+
+    /**
+     * 查询esim在供应商的预存款余额，
+     * @return
+     */
+    public WalletBalance getWalletBalance() {
+        Supplier supplier = supplierService.checkCurrentSupplier();
+        String url = supplier.getAccessUrl() + "get_wallet_balance";
+
+        HttpEntity<String> httpEntity = new HttpEntity<String>("{}", buildHttpHeaders("{}", supplier.getAccessId(), supplier.getAccessKey(), MediaType.TEXT_PLAIN));
+
+        ResponseEntity<String> response = restTemplate.postForEntity(url, httpEntity, String.class);
+
+        log.debug("getWalletBalance response: {}", response);
+        ResultResponse<WalletBalance> resultResponse = JSON.parseObject(response.getBody(), new TypeReference<ResultResponse<WalletBalance>>(){}, JSONReader.Feature.SupportSmartMatch);
+        assert resultResponse != null;
+        if("ok".equalsIgnoreCase(resultResponse.getStatus())){
+            return  resultResponse.getResult();
+
+        }else{
+            throw new BizException("get wallet balance error");
+        }
+    }
 
 }
 

@@ -12,6 +12,8 @@ import com.topos.esim.dao.mapper.EsimProductMapper;
 import com.topos.esim.service.MerchantService;
 import com.topos.esim.service.OriginProductService;
 import com.topos.esim.service.SupplierService;
+import com.topos.esim.service.openapi.OpenApiService;
+import com.topos.esim.service.openapi.response.WalletBalance;
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.csv.CSVFormat;
@@ -25,6 +27,7 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
 import java.io.PrintWriter;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -49,6 +52,9 @@ public class ManageController {
 
     @Resource
     private OriginProductService originProductService;
+
+    @Resource
+    private OpenApiService openApiService;
 
     @Operation(summary = "初始化供应商", description = "初始化供应商，并且返回esim提供给供应商回答访问得accessID / accessKey")
     @PostMapping("/initSupplier")
@@ -76,7 +82,7 @@ public class ManageController {
         return baseResp;
     }
 
-    @Operation(summary = "初始化供应商", description = "初始化供应商，并且返回esim提供给供应商回答访问得accessID / accessKey")
+    @Operation(summary = "同步供应商的产品信息", description = "只是同步供应商给eSIM上架的产品和变体信息")
     @PostMapping("/syncSupplierData")
     @ApiUser(target = "manager")
     public BaseResp<Void> syncSupplierData() throws Exception {
@@ -84,6 +90,23 @@ public class ManageController {
         originProductService.syncData();
         return new BaseResp<Void>();
     }
+
+
+    @Operation(summary = "查询eSIM在供应商的预存款余额", description = "查询eSIM在供应商的预存款余额")
+    @PostMapping("/getWalletBalance")
+    @ApiUser(target = "manager")
+    public BaseResp<BigDecimal> getWalletBalance() {
+
+        WalletBalance walletBalance = openApiService.getWalletBalance();
+        if(walletBalance != null) {
+            BaseResp<BigDecimal> baseResp = new BaseResp<>();
+            baseResp.setData(walletBalance.getWallet_balance());
+            return baseResp;
+        }else{
+            throw new BizException("Failed to get wallet balance");
+        }
+    }
+
 
     @Operation(summary = "初始化商户", description = "初始商户信息")
     @PostMapping("/initMerchant")
@@ -94,6 +117,7 @@ public class ManageController {
 
         return new BaseResp<Void>();
     }
+
 
     @Operation(summary = "设置商户相关密钥", description = "设置商户相关密钥")
     @PostMapping("/setMerchantKey")

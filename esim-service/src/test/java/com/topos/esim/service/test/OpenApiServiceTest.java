@@ -2,17 +2,16 @@ package com.topos.esim.service.test;
 
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.filter.PropertyFilter;
+import com.topos.esim.common.SystemConfig;
 import com.topos.esim.dao.entity.OriginProduct;
 import com.topos.esim.dao.entity.OriginProductParameter;
 import com.topos.esim.dao.entity.Supplier;
 import com.topos.esim.service.SupplierService;
 import com.topos.esim.service.openapi.OpenApiService;
 import com.topos.esim.service.openapi.request.*;
-import com.topos.esim.service.openapi.response.CreatePurchaseOrderResponse;
-import com.topos.esim.service.openapi.response.DataPlanStatus;
-import com.topos.esim.service.openapi.response.SaleOrder;
-import com.topos.esim.service.openapi.response.SaleOrderEsimQrcode;
+import com.topos.esim.service.openapi.response.*;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import javax.annotation.Resource;
@@ -45,6 +44,8 @@ public class OpenApiServiceTest {
         }
         return true;
     };
+    @Autowired
+    private SystemConfig systemConfig;
 
     @Test
     public void test_getProduct() {
@@ -128,7 +129,7 @@ public class OpenApiServiceTest {
     public void test_get_sale_order_status() {
 
         GetSaleOrderStatusRequest request = new GetSaleOrderStatusRequest();
-        request.setCustomer_order_ref( List.of( "10059", "912313812312"));
+        request.setCustomer_order_ref( List.of( "7f3acd99-8dd8-44ce-85a8-f7ce152cc247"));
 
 
 
@@ -163,5 +164,14 @@ public class OpenApiServiceTest {
 
         //product total count:879
         System.out.println("getDataPlanStatus response:" + JSON.toJSONString(response));
+    }
+
+
+    @Test
+    public void test_getWalletBalance() {
+        WalletBalance balance =  openApiService.getWalletBalance();
+
+        //product total count:879
+        System.out.println("getWalletBalance response:" + JSON.toJSONString(balance));
     }
 }

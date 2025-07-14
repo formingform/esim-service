@@ -174,3 +174,27 @@ from orders
 where status = 'COMPLETED'
 group by date_format(create_time,'%Y-%m-%d') 
 order by order_day;
+
+-- 6.5 告警
+-- 订单累计支付 每达1000就需要告警？
+
+-- 重复下单不成功次数，或者时间超过多少
+-- 查询订单状态是: 提交失败，并且订单创建时间是15分钟前，或者提交重试超过20次
+select count(1)
+from orders
+where status ='SUBMIT_FAIL' and (create_time < DATE_ADD(NOW(), INTERVAL -15 MINUTE) or submit_supplier_times > 20 );
+
+-- 重复查询订单状态次数，或者时间超过多少
+-- 查询订单状态是：提交成功，并且订单创建时间是30分钟前，或者查询订单状态重试超过20次
+select count(1)
+from orders
+where status ='SUBMIT_SUCCESS' and (create_time < DATE_ADD(NOW(), INTERVAL -30 MINUTE) or query_supplier_times > 20 );
+
+-- 订单成功，但是没有qrcode
+-- 如果 no_qrcode_count  > 0, 则告警
+SELECT count(1) as no_qrcode_count
+FROM orders o
+WHERE o.status = 'COMPLETED'
+AND NOT EXISTS ( SELECT 1 FROM order_qrcode oq WHERE o.id = oq.order_id);
+
+-- 单点故障需要告警 （进程宕机告警，自动重启脚本）

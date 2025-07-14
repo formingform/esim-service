@@ -17,4 +17,6 @@ public class CreatePurchaseOrderResponse{
     private BigDecimal amount_total;
     @JSONField(ordinal = 5)
     private String currency;
+    @JSONField(ordinal = 6)
+    private BigDecimal wallet_balance;
 }

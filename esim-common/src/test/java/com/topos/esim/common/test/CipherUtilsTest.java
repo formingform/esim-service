@@ -29,6 +29,12 @@ import static com.topos.esim.common.CipherUtils.signByPrivateKey;
 public class CipherUtilsTest {
 
     @Test
+    public void test_encrypt() throws Exception {
+        String supplierAccessKey = "7f1d2bfe-5a8d-4560-a639-a479b36b4102";
+
+        System.out.println("encryptedSupplierAccessKey:" + CipherUtils.encryptByDES(supplierAccessKey, "12345678"));
+    }
+    @Test
     public void test_verify_esim_keys() throws Exception {
         String plain = "{\"code\":0,\"data\":{\"total\":9,\"pageNo\":1,\"pageSize\":20,\"rows\":[{\"countryCode\":\"CN\",\"countryName\":\"China\"},{\"countryCode\":\"HK\",\"countryName\":\"Hong Kong\"},{\"countryCode\":\"ID\",\"countryName\":\"Indonesia\"},{\"countryCode\":\"KR\",\"countryName\":\"Korea (South)\"},{\"countryCode\":\"MO\",\"countryName\":\"Macao, SAR China\"},{\"countryCode\":\"MO\",\"countryName\":\"Macao\"},{\"countryCode\":\"MY\",\"countryName\":\"Malaysia\"},{\"countryCode\":\"SG\",\"countryName\":\"Singapore\"},{\"countryCode\":\"TH\",\"countryName\":\"Thailand\"}]}}";
 

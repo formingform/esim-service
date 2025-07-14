@@ -11,7 +11,6 @@ import java.io.InputStreamReader;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 
 /**
  * @author Administrator
@@ -73,7 +72,10 @@ public class SystemConfig implements InitializingBean {
     }
 
 
-    private boolean mockPlanData = false;
+    private boolean mockSupplier = false;
+
+    //esim在供应商的余额低于此配置值，则日志警告（有监控监听并报警），缺省是1000
+    private BigDecimal minEsimBalanceAtSupplier = new BigDecimal(1000);
 
 
     public BigDecimal getGasPriceMakeupPercent(){

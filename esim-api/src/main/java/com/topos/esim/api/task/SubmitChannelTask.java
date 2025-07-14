@@ -71,8 +71,15 @@ public class SubmitChannelTask {
                 request.setOrder_lines(Collections.singletonList(orderLine));
 
                 CreatePurchaseOrderResponse response = openApiService.createPurchaseOrder(request);
+                if(response.getWallet_balance().compareTo(systemConfig.getMinEsimBalanceAtSupplier()) < 0){
+                    log.warn("Warning: The wallet balance of eSIM at the supplier is less than {}!", systemConfig.getMinEsimBalanceAtSupplier());
+                }
 
-                orders.setSupplyAmount(response.getAmount_total());
+                if(response.getAmount_total()!=null && response.getAmount_total().compareTo(BigDecimal.ZERO)>0 && response.getAmount_total().compareTo(orders.getSupplyAmount())!=0){
+                    log.warn("supply price may be changed, productCode:{}, supplyAmount:{}, supplyAmount synced:{}", orders.getProductCode(), orders.getSupplyAmount(), response.getAmount_total());
+                    orders.setSupplyAmount(response.getAmount_total());
+                }
+
                 orders.setStatus(Orders.Status.SUBMIT_SUCCESS);
                 orders.setStatusDesc("");
                 submitSuccessList.add(orders);
