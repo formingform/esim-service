@@ -24,6 +24,7 @@ import java.util.function.Supplier;
 
 @Slf4j
 @Service
+@Deprecated
 public class BlockSyncService {
 
     @Resource

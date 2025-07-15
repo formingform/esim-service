@@ -1,18 +1,19 @@
 package com.topos.esim.api.task;
 
 import com.topos.esim.common.SystemConfig;
-import com.topos.esim.dao.entity.Orders;
-import com.topos.esim.dao.entity.OrdersResultNotify;
-import com.topos.esim.dao.entity.Token;
+import com.topos.esim.dao.entity.*;
+import com.topos.esim.service.ChainTransactionService;
 import com.topos.esim.service.NotifyService;
 import com.topos.esim.service.OrderService;
 import com.topos.esim.service.TokenService;
 import com.topos.esim.service.chain.ReusableStandardCollateralPaymentContract;
+import com.topos.esim.service.chain.util.Web3jClient;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.math.BigInteger;
@@ -33,27 +34,36 @@ public class CallbackContractTask {
 
     @Resource
     private TokenService tokenService;
-    @Autowired
+    @Resource
     private NotifyService notifyService;
 
+    @Resource
+    private Web3jClient web3jClient;
+
+    @Resource
+    private ChainTransactionService chainTransactionService;
+
     @Scheduled(initialDelayString = "${CallbackContractTask.initDelay}", fixedDelayString = "${CallbackContractTask.fixedDelay}")
-    public void callComplete() {
+    @Transactional
+    public void callTopupContract() {
 
         log.debug("开始CallbackContractTask");
         //List<Orders> ordersList = orderService.listByStatus(Orders.Status.RECHARGE_SUCCESS, Orders.Status.RECHARGE_FAIL, Orders.Status.COMPLETE_FAIL, Orders.Status.CANCEL_FAIL);
         List<Orders> ordersList = orderService.listByStatus(Orders.Status.RECHARGE_SUCCESS, Orders.Status.RECHARGE_FAIL);
 
-
+        Network network = web3jClient.getNetworkMap().get(systemConfig.getNetworkId());
 
         log.debug("一共有：{}条订单，供应商处理成功或者失败，需要回调充值合约", ordersList.size());
         if(ordersList.isEmpty()) {
             return;
         }
 
+
         List<Orders> callCompleteSuccessList = new ArrayList<Orders>();
         List<Orders> callCancelSuccessList = new ArrayList<Orders>();
-
+        List<ChainTransaction> chainTransactionList = new ArrayList<ChainTransaction>();
         List<OrdersResultNotify> ordersResultNotifyList = new ArrayList<>();
+
 
         for(Orders orders : ordersList){
             try {
@@ -68,6 +78,14 @@ public class CallbackContractTask {
                     orders.setStatus(Orders.Status.CALL_COMPLETE);
                     orders.setSettleTxHash(txHash);
                     callCompleteSuccessList.add(orders);
+
+                    ChainTransaction chainTransaction = new ChainTransaction();
+                    chainTransaction.setContract(network.getTopupContract());
+                    chainTransaction.setMethod("complete");
+                    chainTransaction.setTxHash(txHash);
+                    chainTransactionList.add(chainTransaction);
+
+
                 } else {
                     log.debug("调用合约退款方法，订单id:{}", orders.getId());
                     String txHash = reusableStandardCollateralPaymentContract.cancel(orders.getContractOrderId());
@@ -76,6 +94,11 @@ public class CallbackContractTask {
                     orders.setRefundTxHash(txHash);
                     callCancelSuccessList.add(orders);
 
+                    ChainTransaction chainTransaction = new ChainTransaction();
+                    chainTransaction.setContract(network.getTopupContract());
+                    chainTransaction.setMethod("cancel");
+                    chainTransaction.setTxHash(txHash);
+                    chainTransactionList.add(chainTransaction);
 
                     //退款状态，需要通知客户端
                     OrdersResultNotify ordersResultNotify = new OrdersResultNotify();
@@ -92,14 +115,9 @@ public class CallbackContractTask {
             }
         }
 
-        if(!callCompleteSuccessList.isEmpty()){
-            orderService.batchUpdate4callCompleteSuccess(callCompleteSuccessList);
-        }
-        if(!callCancelSuccessList.isEmpty()){
-            orderService.batchUpdate4callCancelSuccess(callCancelSuccessList);
-        }
-        if(!ordersResultNotifyList.isEmpty()){
-            notifyService.insertBatch(ordersResultNotifyList);
-        }
+        orderService.batchUpdate4callCompleteSuccess(callCompleteSuccessList);
+        orderService.batchUpdate4callCancelSuccess(callCancelSuccessList);
+        chainTransactionService.insertBatch(chainTransactionList);
+        notifyService.insertBatch(ordersResultNotifyList);
     }
 }

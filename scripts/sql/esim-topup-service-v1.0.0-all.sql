@@ -392,3 +392,20 @@ CREATE TABLE `orders_result_notify`
     UNIQUE KEY (`order_id`, `type`, `status`),
     INDEX (`notify_result`)
 ) COMMENT '订单状态通知记录表';
+
+
+-- chain_transaction
+DROP TABLE IF EXISTS `chain_transaction`;
+CREATE TABLE `chain_transaction`
+(
+    `id`            int         NOT NULL AUTO_INCREMENT COMMENT 'ID',
+    `contract`      varchar(42) NOT NULL COMMENT '合约地址',
+    `method`        varchar(10) NOT NULL COMMENT '合约方法：create / complete / cancel',
+    `tx_hash`       varchar(66) NOT NULL COMMENT '交易hash',
+    `status`        varchar(20) COMMENT '交易结果。SUCCESS, FAIL, 空表示尚未获得交易回执',
+    `status_desc`   varchar(256) COMMENT '状态描述，比如失败原因',
+    `create_time`   timestamp   NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_time`   timestamp   NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY (`tx_hash`)
+) COMMENT 'chain_transaction';

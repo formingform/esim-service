@@ -16,6 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -86,6 +87,9 @@ public class MerchantService {
 
     @Resource
     private ReusableStandardCollateralPaymentContract reusableStandardCollateralPaymentContract;
+
+    @Resource
+    private ChainTransactionService chainTransactionService;
 
 
     public Merchant findMerchantByMerchantId(String merchantId) {
@@ -265,6 +269,7 @@ public class MerchantService {
             receiveAuthorizationBytes = Numeric.hexStringToByteArray(receiveAuthorization);
         }else{
             //可以支持交易所的预存话费模式(在app_config中配置一个app)
+            log.debug("get receive authorization for merchant, merchantKmsKeyId: {}, fromAddress:{}", merchantMmsKeyId, fromAddress);
             receiveAuthorizationBytes = this.getReceiveAuthorization(merchantMmsKeyId, fromAddress, network.getTopupContract(), tokenAmount, now, expireTime, nonceBytes, domainSeparator);
         }
 
@@ -284,6 +289,7 @@ public class MerchantService {
         orders.setCreateTxHash(txHash);
         orderService.update(orders);
 
+        chainTransactionService.insertTransaction(network.getTopupContract(), "create", txHash);
 
         return orders;
     }

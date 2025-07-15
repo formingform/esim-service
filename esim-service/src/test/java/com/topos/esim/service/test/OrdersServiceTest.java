@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -67,6 +68,17 @@ public class OrdersServiceTest {
 
         System.out.println("order ID:" + orders.getId());
 
+
+    }
+
+
+    @Test
+    public void test_batchUpdate4submitSuccess() {
+        List<Long> ids = new ArrayList<>();
+        ids.add(73L);
+        ids.add(74L);
+        List<Orders> ordersList = orderService.listByIds(ids);
+        orderService.batchUpdate4submitSuccess(ordersList);
 
     }
 

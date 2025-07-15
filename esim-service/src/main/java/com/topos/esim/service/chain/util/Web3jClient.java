@@ -146,7 +146,7 @@ public class Web3jClient {
         TransactionReceiptProcessor receiptProcessor = new PollingTransactionReceiptProcessor(
                 getWeb3j(netWorkId),
                 2000,
-                10);
+                30);
         try {
             return Optional.ofNullable(receiptProcessor.waitForTransactionReceipt(hash));
         } catch (Exception e) {
@@ -299,6 +299,15 @@ public class Web3jClient {
             log.error("查询行业交易revert reason出错", e);
             return "";
         }
+    }
+
+    public String getRevertReason(Integer netWorkId,  String txHash) {
+        Optional<org.web3j.protocol.core.methods.response.Transaction> transactionOptional = this.getTransaction(netWorkId, txHash);
+        if (transactionOptional.isPresent()) {
+            org.web3j.protocol.core.methods.response.Transaction transaction = transactionOptional.get();
+            return this.getRevertReason(netWorkId, transaction.getBlockNumber().longValue(), transaction.getFrom(), transaction.getTo(), transaction.getInput());
+        }
+        return "";
     }
 
 

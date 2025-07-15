@@ -12,6 +12,7 @@ import com.topos.esim.dao.mapper.OrdersMapper;
 import com.topos.esim.dao.mapper.OrdersResultNotifyMapper;
 import com.topos.esim.service.pojo.OrderStatusPojo;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -149,6 +150,8 @@ public class NotifyService {
 
     @Transactional
     public void insertBatch(List<OrdersResultNotify> ordersResultNotifyList) {
-        ordersResultNotifyMapper.insertBatch(ordersResultNotifyList);
+        if(CollectionUtils.isNotEmpty(ordersResultNotifyList)) {
+            ordersResultNotifyMapper.insertBatch(ordersResultNotifyList);
+        }
     }
 }

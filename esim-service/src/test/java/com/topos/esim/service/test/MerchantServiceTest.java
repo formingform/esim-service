@@ -3,10 +3,14 @@ package com.topos.esim.service.test;
 
 import com.alibaba.fastjson2.JSON;
 import com.topos.esim.common.enums.PayCurrency;
+import com.topos.esim.common.enums.PayType;
 import com.topos.esim.dao.entity.MerchantProduct;
+import com.topos.esim.dao.entity.Orders;
 import com.topos.esim.dao.entity.RichMerchantProduct;
 import com.topos.esim.dao.entity.Token;
 import com.topos.esim.dao.mapper.TokenMapper;
+import com.topos.esim.service.ChainTransactionService;
+import com.topos.esim.service.KmsAccountService;
 import com.topos.esim.service.MerchantService;
 import com.topos.esim.service.NetworkService;
 import com.topos.esim.service.chain.util.Web3jClient;
@@ -17,6 +21,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import javax.annotation.Resource;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.UUID;
 
 @SpringBootTest(classes = TestApplication.class, value = "spring.profiles.active=test")
 public class MerchantServiceTest {
@@ -32,6 +37,14 @@ public class MerchantServiceTest {
     @Resource
     private TokenMapper tokenMapper;
 
+
+    @Resource
+    private ChainTransactionService chainTransactionService;
+
+    @Resource
+    private KmsAccountService kmsAccountService;
+
+
     @Test
     public void test_getBalance(){
         web3jClient.init(networkService.listAll());
@@ -45,6 +58,48 @@ public class MerchantServiceTest {
         System.out.println("balance: " + balance);
     }
 
+    @Test
+    public void test_updateBathc(){
+        web3jClient.init(networkService.listAll());
+
+        kmsAccountService.initKmsAccountService();
+
+        chainTransactionService.initChainTransactionQueue();
+
+        String merchantId = "test_k001";
+        String merchantOrderRef = UUID.randomUUID().toString();
+        String productCode = "c8a7dadbb790d80907e448af3b1ab486";
+        PayType payType = PayType.PREPAY;
+        PayCurrency payCurrency = PayCurrency.USDT;
+        String receiveAuthorization = null;
+        String callBackUrl = null;
+
+        Orders orders = merchantService.createOrder(merchantId, merchantOrderRef, productCode, payType, payCurrency, receiveAuthorization, callBackUrl);
+        System.out.println(JSON.toJSONString(orders));
+
+    }
+
+
+    @Test
+    public void test_createOrder(){
+        web3jClient.init(networkService.listAll());
+
+        kmsAccountService.initKmsAccountService();
+
+        chainTransactionService.initChainTransactionQueue();
+
+        String merchantId = "test_k001";
+        String merchantOrderRef = UUID.randomUUID().toString();
+        String productCode = "c8a7dadbb790d80907e448af3b1ab486";
+        PayType payType = PayType.PREPAY;
+        PayCurrency payCurrency = PayCurrency.USDT;
+        String receiveAuthorization = null;
+        String callBackUrl = null;
+
+        Orders orders = merchantService.createOrder(merchantId, merchantOrderRef, productCode, payType, payCurrency, receiveAuthorization, callBackUrl);
+        System.out.println(JSON.toJSONString(orders));
+
+    }
     @Test
     public void test_listRichMerchantProductDetailByMerchantIdBetter(){
         // 开始时间

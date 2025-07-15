@@ -39,6 +39,7 @@ import java.util.concurrent.TimeUnit;
 
 @Service
 @Slf4j
+@Deprecated
 public class TxLogProcessService {
 
     @Resource

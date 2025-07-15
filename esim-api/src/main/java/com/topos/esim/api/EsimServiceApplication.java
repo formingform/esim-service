@@ -1,10 +1,7 @@
 package com.topos.esim.api;
 
 import com.topos.esim.common.JUnitTestUtils;
-import com.topos.esim.service.KmsAccountService;
-import com.topos.esim.service.NotifyService;
-import com.topos.esim.service.OriginProductService;
-import com.topos.esim.service.SysManager;
+import com.topos.esim.service.*;
 import com.topos.esim.service.chain.BlockSyncService;
 import com.topos.esim.service.kms.KmsService;
 import lombok.extern.slf4j.Slf4j;
@@ -44,6 +41,8 @@ public class EsimServiceApplication implements ApplicationRunner {
     @Resource
     private KmsAccountService kmsAccountService;
 
+    @Resource
+    private ChainTransactionService chainTransactionService;
 
     @Resource
     private NotifyService notifyService;
@@ -73,8 +72,10 @@ public class EsimServiceApplication implements ApplicationRunner {
         if (JUnitTestUtils.isRunningTest()) {
             return;
         }
-        blockSyncService.startSync();
+        //blockSyncService.startSync();
 
         kmsAccountService.initKmsAccountService();
+
+        chainTransactionService.initChainTransactionQueue();
     }
 }

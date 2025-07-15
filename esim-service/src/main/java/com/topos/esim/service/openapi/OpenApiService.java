@@ -225,6 +225,9 @@ public class OpenApiService {
     public CreatePurchaseOrderResponse mockCreatePurchaseOrder(CreateEsimOrderRequest request) {
         CreatePurchaseOrderResponse  createPurchaseOrderResponse = new CreatePurchaseOrderResponse();
         createPurchaseOrderResponse.setCustomer_order_ref(request.getCustomer_order_ref());
+        createPurchaseOrderResponse.setWallet_balance(systemConfig.getMinEsimBalanceAtSupplier());
+        createPurchaseOrderResponse.setAmount_total(BigDecimal.TEN);
+
         return createPurchaseOrderResponse;
     }
 

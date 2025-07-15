@@ -175,7 +175,7 @@ public class OrderService {
      */
     @Transactional
     public void batchUpdate4submitSuccess(List<Orders> submitSuccessList) {
-        if(!submitSuccessList.isEmpty()) {
+        if(CollectionUtils.isNotEmpty(submitSuccessList)){
             ordersMapper.batchUpdate4submitSuccess(submitSuccessList);
         }
     }
@@ -187,7 +187,7 @@ public class OrderService {
      */
     @Transactional
     public void batchUpdate4submitFailed(List<Orders> submitFailedList) {
-        if(!submitFailedList.isEmpty()) {
+        if(CollectionUtils.isNotEmpty(submitFailedList)){
             ordersMapper.batchUpdate4submitFailed(submitFailedList);
         }
     }
@@ -203,7 +203,7 @@ public class OrderService {
      */
     @Transactional
     public void batchUpdate4rechargeCallbackResult(List<Orders> updateOrderList, List<OrderQrcode> orderQrcodeList, List<FaultyOrders> faultyOrdersList) {
-        if(!updateOrderList.isEmpty()) {
+        if(CollectionUtils.isNotEmpty(updateOrderList)){
             ordersMapper.batchUpdate4rechargeCallbackResult(updateOrderList);
         }
         this.saveOrderQrCode(orderQrcodeList);
@@ -231,7 +231,7 @@ public class OrderService {
      */
     @Transactional
     public void batchUpdate4rechargeQuerySupplierResult(List<Orders> updateOrderList, List<OrderQrcode> orderQrcodeList) {
-        if(!updateOrderList.isEmpty()) {
+        if(CollectionUtils.isNotEmpty(updateOrderList)){
             ordersMapper.batchUpdate4rechargeQuerySupplierResult(updateOrderList);
         }
         this.saveOrderQrCode(orderQrcodeList);
@@ -245,7 +245,7 @@ public class OrderService {
      */
     @Transactional
     public void batchUpdate4callCompleteSuccess(List<Orders> callCompleteSuccessList) {
-        if(!callCompleteSuccessList.isEmpty()) {
+        if(CollectionUtils.isNotEmpty(callCompleteSuccessList)){
             ordersMapper.batchUpdate4callCompleteSuccess(callCompleteSuccessList);
         }
     }
@@ -257,14 +257,14 @@ public class OrderService {
      */
     @Transactional
     public void batchUpdate4callCancelSuccess(List<Orders> callCancelSuccessList) {
-        if(!callCancelSuccessList.isEmpty()) {
+        if(CollectionUtils.isNotEmpty(callCancelSuccessList)){
             ordersMapper.batchUpdate4callCancelSuccess(callCancelSuccessList);
         }
     }
 
 
     public void saveOrderQrCode(List<OrderQrcode> orderQrcodeList) {
-        if(!orderQrcodeList.isEmpty()){
+        if(CollectionUtils.isNotEmpty(orderQrcodeList)){
             orderQrcodeMapper.saveOrderQrCode(orderQrcodeList);
         }
     }

@@ -59,15 +59,21 @@ public class SystemConfig implements InitializingBean {
 
 
     //重置合约调用的gas price
-    private String gasPrice;
+    private String gasPrice = "10000000000";
     //重置合约调用的gas price
     public BigInteger getGasPrice(){
+        if(null == gasPrice){
+            return null;
+        }
         return new BigInteger(gasPrice);
     }
 
     //重置合约调用的gas limit
-    private String gasLimit;
+    private String gasLimit = "1000000";
     public BigInteger getGasLimit(){
+        if(null == gasLimit){
+            return null;
+        }
         return new BigInteger(gasLimit);
     }
 

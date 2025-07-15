@@ -127,7 +127,7 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
 
             String txHashForSign = unsignedTransaction.getTxHashForSign();
 
-            log.debug("请求KMS签名create交易");
+            log.debug("请求KMS签名create交易, from: {}, to: {}", userAddress, network.getTopupContract());
             KmsResponse kmsResponse = kmsService.signRequest(systemKmsKeyId, txHashForSign);
 
 
@@ -147,7 +147,7 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
             ethSendTransaction = web3jClient.getWeb3j(systemConfig.getNetworkId()).ethSendRawTransaction(signedTransaction).sendAsync().get();
             if (ethSendTransaction.hasError()) {
                 log.error("调用充值合约的create方法出错, txHash:{}, errMessage:{}", ethSendTransaction.getTransactionHash(), ethSendTransaction.getError().getMessage());
-                throw new BizException("ailed to call topup contract create function");
+                throw new BizException("failed to call topup contract create function");
             }
 
             return ethSendTransaction.getTransactionHash();

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.topos.esim.dao.mapper.ChainTransactionMapper">
+  <resultMap id="BaseResultMap" type="com.topos.esim.dao.entity.ChainTransaction">
+    <!--@mbg.generated-->
+    <!--@Table chain_transaction-->
+    <id column="id" jdbcType="BIGINT" property="id" />
+    <result column="contract" jdbcType="VARCHAR" property="contract" />
+    <result column="method" jdbcType="VARCHAR" property="method" />
+    <result column="tx_hash" jdbcType="VARCHAR" property="txHash" />
+    <result column="status" jdbcType="VARCHAR" property="status" />
+    <result column="status_desc" jdbcType="VARCHAR" property="statusDesc" />
+    <result column="create_time" jdbcType="TIMESTAMP" property="createTime" />
+    <result column="update_time" jdbcType="TIMESTAMP" property="updateTime" />
+  </resultMap>
+  <sql id="Base_Column_List">
+    <!--@mbg.generated-->
+    id, contract, `method`, tx_hash, `status`, status_desc, create_time, update_time
+  </sql>
+  <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+    <!--@mbg.generated-->
+    select 
+    <include refid="Base_Column_List" />
+    from chain_transaction
+    where id = #{id,jdbcType=BIGINT}
+  </select>
+  <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+    <!--@mbg.generated-->
+    delete from chain_transaction
+    where id = #{id,jdbcType=BIGINT}
+  </delete>
+  <insert id="insert" keyColumn="id" keyProperty="id" parameterType="com.topos.esim.dao.entity.ChainTransaction" useGeneratedKeys="true">
+    <!--@mbg.generated-->
+    insert into chain_transaction (contract, `method`, tx_hash, 
+      `status`, status_desc, create_time, 
+      update_time)
+    values (#{contract,jdbcType=VARCHAR}, #{method,jdbcType=VARCHAR}, #{txHash,jdbcType=VARCHAR}, 
+      #{status,jdbcType=VARCHAR}, #{statusDesc,jdbcType=VARCHAR}, #{createTime,jdbcType=TIMESTAMP}, 
+      #{updateTime,jdbcType=TIMESTAMP})
+  </insert>
+  <update id="updateByPrimaryKey" parameterType="com.topos.esim.dao.entity.ChainTransaction">
+    <!--@mbg.generated-->
+    update chain_transaction
+    set contract = #{contract,jdbcType=VARCHAR},
+      `method` = #{method,jdbcType=VARCHAR},
+      tx_hash = #{txHash,jdbcType=VARCHAR},
+      `status` = #{status,jdbcType=VARCHAR},
+      status_desc = #{statusDesc,jdbcType=VARCHAR},
+      create_time = #{createTime,jdbcType=TIMESTAMP},
+      update_time = #{updateTime,jdbcType=TIMESTAMP}
+    where id = #{id,jdbcType=BIGINT}
+  </update>
+
+  <insert id="insertBatch">
+    <if test="chainTransactionList !=null and chainTransactionList.size()>0">
+      insert into chain_transaction
+      (contract, `method`, tx_hash)
+      values
+      <foreach collection="chainTransactionList" item="item" separator=",">
+        (#{item.contract},#{item.method},#{item.txHash})
+      </foreach>
+    </if>
+  </insert>
+
+  <select id="listNoResult" resultMap="BaseResultMap">
+    select
+    <include refid="Base_Column_List" />
+    from chain_transaction
+    where status is null
+    order by id;
+  </select>
+
+  <update id="updateByTxHash" parameterType="com.topos.esim.dao.entity.ChainTransaction">
+    update chain_transaction
+    set `status` = #{status,jdbcType=VARCHAR},
+        status_desc = #{statusDesc,jdbcType=VARCHAR}
+    where tx_hash = #{txHash}
+  </update>
+</mapper>
