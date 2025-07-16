@@ -13,9 +13,11 @@ import com.topos.esim.service.chain.event.ContractOrderCanceled;
 import com.topos.esim.service.chain.event.ContractOrderCompleted;
 import com.topos.esim.service.chain.event.ContractOrderCreated;
 import com.topos.esim.service.chain.util.Web3jClient;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.TransactionDefinition;
@@ -27,10 +29,7 @@ import javax.annotation.Resource;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.ThreadFactory;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
+import java.util.concurrent.*;
 
 @Service
 @Slf4j
@@ -109,7 +108,7 @@ public class ChainTransactionService {
             private int threadNumber = 0;
 
             @Override
-            public Thread newThread(Runnable r) {
+            public Thread newThread(@NotNull Runnable r) {
                 Thread t = new Thread(group, r, "chain-tx-Consumer-" + (threadNumber++), 0);
                 if (t.isDaemon()) {
                     t.setDaemon(false);
@@ -129,7 +128,7 @@ public class ChainTransactionService {
                 TimeUnit.SECONDS,
                 new LinkedBlockingQueue<>(TASK_QUEUE_CAPACITY),
                 threadFactory,
-                new ThreadPoolExecutor.CallerRunsPolicy()
+                new ThreadPoolExecutor.AbortPolicy() //这是默认的拒绝策略。当任务被拒绝时，会抛出RejectedExecutionException异常
         );
 
         // 允许核心线程超时退出
@@ -147,13 +146,22 @@ public class ChainTransactionService {
     class TransactionDispatcher implements Runnable {
         @Override
         public void run() {
+            ChainTransaction message = null;
             while (true) {
                 try {
                     // 从队列中取出消息，如果队列为空会阻塞
-                    ChainTransaction message = chainTransactionQueue.take();
+                    message = chainTransactionQueue.take();
                     log.debug("从queue中得到ChainTransaction:{}, 提交到线程池查询交易回执", JSON.toJSONString(message));
                     //交给线程池中线程处理
-                    threadPoolExecutor.submit(new ChainTransactionConsumer(message));
+                    threadPoolExecutor.execute(new ChainTransactionConsumer(message));
+                } catch (java.util.concurrent.RejectedExecutionException e) {
+                    //如果任务被拒绝，则休息一段时间后，重新把此消息加入数据队列（不是任务队列）
+                    try {
+                        TimeUnit.SECONDS.sleep(1);
+                    } catch (InterruptedException ex) {
+                        log.error(ex.getMessage(), ex);
+                    }
+                    chainTransactionQueue.add(message);
                 } catch (InterruptedException e) {
                     log.error("chain transaction consumer interrupted", e);
                     Thread.currentThread().interrupt();
@@ -165,6 +173,7 @@ public class ChainTransactionService {
         }
     }
 
+    @Getter
     class ChainTransactionConsumer implements Runnable {
         private final ChainTransaction chainTransaction;
 
