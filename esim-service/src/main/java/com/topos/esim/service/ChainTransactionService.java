@@ -156,6 +156,7 @@ public class ChainTransactionService {
                     threadPoolExecutor.execute(new ChainTransactionConsumer(message));
                 } catch (java.util.concurrent.RejectedExecutionException e) {
                     //如果任务被拒绝，则休息一段时间后，重新把此消息加入数据队列（不是任务队列）
+                    log.warn("线程池工作任务队列已满，暂停dispatcher，重新提交到queue中");
                     try {
                         TimeUnit.SECONDS.sleep(1);
                     } catch (InterruptedException ex) {
