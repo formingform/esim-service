@@ -268,20 +268,23 @@ public class OpenApiService {
 
         List<SaleOrderLine> order_lines = new ArrayList<>();
 
-        SaleOrderLine orderLine = new SaleOrderLine();
-        orderLine.setStatus("delivered");
-        orderLine.setDelivered_qty(1);
-        orderLine.setCustomer_order_line_ref(request.getCustomer_order_ref().get(0));
+        for(String customerOrderRef : request.getCustomer_order_ref()){
+            SaleOrderLine orderLine = new SaleOrderLine();
+            orderLine.setStatus("delivered");
+            orderLine.setDelivered_qty(1);
+            orderLine.setCustomer_order_line_ref(customerOrderRef);
 
-        List<Map<String, String>> dataMapList = new ArrayList<>();
-        Map<String, String> map = new HashMap<>();
-        map.put("qrCodeContent", "LPA:1$dummy.simmesh.com$0Z12J5KKD0VB2ECZDI2UOPQM60CK7GV6");
-        map.put("validTime", DateFormatUtils.format(DateUtils.addDays(new Date(), 1), "yyyy-MM-dd HH:mm:ss"));
-        dataMapList.add(map);
+            List<Map<String, String>> dataMapList = new ArrayList<>();
+            Map<String, String> map = new HashMap<>();
+            map.put("qrCodeContent", "LPA:1$dummy.simmesh.com$0Z12J5KKD0VB2ECZDI2UOPQM60CK7GV6");
+            map.put("validTime", DateFormatUtils.format(DateUtils.addDays(new Date(), 1), "yyyy-MM-dd HH:mm:ss"));
+            dataMapList.add(map);
 
-        orderLine.setData(dataMapList);
+            orderLine.setData(dataMapList);
 
-        order_lines.add(orderLine);
+            order_lines.add(orderLine);
+        }
+
         saleOrder.setOrder_lines(order_lines);
 
         return saleOrders;
