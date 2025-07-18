@@ -262,13 +262,15 @@ public class OpenApiService {
 
     public List<com.topos.esim.service.openapi.response.SaleOrder> getMockSaleOrderStatus(GetSaleOrderStatusRequest request) {
         List<com.topos.esim.service.openapi.response.SaleOrder> saleOrders = new ArrayList<>();
-        SaleOrder saleOrder = new SaleOrder();
-        saleOrder.setCustomer_order_ref(request.getCustomer_order_ref().get(0));
-        saleOrder.setAmount_total(BigDecimal.ZERO);
-
-        List<SaleOrderLine> order_lines = new ArrayList<>();
 
         for(String customerOrderRef : request.getCustomer_order_ref()){
+
+            SaleOrder saleOrder = new SaleOrder();
+            saleOrder.setCustomer_order_ref(customerOrderRef);
+            saleOrder.setAmount_total(BigDecimal.ZERO);
+
+
+
             SaleOrderLine orderLine = new SaleOrderLine();
             orderLine.setStatus("delivered");
             orderLine.setDelivered_qty(1);
@@ -282,12 +284,10 @@ public class OpenApiService {
 
             orderLine.setData(dataMapList);
 
-            order_lines.add(orderLine);
+            saleOrder.setOrder_lines(List.of(orderLine));
+
+            saleOrders.add(saleOrder);
         }
-
-        saleOrder.setOrder_lines(order_lines);
-
-        saleOrders.add(saleOrder);
 
         return saleOrders;
     }

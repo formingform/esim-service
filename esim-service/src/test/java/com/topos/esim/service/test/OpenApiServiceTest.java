@@ -142,6 +142,23 @@ public class OpenApiServiceTest {
 
 
     @Test
+    public void test_get_sale_orders_status() {
+
+        GetSaleOrderStatusRequest request = new GetSaleOrderStatusRequest();
+        request.setCustomer_order_ref( List.of( "2946210c-95d0-424d-892b-8f813ce3629c", "52f9ffe7-b0cb-4a0a-b882-37bf2ea3ea47"));
+
+
+
+        List<com.topos.esim.service.openapi.response.SaleOrder> saleOrderList = openApiService.getSaleOrderStatus(request);
+
+        System.out.println("get_sale_orders_status response:" + JSON.toJSONString(saleOrderList));
+        List<String> responsedOrderIdList = saleOrderList.stream().map(order -> String.valueOf(order.getCustomer_order_ref())).collect(Collectors.toList());
+        //product total count:879
+        System.out.println("get_sale_order_status response:" + JSON.toJSONString(responsedOrderIdList));
+    }
+
+
+    @Test
     public void test_get_sale_order_esim_qrcode() {
 
         GetSaleOrderEsimQrcodeRequest request = new GetSaleOrderEsimQrcodeRequest();
