@@ -287,6 +287,8 @@ public class OpenApiService {
 
         saleOrder.setOrder_lines(order_lines);
 
+        saleOrders.add(saleOrder);
+
         return saleOrders;
     }
 
