@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StopWatch;
 
 import javax.annotation.Resource;
 import java.math.BigInteger;
@@ -54,6 +55,10 @@ public class CallbackContractTask {
         Network network = web3jClient.getNetworkMap().get(systemConfig.getNetworkId());
 
         log.debug("一共有：{}条订单，供应商处理成功或者失败，需要回调充值合约", ordersList.size());
+
+
+        StopWatch stopWatch = new StopWatch("CallbackContractTask");
+
         if(ordersList.isEmpty()) {
             return;
         }
@@ -73,7 +78,12 @@ public class CallbackContractTask {
                     Token token = tokenService.checkToken(orders.getCurrency());
                     BigInteger tokenAmount = orders.getRetailAmount().movePointRight(token.getDecimals()).toBigInteger();
 
+
+                    String watchTask = "watchTask create orderID:" + orders.getId();
+                    stopWatch.start(watchTask);
                     String txHash = reusableStandardCollateralPaymentContract.complete(orders.getContractOrderId(), systemConfig.getOrderSettleRecipient(), tokenAmount);
+                    stopWatch.stop();
+                    log.debug("{} cost time {} ms\n", watchTask, stopWatch.getLastTaskTimeMillis());
 
                     orders.setStatus(Orders.Status.CALL_COMPLETE);
                     orders.setSettleTxHash(txHash);
@@ -88,7 +98,10 @@ public class CallbackContractTask {
 
                 } else {
                     log.debug("调用合约退款方法，订单id:{}", orders.getId());
+                    String watchTask = "watchTask cancel orderID:" + orders.getId();
                     String txHash = reusableStandardCollateralPaymentContract.cancel(orders.getContractOrderId());
+                    stopWatch.stop();
+                    log.debug("{} cost time {} ms\n", watchTask, stopWatch.getLastTaskTimeMillis());
 
                     orders.setStatus(Orders.Status.CALL_CANCEL);
                     orders.setRefundTxHash(txHash);
@@ -114,6 +127,8 @@ public class CallbackContractTask {
                 log.error("failed to callback esim topup contract", e);
             }
         }
+
+        log.debug(stopWatch.prettyPrint());
 
         orderService.batchUpdate4callCompleteSuccess(callCompleteSuccessList);
         orderService.batchUpdate4callCancelSuccess(callCancelSuccessList);
