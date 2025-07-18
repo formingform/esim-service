@@ -8,7 +8,7 @@ import lombok.Data;
  * @TableName kms_account
  */
 @Data
-public class KmsAccount extends BaseDomain {
+public class KmsAccount {
     /**
      * id
      */
