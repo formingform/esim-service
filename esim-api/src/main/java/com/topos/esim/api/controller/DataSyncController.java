@@ -164,7 +164,7 @@ public class DataSyncController {
             return;
         }
 
-        if (!ApiAuthorizationUtils.isTimestampValid(timestamp)) {
+        if (!ApiAuthorizationUtils.isTimestampValid(timestamp, systemConfig.getTimestampDiffSeconds())) {
             resp.setCode(-1);
             resp.setMsg("timestamp timeout");
             return;

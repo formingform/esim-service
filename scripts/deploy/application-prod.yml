@@ -63,6 +63,18 @@ system:
     # esim在供应商的余额低于此配置值，则日志警告（有监控监听并报警），缺省是1000
     min_esim_balance_at_supplier: 1000
 
+    # 定时任务处理记录的批量大小
+    task_batch_size: 100
+
+    # 调用api的timestamp，和esim服务的时间戳，允许的最大差值。秒
+    timestamp_diff_seconds: 300
+
+    # 查询链上交易回执的线程池配置
+    custom_thread_pool:
+      core_pool_size: 10
+      max_pool_size: 30
+      keep_alive_time: 60
+      task_queue_capacity: 4096
 
 
 #日志配置

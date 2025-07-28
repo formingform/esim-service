@@ -20,6 +20,7 @@ import com.topos.esim.service.kms.KmsResponse;
 import com.topos.esim.service.kms.KmsService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StopWatch;
 import org.web3j.abi.EventEncoder;
 import org.web3j.abi.FunctionEncoder;
 import org.web3j.abi.FunctionReturnDecoder;
@@ -170,13 +171,21 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
      * @param amount
      */
     @Override
-    public String complete(String contractOrderId, String recipient, BigInteger amount) {
+    public String complete(Long orderId, String contractOrderId, String recipient, BigInteger amount) {
         Network network = web3jClient.getNetworkMap().get(systemConfig.getNetworkId());
+
+
+        StopWatch stopWatch = new StopWatch("CallContractWatch orderID:" + orderId);
+
+
 
 
         //交易发送都使用system wallet
         KmsAccount kmsAccount = kmsAccountService.acquireKmsAccount();
         try {
+
+
+
             String systemKmsKeyId = kmsAccount.getKmsKeyId();
             String systemKmsAddress = kmsAccount.getAddress();
 
@@ -188,8 +197,9 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
 
             String unsignedTxHash = unsignedTransaction.getTxHashForSign();
 
+            stopWatch.start("kms request");
             KmsResponse kmsResponse = kmsService.signRequest(systemKmsKeyId, unsignedTxHash);
-
+            stopWatch.stop();
 
             if (!KmsResponse.Status.SUCCESS.equals(kmsResponse.getStatus())) {
                 log.warn("调用充值合约的complete方法，请求KMS签名失败: {}.", kmsResponse.getErrMsg());
@@ -200,11 +210,16 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
             log.info("准备发送已签名的complete交易, chainId:{}, 充值合约地址:{}",  chainId, network.getTopupContract());
 
             //发送交易(交易结果在监听事件中处理)
+            stopWatch.start("send transaction");
             EthSendTransaction ethSendTransaction = web3jClient.getWeb3j(systemConfig.getNetworkId()).ethSendRawTransaction(signedTransaction).sendAsync().get();
+            stopWatch.stop();
+
+
             if (ethSendTransaction.hasError()) {
                 log.error("调用充值合约的complete方法出错, txHash:{}, errMessage:{}", ethSendTransaction.getTransactionHash(), ethSendTransaction.getError().getMessage());
                 throw new BizException("failed to call topup contract complete function");
             }
+
             return ethSendTransaction.getTransactionHash();
         } catch (BizException e) {
             throw e;
@@ -212,8 +227,12 @@ public class ReusableStandardCollateralPaymentContractImpl implements ReusableSt
             log.error("failed to complete order", e);
             throw new BizException("failed to complete order");
         }finally {
+            log.debug(stopWatch.prettyPrint());
+
             kmsAccountService.releaseKmsAccount(kmsAccount);
         }
+
+
 
     }
 

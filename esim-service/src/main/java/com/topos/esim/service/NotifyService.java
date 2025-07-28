@@ -8,6 +8,8 @@ import com.topos.esim.dao.entity.MerchantKey;
 import com.topos.esim.dao.entity.Orders;
 import com.topos.esim.dao.entity.OrdersResultNotify;
 import com.topos.esim.dao.entity.RichOrders;
+import com.topos.esim.dao.mapper.MerchantKeyMapper;
+import com.topos.esim.dao.mapper.MerchantMapper;
 import com.topos.esim.dao.mapper.OrdersMapper;
 import com.topos.esim.dao.mapper.OrdersResultNotifyMapper;
 import com.topos.esim.service.pojo.OrderStatusPojo;
@@ -39,7 +41,7 @@ public class NotifyService {
     @Resource
     private RestTemplate restTemplate;
     @Autowired
-    private MerchantService merchantService;
+    private MerchantKeyMapper merchantKeyMapper;
     @Autowired
     private SystemConfig systemConfig;
 
@@ -106,7 +108,7 @@ public class NotifyService {
             return;
         }
 
-        MerchantKey curMerchantKey = merchantService.findMerchantKeyByMerchantId(curMerchantId);
+        MerchantKey curMerchantKey = merchantKeyMapper.findMerchantKeyByMerchantId(curMerchantId);
 
         List<OrderStatusPojo> orderStatusPojoList = richOrderList.stream().map(OrderStatusPojo::convertFromDynamicFields).toList();
         ObjectMapper mapper = new ObjectMapper();
@@ -153,5 +155,9 @@ public class NotifyService {
         if(CollectionUtils.isNotEmpty(ordersResultNotifyList)) {
             ordersResultNotifyMapper.insertBatch(ordersResultNotifyList);
         }
+    }
+
+    public void insert(OrdersResultNotify ordersResultNotify) {
+        ordersResultNotifyMapper.insert(ordersResultNotify);
     }
 }

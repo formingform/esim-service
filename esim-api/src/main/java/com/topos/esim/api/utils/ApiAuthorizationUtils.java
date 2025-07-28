@@ -1,6 +1,7 @@
 package com.topos.esim.api.utils;
 
 import com.topos.esim.common.HmacUtil;
+import com.topos.esim.common.exception.BizException;
 
 public class ApiAuthorizationUtils {
     /**
@@ -61,10 +62,19 @@ public class ApiAuthorizationUtils {
      * @param timestamp timestamp
      * @return 是否有效
      */
-    public static boolean isTimestampValid(long timestamp) {
+    public static boolean isTimestampValid(long timestamp, int diffSeconds) {
         long currentTime = System.currentTimeMillis();
         long timeDiff = Math.abs(currentTime - timestamp);
-        return timeDiff>0 && timeDiff <= 5 * 60 * 1000;
+        return timeDiff <=  (long)diffSeconds * 1000;
+    }
+
+
+    public static void checkHeaderTimestamp(long timestamp, int diffSeconds) {
+        long currentTime = System.currentTimeMillis();
+        long timeDiff = Math.abs(currentTime - timestamp);
+        if (timeDiff > (long)diffSeconds * 1000) {
+            throw new BizException(-1, "Invalid timestamp, timeDiff: " + timeDiff);
+        }
     }
 
 }

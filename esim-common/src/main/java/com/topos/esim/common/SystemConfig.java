@@ -78,7 +78,15 @@ public class SystemConfig implements InitializingBean {
     }
 
 
+    //模拟供应商，提供挡板暑假
     private boolean mockSupplier = false;
+
+
+    // 定时任务处理记录的批量大小
+    private int timestampDiffSeconds = 300;
+
+    // 定时任务处理记录的批量大小
+    private int taskBatchSize = 100;
 
     //esim在供应商的余额低于此配置值，则日志警告（有监控监听并报警），缺省是1000
     private BigDecimal minEsimBalanceAtSupplier = new BigDecimal(1000);

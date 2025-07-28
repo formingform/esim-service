@@ -3,6 +3,7 @@ package com.topos.esim.api.advice;
 import com.topos.esim.api.request.ApiUser;
 import com.topos.esim.api.utils.ApiAuthorizationUtils;
 import com.topos.esim.common.CipherUtils;
+import com.topos.esim.common.SystemConfig;
 import com.topos.esim.common.exception.BizException;
 import com.topos.esim.common.exception.MerchantDisabled;
 import com.topos.esim.common.exception.MerchantNotFound;
@@ -11,6 +12,7 @@ import com.topos.esim.dao.entity.MerchantKey;
 import com.topos.esim.service.MerchantService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.MethodParameter;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpInputMessage;
@@ -34,6 +36,8 @@ public class CustomRequestBodyAdvice extends RequestBodyAdviceAdapter {
 
     @Resource
     private MerchantService merchantService;
+    @Autowired
+    private SystemConfig systemConfig;
 
 
     @Override
@@ -52,9 +56,9 @@ public class CustomRequestBodyAdvice extends RequestBodyAdviceAdapter {
             throw new BizException(-1, "invalid timestamp");
 
         }
-        if (!ApiAuthorizationUtils.isTimestampValid(timestamp)) {
-            throw new BizException(-1, "timestamp timeout");
-        }
+
+        ApiAuthorizationUtils.checkHeaderTimestamp(timestamp,systemConfig.getTimestampDiffSeconds());
+
         Merchant merchant = merchantService.findMerchantByMerchantId(merchantId);
         if(merchant == null){
             log.error("merchant not found, merchantId:{}", merchantId);

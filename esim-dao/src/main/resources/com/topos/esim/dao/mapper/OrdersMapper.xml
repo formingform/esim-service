@@ -63,6 +63,17 @@
         </foreach>
     </select>
 
+    <select id="listTopByStatus" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from orders
+        WHERE status IN
+        <foreach collection="statusArray" item="status" index="index" open="(" close=")" separator=",">
+            #{status}
+        </foreach>
+        order by id
+        limit #{top}
+    </select>
 
     <select id="listByIds" resultMap="BaseResultMap">
         <if test="orderIdList !=null and orderIdList.size()>0">
@@ -305,4 +316,6 @@
         from orders
         where   merchant_id =  #{merchantId} and merchant_order_ref =  #{merchantOrderRef}
     </select>
+
+
 </mapper>

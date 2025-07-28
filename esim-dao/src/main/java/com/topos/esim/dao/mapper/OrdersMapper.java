@@ -32,6 +32,7 @@ public interface OrdersMapper {
     void batchUpdate4rechargeQuerySupplierResult(@Param("rechargeResultList")List<Orders> rechargeResultList);
 
     List<Orders> listByStatus(Orders.Status... statusList);
+    List<Orders> listTopByStatus(@Param("top")int top, @Param("statusArray")Orders.Status... status);
 
     List<Orders> listByIds(@Param("orderIdList")List<Long> orderIdList);
 
@@ -61,4 +62,6 @@ public interface OrdersMapper {
     void batchUpdate(@Param("orderList")List<Orders> orderList);
 
     Orders findByMerchantIdAndMerchantOrderRef(@Param("merchantId")String merchantId, @Param("merchantOrderRef")String merchantOrderRef);
+
+
 }

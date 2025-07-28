@@ -12,7 +12,7 @@ public interface ReusableStandardCollateralPaymentContract {
 
     String create(String userAddress, int tokenId, BigInteger amount, long expire, String metadata, byte[] receiveAuthorization);
 
-    String complete(String contractOrderId, String recipient, BigInteger amount) ;
+    String complete(Long orderId, String contractOrderId, String recipient, BigInteger amount) ;
 
     String cancel(String contractOrderId) ;
 

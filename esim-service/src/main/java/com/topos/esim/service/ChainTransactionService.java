@@ -18,7 +18,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.beans.factory.annotation.Configurable;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.TransactionStatus;
@@ -26,12 +29,12 @@ import org.springframework.transaction.annotation.Transactional;
 import org.web3j.protocol.core.methods.response.TransactionReceipt;
 
 import javax.annotation.Resource;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.*;
 
 @Service
+@Configurable
 @Slf4j
 public class ChainTransactionService {
     @Resource
@@ -47,14 +50,23 @@ public class ChainTransactionService {
     @Resource
     private ChainTransactionMapper chainTransactionMapper;
 
+    @Resource
+    private NotifyService notifyService;
+
     private LinkedBlockingQueue<ChainTransaction> chainTransactionQueue = null;
 
     // 线程池核心参数配置
-    private static final int CORE_POOL_SIZE = 3;
-    private static final int MAX_POOL_SIZE = 5;
-    private static final long KEEP_ALIVE_TIME = 60L;
-    private static final int TASK_QUEUE_CAPACITY = 100;
+    /*@Value("${system.config.query_tx_receipt_thread_pool.core_pool_size:2}")
+    private int corePoolSize;
 
+    @Value("${system.config.query_tx_receipt_thread_pool.max_pool_size:5}")
+    private int maxPoolSize;
+
+    @Value("${system.config.query_tx_receipt_thread_pool.keep_alive_time:600}")
+    private long keepAliveTime;
+
+    @Value("${system.config.query_tx_receipt_thread_pool.task_queue_capacity:100}")
+    private int taskQueueCapacity;*/
 
 
     @Transactional
@@ -69,6 +81,14 @@ public class ChainTransactionService {
         chainTransactionQueue.add(chainTransaction);
 
     }
+
+    public void insertTransaction(ChainTransaction chainTransaction) {
+        chainTransactionMapper.insert(chainTransaction);
+        log.debug("add item to chainTransactionQueue");
+        chainTransactionQueue.add(chainTransaction);
+
+    }
+
 
     @Transactional
     public void insertBatch(List<ChainTransaction> chainTransactionList) {
@@ -87,7 +107,8 @@ public class ChainTransactionService {
     @Resource
     private TransactionDefinition transactionDefinition;
 
-    private ThreadPoolExecutor threadPoolExecutor;
+    @Resource
+    private ThreadPoolTaskExecutor threadPoolExecutor;
     /**
      * 初始化 chainTransactionQueue，里面是待查询回执的交易。此数据有两个来源：
      * 1. 系统启动时，从表chain_transaction中加载未处理回执的合约交易，
@@ -103,7 +124,7 @@ public class ChainTransactionService {
         chainTransactionQueue.addAll(ChainTransactionList);
 
         // 创建自定义线程工厂，设置线程名称前缀
-        ThreadFactory threadFactory = new ThreadFactory() {
+        /*ThreadFactory threadFactory = new ThreadFactory() {
             private final ThreadGroup group = new ThreadGroup("chain-tx-Group");
             private int threadNumber = 0;
 
@@ -118,18 +139,18 @@ public class ChainTransactionService {
                 }
                 return t;
             }
-        };
+        };*/
 
-        // 创建线程池
+       /* // 创建线程池
         threadPoolExecutor = new ThreadPoolExecutor(
-                CORE_POOL_SIZE,
-                MAX_POOL_SIZE,
-                KEEP_ALIVE_TIME,
+                corePoolSize,
+                maxPoolSize,
+                keepAliveTime,
                 TimeUnit.SECONDS,
-                new LinkedBlockingQueue<>(TASK_QUEUE_CAPACITY),
+                new LinkedBlockingQueue<>(taskQueueCapacity),
                 threadFactory,
                 new ThreadPoolExecutor.AbortPolicy() //这是默认的拒绝策略。当任务被拒绝时，会抛出RejectedExecutionException异常
-        );
+        );*/
 
         // 允许核心线程超时退出
         //threadPoolExecutor.allowCoreThreadTimeOut(true);
@@ -142,6 +163,7 @@ public class ChainTransactionService {
         //单独一个线程，因为此线程需要从queue阻塞地读取数据，
         new Thread(new TransactionDispatcher()).start();
     }
+
 
     class TransactionDispatcher implements Runnable {
         @Override
@@ -320,22 +342,63 @@ public class ChainTransactionService {
     }
 
 
+
     public void saveTxResult(Orders orders, ChainTransaction chainTransaction, OrdersResultNotify ordersResultNotify) {
         // 数据库持久。
         // 线程内，需要自己事务管理。
         TransactionStatus transactionStatus = dataSourceTransactionManager.getTransaction(transactionDefinition);
         try {
-            orderService.update(orders);
+
+            /*orderService.update(orders);
             chainTransactionMapper.updateByTxHash(chainTransaction);
             if (ordersResultNotify != null) {
                 ordersResultNotifyMapper.insert(ordersResultNotify);
-            }
+            }*/
+
+            processAfterGetTxReceipt(orders, chainTransaction, ordersResultNotify);
             dataSourceTransactionManager.commit(transactionStatus);
 
         } catch (Throwable e) {
             dataSourceTransactionManager.rollback(transactionStatus);
             throw e;
         }
+    }
+
+
+    public void processAfterGetTxReceipt(Orders orders, ChainTransaction chainTransaction, OrdersResultNotify ordersResultNotify) {
+        orderService.update(orders);
+
+        if(chainTransaction != null){
+            chainTransactionMapper.updateByTxHash(chainTransaction);
+        }
+        if(ordersResultNotify!=null){
+            notifyService.insert(ordersResultNotify);
+        }
+
+    }
+
+
+
+    public void processAfterCallContract(Orders orders, ChainTransaction chainTransaction, OrdersResultNotify ordersResultNotify) {
+        orderService.update(orders);
+
+        if(chainTransaction != null){
+            this.insertTransaction(chainTransaction);
+        }
+
+        if(ordersResultNotify!=null){
+            notifyService.insert(ordersResultNotify);
+        }
+
+    }
+
+
+    @Transactional
+    public void batchProcessAfterCallContract(List<Orders> callCompleteSuccessList, List<Orders> callCancelSuccessList, List<ChainTransaction> chainTransactionList, List<OrdersResultNotify> ordersResultNotifyList) {
+        orderService.batchUpdate4callCompleteSuccess(callCompleteSuccessList);
+        orderService.batchUpdate4callCancelSuccess(callCancelSuccessList);
+        this.insertBatch(chainTransactionList);
+        notifyService.insertBatch(ordersResultNotifyList);
     }
 }
 

@@ -2,7 +2,6 @@ package com.topos.esim.service.test;
 
 import com.alibaba.fastjson2.JSON;
 import com.topos.esim.common.enums.PayCurrency;
-import com.topos.esim.common.exception.ProductNotFound;
 import com.topos.esim.dao.entity.MerchantProduct;
 import com.topos.esim.dao.entity.Orders;
 import com.topos.esim.dao.entity.OrderQrcode;
@@ -82,4 +81,15 @@ public class OrdersServiceTest {
 
     }
 
+
+    @Test
+    public void test_listTopByStatus() {
+        List<Orders> orders = orderService.listTopByStatus(5, Orders.Status.PREPAY_FAIL, Orders.Status.COMPLETE_FAIL);
+
+        for (Orders order : orders) {
+            System.out.println("orderID:" + order.getId());
+        }
+
+
+    }
 }

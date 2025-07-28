@@ -54,15 +54,12 @@ public class MerchantService {
     @Resource
     private CountryMapper countryMapper;
 
-    @Resource
-    private EsimProductMapper esimProductMapper;
 
     @Resource
     private MerchantProductMapper merchantProductMapper;
 
     @Resource
     private MerchantPrepayAccountMapper merchantPrepayAccountMapper;
-
 
     @Resource
     private OrdersMapper ordersMapper;
@@ -80,8 +77,7 @@ public class MerchantService {
     private TokenService tokenService;
     @Resource
     private KmsService kmsService;
-    @Resource
-    private KmsConfig kmsConfig;
+
     @Resource
     private Web3jClient web3jClient;
 

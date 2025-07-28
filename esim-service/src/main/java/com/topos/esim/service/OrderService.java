@@ -1,7 +1,7 @@
 package com.topos.esim.service;
 
 
-import com.topos.esim.common.SystemConfig;
+
 import com.topos.esim.common.enums.PayCurrency;
 import com.topos.esim.common.exception.OrderNotFound;
 import com.topos.esim.dao.entity.*;
@@ -46,10 +46,7 @@ public class OrderService {
     @Resource
     private EsimProductMapper esimProductMapper;
 
-    @Resource
-    private SystemConfig systemConfig;
-
-    public Orders findOrder(long orderId) {
+     public Orders findOrder(long orderId) {
         return ordersMapper.selectByPrimaryKey(orderId);
     }
 
@@ -166,6 +163,10 @@ public class OrderService {
 
     public List<Orders> listByStatus(Orders.Status... status) {
         return ordersMapper.listByStatus(status);
+    }
+
+    public List<Orders> listTopByStatus(int top, Orders.Status... status) {
+        return ordersMapper.listTopByStatus(top, status);
     }
 
     /**
@@ -328,4 +329,6 @@ public class OrderService {
     public Orders findByMerchantIdAndMerchantOrderRef(String merchantId, String merchantOrderRef) {
         return ordersMapper.findByMerchantIdAndMerchantOrderRef(merchantId, merchantOrderRef);
     }
+
+
 }
