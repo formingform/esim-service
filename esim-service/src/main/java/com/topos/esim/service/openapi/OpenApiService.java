@@ -6,6 +6,8 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONReader;
 import com.alibaba.fastjson2.TypeReference;
 import com.topos.esim.common.CipherUtils;
+import com.topos.esim.common.JUnitTestUtils;
+import com.topos.esim.common.SpringUtils;
 import com.topos.esim.common.SystemConfig;
 import com.topos.esim.common.exception.BizException;
 import com.topos.esim.common.exception.SupplierCreateOrderFailed;
@@ -19,6 +21,7 @@ import com.topos.esim.service.openapi.request.*;
 import com.topos.esim.service.openapi.response.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.binary.Hex;
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.DateFormatUtils;
@@ -33,6 +36,8 @@ import org.springframework.util.DigestUtils;
 import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.Resource;
+import java.io.File;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
@@ -147,6 +152,16 @@ public class OpenApiService {
         assert redundantCommonResponse != null;
         if("ok".equalsIgnoreCase(redundantCommonResponse.getStatus())){
             log.debug("getProductList result: {}", redundantCommonResponse.getResult());
+
+            if(JUnitTestUtils.isRunningTest()) {
+                String fileName = "./logs/originProduct_" + supplier.getSupplierName() + "_" + DateFormatUtils.format(new Date(), "yyyyMMdd") + ".json";
+                try {
+                    FileUtils.writeStringToFile(new File(fileName), redundantCommonResponse.getResult(), StandardCharsets.UTF_8);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+
             DataResponse<List<OriginProduct>> commonResponse = JSON.parseObject(redundantCommonResponse.getResult(), new TypeReference<DataResponse<List<OriginProduct>>>(){}, JSONReader.Feature.SupportSmartMatch);
             assert commonResponse != null;
             if("ok".equalsIgnoreCase(commonResponse.getStatus())){
