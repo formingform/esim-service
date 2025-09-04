@@ -2,32 +2,30 @@ package com.topos.esim.api.task;
 
 
 import com.topos.esim.common.SystemConfig;
+import com.topos.esim.common.exception.ProductNotFound;
 import com.topos.esim.common.exception.SupplierCreateOrderFailed;
 import com.topos.esim.common.exception.SupplierOrderExist;
-import com.topos.esim.dao.entity.*;
+import com.topos.esim.dao.entity.MerchantProduct;
+import com.topos.esim.dao.entity.Orders;
+import com.topos.esim.service.MerchantService;
 import com.topos.esim.service.OrderService;
-import com.topos.esim.service.ProductService;
-import com.topos.esim.service.chain.impl.ReusableStandardCollateralPaymentContractImpl;
 import com.topos.esim.service.openapi.OpenApiService;
 import com.topos.esim.service.openapi.request.CreateEsimOrderRequest;
 import com.topos.esim.service.openapi.request.OrderLine;
 import com.topos.esim.service.openapi.response.CreatePurchaseOrderResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.TransactionDefinition;
 import org.springframework.util.StopWatch;
 
 import javax.annotation.Resource;
 import java.math.BigDecimal;
-import java.math.BigInteger;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 @Slf4j
@@ -36,21 +34,14 @@ public class SubmitChannelTask {
     @Resource
     private OrderService orderService;
 
-
     @Resource
-    private ProductService productService;
+    private MerchantService merchantService;
 
     @Resource
     private OpenApiService openApiService;
 
     @Resource
     private SystemConfig systemConfig;
-
-
-    @Resource
-    private DataSourceTransactionManager dataSourceTransactionManager;
-    @Resource
-    private TransactionDefinition transactionDefinition;
 
     @Resource
     private ThreadPoolTaskExecutor threadPoolExecutor;
@@ -177,14 +168,16 @@ public class SubmitChannelTask {
                 orders.setSubmitSupplierTimes(orders.getSubmitSupplierTimes() + 1);
 
 
-                EsimProduct esimProduct = productService.findEsimProductByProductCode(orders.getProductCode());
+                //检查商户是否还没下架
+                MerchantProduct merchantProduct = merchantService.checkMerchantProductDetailByMerchantIdAndProductCode(orders.getMerchantId(), orders.getProductCode());
+
                 CreateEsimOrderRequest request = new CreateEsimOrderRequest();
                 request.setCustomer_order_ref(orders.getOrderRef());
                 request.setPayment_method("prepaid");
 
                 OrderLine orderLine = new OrderLine();
                 orderLine.setCustomer_order_line_ref(orders.getOrderRef());
-                orderLine.setProduct_code(esimProduct.getOriginVariantCode());
+                orderLine.setProduct_code(merchantProduct.getEsimProduct().getOriginVariantCode());
                 orderLine.setProduct_uom_qty(orders.getQty());
 
                 request.setOrder_lines(Collections.singletonList(orderLine));
@@ -193,11 +186,11 @@ public class SubmitChannelTask {
                 stopWatch.start("call openapi.createOrder");
                 CreatePurchaseOrderResponse response = openApiService.createPurchaseOrder(request);
                 stopWatch.stop();
-                if(response.getWallet_balance().compareTo(systemConfig.getMinEsimBalanceAtSupplier()) < 0){
+                if (response.getWallet_balance().compareTo(systemConfig.getMinEsimBalanceAtSupplier()) < 0) {
                     log.warn("Warning: The account balance of eSIM at the supplier is approaching the warning value!");
                 }
 
-                if(response.getAmount_total()!=null && response.getAmount_total().compareTo(BigDecimal.ZERO)>0 && response.getAmount_total().compareTo(orders.getSupplyAmount())!=0){
+                if (response.getAmount_total() != null && response.getAmount_total().compareTo(BigDecimal.ZERO) > 0 && response.getAmount_total().compareTo(orders.getSupplyAmount()) != 0) {
                     log.warn("supply price may be changed, productCode:{}, supplyAmount:{}, supplyAmount synced:{}", orders.getProductCode(), orders.getSupplyAmount(), response.getAmount_total());
                     orders.setSupplyAmount(response.getAmount_total());
                 }
@@ -205,6 +198,10 @@ public class SubmitChannelTask {
                 orders.setStatus(Orders.Status.SUBMIT_SUCCESS);
                 orders.setStatusDesc("");
 
+            }catch (ProductNotFound e){
+                log.error("商户的商品不存在或已经下架，需要退款，orderId: {}", orders.getId());
+                orders.setStatus(Orders.Status.RECHARGE_FAIL);
+                orders.setStatusDesc("商户的商品不存在或已经下架");
             }catch (SupplierOrderExist e) {
                 log.error("供应商订单已经存在，无需重复提交 orderId: {}", orders.getId());
                 orders.setRetailAmount(orders.getRetailPrice().multiply(new BigDecimal(orders.getQty())));
