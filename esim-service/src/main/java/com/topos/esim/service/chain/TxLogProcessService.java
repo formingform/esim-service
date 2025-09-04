@@ -1,5 +1,9 @@
 package com.topos.esim.service.chain;
 
+/**
+ * 改成直接查询交易回执，用线程池和队列来处理受关注的交易的回执。
+ * refer to:  com.topos.esim.service.ChainTransactionService
+ */
 
 import com.alibaba.fastjson2.JSON;
 import com.topos.esim.common.TimeUtils;
