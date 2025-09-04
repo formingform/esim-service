@@ -189,18 +189,12 @@ public class CallbackContractTask {
 
             try {
                 Network network = web3jClient.getNetworkMap().get(systemConfig.getNetworkId());
-
-                StopWatch stopWatch = new StopWatch("CallbackContractTaskWatch-OrdersConsumer-Watch");
-
                 if (Orders.Status.RECHARGE_SUCCESS == orders.getStatus()) {
                     log.debug("调用合约结算方法, 订单id:{}", orders.getId());
                     Token token = tokenService.checkToken(orders.getCurrency());
                     BigInteger tokenAmount = orders.getRetailAmount().movePointRight(token.getDecimals()).toBigInteger();
 
-                    stopWatch.start("call contract complete");
                     String txHash = reusableStandardCollateralPaymentContract.complete(orders.getId(), orders.getContractOrderId(), systemConfig.getOrderSettleRecipient(), tokenAmount);
-                    stopWatch.stop();
-
                     orders.setStatus(Orders.Status.CALL_COMPLETE);
                     orders.setSettleTxHash(txHash);
 
@@ -210,16 +204,10 @@ public class CallbackContractTask {
                     chainTransaction.setMethod("complete");
                     chainTransaction.setTxHash(txHash);
 
-                    stopWatch.start("update db");
-
                     saveProcessResult(orders, chainTransaction, null);
-                    stopWatch.stop();
-
                 } else {
                     log.debug("调用合约退款方法，订单id:{}", orders.getId());
-                    stopWatch.start("call contract cancel");
                     String txHash = reusableStandardCollateralPaymentContract.cancel(orders.getContractOrderId());
-                    stopWatch.stop();
 
                     orders.setStatus(Orders.Status.CALL_CANCEL);
                     orders.setRefundTxHash(txHash);
@@ -239,13 +227,9 @@ public class CallbackContractTask {
                     ordersResultNotify.setNotifyResult(OrdersResultNotify.NotifyResult.TOBE);
                     ordersResultNotify.setRetryTimes(0);
 
-                    stopWatch.start("update db");
                     saveProcessResult(orders, chainTransaction, ordersResultNotify);
-                    stopWatch.stop();
-
                 }
 
-                log.debug(stopWatch.prettyPrint());
             } finally {
                 countDownLatch.countDown();
             }
@@ -263,7 +247,7 @@ public class CallbackContractTask {
 
         } catch (Throwable e) {
             dataSourceTransactionManager.rollback(transactionStatus);
-            throw e;
+            log.error("CallbackContractTask保存数据出错", e);
         }
     }
 }

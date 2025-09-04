@@ -53,6 +53,7 @@ public class SubmitChannelTask {
     public void submitChannel() {
 
         log.debug("开始SubmitChannelTask");
+        //todo: 不需要判断是否下架。万一供应商已经下架，也可以正常退款。那下次用户又购买时，如果供应商没有推送库存下架，那还是会重复相同的现象：用户可以下单，但是又失败。
         List<Orders> ordersList = orderService.listTopByStatus(systemConfig.getTaskBatchSize(), Orders.Status.PREPAY_SUCCESS, Orders.Status.SUBMIT_FAIL);
 
         log.debug("一共有：{}订单需要提交到供应商", ordersList.size());
@@ -80,10 +81,11 @@ public class SubmitChannelTask {
                     TimeUnit.SECONDS.sleep(2);
                 } catch (InterruptedException ex) {
                     log.error(ex.getMessage(), ex);
+                } finally {
+                    //任务被丢弃，也需要countDown
+                    countDownLatch.countDown();
                 }
 
-                //任务被丢弃，也需要countDown
-                countDownLatch.countDown();
             }
             /*try {
                 EsimProduct esimProduct = productService.findEsimProductByProductCode(orders.getProductCode());
@@ -161,12 +163,10 @@ public class SubmitChannelTask {
 
         @Override
         public void run() {
-            StopWatch stopWatch = new StopWatch("SubmitChannelTask-OrdersConsumer-Watch");
             try {
 
                 //提交次数+1
                 orders.setSubmitSupplierTimes(orders.getSubmitSupplierTimes() + 1);
-
 
                 //检查商户是否还没下架
                 MerchantProduct merchantProduct = merchantService.checkMerchantProductDetailByMerchantIdAndProductCode(orders.getMerchantId(), orders.getProductCode());
@@ -183,9 +183,8 @@ public class SubmitChannelTask {
                 request.setOrder_lines(Collections.singletonList(orderLine));
 
 
-                stopWatch.start("call openapi.createOrder");
                 CreatePurchaseOrderResponse response = openApiService.createPurchaseOrder(request);
-                stopWatch.stop();
+
                 if (response.getWallet_balance().compareTo(systemConfig.getMinEsimBalanceAtSupplier()) < 0) {
                     log.warn("Warning: The account balance of eSIM at the supplier is approaching the warning value!");
                 }
@@ -218,13 +217,10 @@ public class SubmitChannelTask {
                 orders.setStatus(Orders.Status.SUBMIT_FAIL);
                 orders.setStatusDesc(StringUtils.substring(e.getMessage(), 0, 255));
             } finally {
-                countDownLatch.countDown();
-
                 //只更新一个表
-                stopWatch.start("update db");
                 orderService.update(orders);
-                stopWatch.stop();
-                log.debug(stopWatch.prettyPrint());
+
+                countDownLatch.countDown();
             }
         }
     }
