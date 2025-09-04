@@ -39,6 +39,16 @@ public class OriginProductServiceTest {
     @Resource
     private SupplierService supplierService;
 
+
+
+    @Test
+    public void test_syncData_() {
+
+        originProductService.syncData();
+
+    }
+
+
     @Test
     public void test_parseData() {
 

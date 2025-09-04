@@ -1,6 +1,10 @@
 package com.topos.esim.service.chain;
 
 
+/**
+ * 改成直接查询交易回执，用线程池和队列来处理受关注的交易的回执。
+ * refer to:  com.topos.esim.service.ChainTransactionService
+ */
 import com.topos.esim.common.SystemConfig;
 import com.topos.esim.dao.entity.Network;
 import com.topos.esim.service.NetworkService;
