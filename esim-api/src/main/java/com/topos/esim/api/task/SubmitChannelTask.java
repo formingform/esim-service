@@ -218,8 +218,11 @@ public class SubmitChannelTask {
                 orders.setStatusDesc(StringUtils.substring(e.getMessage(), 0, 255));
             } finally {
                 //只更新一个表
-                orderService.update(orders);
-
+                try {
+                    orderService.update(orders);
+                }catch (Throwable e){
+                    log.error("SubmitChannelTask保存数据出错", e);
+                }
                 countDownLatch.countDown();
             }
         }
