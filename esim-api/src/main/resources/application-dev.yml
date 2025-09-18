@@ -26,8 +26,8 @@ mysql:
 kms:
   config:
     access_key_id: "3a3a239779024ff8bb961962820e5151"
-    # 用系统启动密码，利用sign_tool, 进行DES加密
-    access_key_secret: "8J7GCnKtIykSWz3d3U7THJgVy3PUJ3jb6CHgCQnz0EYXBNtjFBPmwBw7a+Ocs34J="
+    # 用系统启动密码，利用sign_tool, 进行DES解密
+    access_key_secret: "8J7GCnKtIykSWz3d3U7THJgVy3PUJ3jb6CHgCQnz0EYXBNtjFBPmwBw7a+Ocs34J"
     # kms host
     host: http://10.2.8.108:8080
     # KMS签名接口地址
