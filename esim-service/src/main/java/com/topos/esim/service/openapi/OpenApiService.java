@@ -258,9 +258,10 @@ public class OpenApiService {
         HttpEntity<GetSaleOrderStatusRequest> httpEntity = new HttpEntity<GetSaleOrderStatusRequest>(request, buildHttpHeaders(request, supplier.getAccessId(), supplier.getAccessKey()));
 
         ResponseEntity<String> response = restTemplate.postForEntity(url, httpEntity, String.class);
-        log.debug("getSaleOrderStatus response: {}", response);
+        log.debug("getSaleOrderStatus response.body: {}", response.getBody());
 
         RedundantResponse redundantResponse = JSON.parseObject(response.getBody(), RedundantResponse.class, JSONReader.Feature.SupportSmartMatch);
+
         assert redundantResponse != null;
         if("ok".equalsIgnoreCase(redundantResponse.getStatus())){
             DataResponse<List<com.topos.esim.service.openapi.response.SaleOrder>> dataResponse = JSON.parseObject(redundantResponse.getResult(), new TypeReference<DataResponse<List<com.topos.esim.service.openapi.response.SaleOrder>>>(){}, JSONReader.Feature.SupportSmartMatch);
