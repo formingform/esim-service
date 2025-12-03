@@ -31,10 +31,10 @@ public class CreateOrderRequest {
     @NotEmpty(message = "productCode cannot be empty")
     private String productCode;
 
-    @Schema(description = "商品编码", example = "dddce962-3133-471b-b43b-f5d0d57320de")
+    @Schema(description = "钱包授权EIP3009合约代付款的交易签名", example = "0x1232321")
     private String receiveAuthorization;
 
-    @Schema(description = "商品编码", example = "http(s)://ip:port/path")
+    @Schema(description = "订单状态回调通知接口地址", example = "http(s)://ip:port/path")
     private String callBackUrl;
 
 
