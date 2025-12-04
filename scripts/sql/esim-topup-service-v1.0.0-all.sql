@@ -301,7 +301,7 @@ CREATE TABLE `orders`
     `status_desc`       varchar(256) COMMENT '状态描述，比如失败原因',
     `callback_url`      varchar(256) COMMENT '订单状态变更回调接口',
     `query_supplier_times`  int NOT NULL DEFAULT 0 COMMENT '查询供应商订单状态次数',
-    `增加`  int NOT NULL DEFAULT 0 COMMENT '向供应商提交订单重试次数',
+    `submit_supplier_times`  int NOT NULL DEFAULT 0 COMMENT '向供应商提交订单重试次数',
     `data_version`          int NOT NULL DEFAULT 0 COMMENT '数据版本',
     `create_time`       timestamp      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     `update_time`       timestamp      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
