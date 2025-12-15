@@ -101,8 +101,8 @@ public class OrderService {
             return orderPlan;
         }
         GetDataPlanStatusRequest request = new GetDataPlanStatusRequest();
-        request.setCustomer_order_ref(String.valueOf(order.getId()));
-        request.setCustomer_order_line_ref(String.valueOf(order.getId()));
+        request.setCustomer_order_ref(order.getOrderRef());
+        request.setCustomer_order_line_ref(order.getOrderRef());
         DataPlanStatus dataPlanStatus = null;
         try {
             //本地没有套餐信息或者套餐尚未结束，需要从供应商处刷新
