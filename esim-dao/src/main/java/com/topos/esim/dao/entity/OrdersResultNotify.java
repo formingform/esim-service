@@ -50,11 +50,11 @@ public class OrdersResultNotify {
     private LocalDateTime updateTime;
 
     public enum NotifyStatus {
-        PROCESSING,
-        FAILED_PAY_FAILED,
-        FAILED_REFUNDING,
-        FAILED_REFUNDED,
-        SUCCESS
+        PROCESSING, //处理中
+        FAILED_PAY_FAILED, //失败（支付失败）
+        FAILED_REFUNDING, //失败（正在退款）
+        FAILED_REFUNDED, //失败（退款成功）
+        SUCCESS //成功
     }
 
 
