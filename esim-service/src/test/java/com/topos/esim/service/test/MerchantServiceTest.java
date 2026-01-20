@@ -126,17 +126,6 @@ public class MerchantServiceTest {
 
         System.out.println("merchantProductList: " + JSON.toJSONString(productPojoList3));
 
-        //--------------
-        // 开始时间2
-        long stime2 = System.currentTimeMillis();
-        List<MerchantProduct> merchantProductList = merchantService.listMerchantProductDetailByMerchantId("eip3009_kHxy1m", "SG", 0, 10);
-        List<ProductPojo> productPojoList2  = ProductPojo.convert2(merchantProductList);
-         // 结束时间2
-        long etime2 = System.currentTimeMillis();
-        // 计算执行时间
-        System.out.printf("执行时长2：%d 毫秒.", (etime2 - stime2));
-
-        System.out.println("merchantProductList: " + JSON.toJSONString(productPojoList2));
 
 
 

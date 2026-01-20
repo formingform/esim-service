@@ -2,9 +2,7 @@ package com.topos.esim.api.task;
 
 
 import com.topos.esim.common.SystemConfig;
-import com.topos.esim.common.exception.ProductNotFound;
-import com.topos.esim.common.exception.SupplierCreateOrderFailed;
-import com.topos.esim.common.exception.SupplierOrderExist;
+import com.topos.esim.common.exception.*;
 import com.topos.esim.dao.entity.MerchantProduct;
 import com.topos.esim.dao.entity.Orders;
 import com.topos.esim.service.MerchantService;
@@ -171,6 +169,14 @@ public class SubmitChannelTask {
                 //检查商户是否还没下架
                 MerchantProduct merchantProduct = merchantService.checkMerchantProductDetailByMerchantIdAndProductCode(orders.getMerchantId(), orders.getProductCode());
 
+                //检查供应商产品的实时价格
+                BigDecimal latestSupplyPrice = openApiService.getProductPrice(merchantProduct.getEsimProduct().getOriginVariantCode());
+                int result = latestSupplyPrice.compareTo(merchantProduct.getRetailPrice());
+                if (result > 0) {
+                    log.error("订单失败, orderId:{}，供应商处的实时价格: {}， 高于系统零售价格:{}", orders.getId(), latestSupplyPrice, merchantProduct.getRetailPrice());
+                    throw new LowRetailPrice();
+                }
+
                 CreateEsimOrderRequest request = new CreateEsimOrderRequest();
                 request.setCustomer_order_ref(orders.getOrderRef());
                 request.setPayment_method("prepaid");
@@ -196,7 +202,10 @@ public class SubmitChannelTask {
 
                 orders.setStatus(Orders.Status.SUBMIT_SUCCESS);
                 orders.setStatusDesc("");
-
+            }catch (LowRetailPrice e){
+                log.error("供应商实时价格，高于系统零售价格。订单失败，需要退款，orderId: {}", orders.getId());
+                orders.setStatus(Orders.Status.RECHARGE_FAIL);
+                orders.setStatusDesc("供应商实时价格，高于系统零售价格");
             }catch (ProductNotFound e){
                 log.error("商户的商品不存在或已经下架，需要退款，orderId: {}", orders.getId());
                 orders.setStatus(Orders.Status.RECHARGE_FAIL);

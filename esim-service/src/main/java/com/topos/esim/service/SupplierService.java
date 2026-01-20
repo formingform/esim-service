@@ -40,7 +40,8 @@ public class SupplierService {
         if(supplierList.size() != 1) {
             throw new BizException("find multi enabled supplier");
         }
-       return supplierList.get(0);
+        log.debug("current supplier name:{},  url: {}", supplierList.get(0).getSupplierName(), supplierList.get(0).getAccessUrl());
+        return supplierList.get(0);
     }
 
 

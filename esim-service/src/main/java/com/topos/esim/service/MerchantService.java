@@ -131,8 +131,8 @@ public class MerchantService {
                 esimProduct.setProductCountryList(productCountryList);
                 merchantProduct.setEsimProduct(esimProduct);
             }else{
-                // 这里不抛异常，至少跳过此商品详细
-                // throw new ProductNotFound();
+                log.error("商户商品对应的供应商商品没有找到, merchantId:{}, productCode{}", merchantProduct.getMerchantId(), merchantProduct.getProductCode());
+                throw new ProductNotFound();
             }
         }
     }
@@ -156,6 +156,7 @@ public class MerchantService {
         return merchantProductList;
     }
 
+/*
     public List<MerchantProduct> listMerchantProductDetailByMerchantId(String merchantId, String countryCode, int startRowNo, int pageSize) {
         List<MerchantProduct> merchantProductList = merchantProductMapper.listMerchantProductByMerchantId(merchantId, countryCode, startRowNo, pageSize);
         for (MerchantProduct merchantProduct : merchantProductList) {
@@ -164,6 +165,7 @@ public class MerchantService {
 
         return merchantProductList;
     }
+*/
 
 
     public int listMerchantProductDetailByMerchantIdCount(String merchantId, String countryCode){
@@ -182,9 +184,9 @@ public class MerchantService {
         //校验，商户是否上架了productCode;
         MerchantProduct merchantProduct = this.checkMerchantProductDetailByMerchantIdAndProductCode(merchantId, productCode);
 
-        if(merchantProduct.getEsimProduct()==null){
+        /*if(merchantProduct.getEsimProduct()==null){
             throw new ProductNotFound();
-        }
+        }*/
 
         Orders  merchantOrder = orderService.findByMerchantIdAndMerchantOrderRef(merchantId, merchantOrderRef);
         if(merchantOrder!=null){

@@ -5,14 +5,10 @@ import cn.hutool.core.text.UnicodeUtil;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONReader;
 import com.alibaba.fastjson2.TypeReference;
-import com.topos.esim.common.CipherUtils;
-import com.topos.esim.common.JUnitTestUtils;
-import com.topos.esim.common.SpringUtils;
-import com.topos.esim.common.SystemConfig;
+import com.topos.esim.common.*;
 import com.topos.esim.common.exception.BizException;
 import com.topos.esim.common.exception.SupplierCreateOrderFailed;
 import com.topos.esim.common.exception.SupplierOrderExist;
-import com.topos.esim.dao.entity.Orders;
 import com.topos.esim.dao.entity.OriginProduct;
 import com.topos.esim.dao.entity.OriginVariantPrice;
 import com.topos.esim.dao.entity.Supplier;
@@ -76,7 +72,7 @@ public class OpenApiService {
         String plain = accessKey + UnicodeUtil.toUnicode(data, true) + accessId;
         plain  = plain.replaceAll(" ", "");
 
-        System.out.println("plain:" + plain);
+        //System.out.println("plain:" + plain);
 
         byte[] utf8Bytes = plain.getBytes(StandardCharsets.UTF_8);
 
@@ -115,13 +111,13 @@ public class OpenApiService {
         String plain = accessKey + UnicodeUtil.toUnicode(data, true) + accessId;
         plain  = plain.replaceAll(" ", "");
 
-        System.out.println("plain:" + plain);
+        //System.out.println("plain:" + plain);
 
         byte[] utf8Bytes = plain.getBytes(StandardCharsets.UTF_8);
 
         String digest = Hex.encodeHexString(DigestUtils.md5Digest(utf8Bytes));
 
-        System.out.println("digest:" + digest);
+        //System.out.println("digest:" + digest);
 
         headers.add("Content-Type", mediaType.getType());
         headers.add("X-Channel-Id", accessId);
@@ -174,14 +170,17 @@ public class OpenApiService {
         }
     }
 
-    public List<OriginVariantPrice> getProductPrice(String productCode) {
+    public BigDecimal getProductPrice(String productCode) {
         Supplier supplier = supplierService.checkCurrentSupplier();
+
         String url = supplier.getAccessUrl() + "get_proudct_price";
 
         GetOriginVariantPriceRequest request = new GetOriginVariantPriceRequest();
-        request.setProduct_code(productCode);
-        request.setStart(1);
-        request.setLength(50);
+
+        request.setProduct_code( Arrays.asList(productCode));
+        request.setStart(0);
+        request.setLength(1);
+        log.debug("getProductPrice request: {}", JsonUtils.toJSONString(request));
 
         HttpEntity<GetOriginVariantPriceRequest> httpEntity = new HttpEntity<GetOriginVariantPriceRequest>(request, buildHttpHeaders(request, supplier.getAccessId(), supplier.getAccessKey()));
 
@@ -195,7 +194,12 @@ public class OpenApiService {
             DataResponse<List<OriginVariantPrice>> dataResponse = JSON.parseObject(redundantResponse.getResult(), new TypeReference<DataResponse<List<OriginVariantPrice>>>(){}, JSONReader.Feature.SupportSmartMatch);
             assert dataResponse != null;
             if("ok".equalsIgnoreCase(dataResponse.getStatus())){
-                return  dataResponse.getData();
+                if(dataResponse.getData().size()==1){//因为默认只查询一个产品
+                    return dataResponse.getData().get(0).getPrice();
+                }else{
+                    throw new BizException("产品价格没有查询到");
+                }
+
             }else{
                 throw new BizException(dataResponse.getMessage());
             }
@@ -258,7 +262,7 @@ public class OpenApiService {
         HttpEntity<GetSaleOrderStatusRequest> httpEntity = new HttpEntity<GetSaleOrderStatusRequest>(request, buildHttpHeaders(request, supplier.getAccessId(), supplier.getAccessKey()));
 
         ResponseEntity<String> response = restTemplate.postForEntity(url, httpEntity, String.class);
-        log.debug("getSaleOrderStatus response.body: {}", response.getBody());
+        log.debug(" : {}", response.getBody());
 
         RedundantResponse redundantResponse = JSON.parseObject(response.getBody(), RedundantResponse.class, JSONReader.Feature.SupportSmartMatch);
 
@@ -402,6 +406,7 @@ public class OpenApiService {
             throw new BizException("get wallet balance error");
         }
     }
+
 
 }
 

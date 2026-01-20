@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -175,8 +176,8 @@ public class OpenApiServiceTest {
     public void test_getDataPlanStatus() {
 
         GetDataPlanStatusRequest request = new GetDataPlanStatusRequest();
-        request.setCustomer_order_ref("1");
-        request.setCustomer_order_line_ref("1");
+        request.setCustomer_order_ref("6c21b1e5-5c59-4a5f-aae6-d9419520dc2e");
+        request.setCustomer_order_line_ref("6c21b1e5-5c59-4a5f-aae6-d9419520dc2e");
         DataPlanStatus response =  openApiService.getDataPlanStatus(request);
 
         //product total count:879
@@ -190,5 +191,15 @@ public class OpenApiServiceTest {
 
         //product total count:879
         System.out.println("getWalletBalance response:" + JSON.toJSONString(balance));
+    }
+
+
+    @Test
+    public void test_get_product_price() {
+
+        BigDecimal price = openApiService.getProductPrice("7cfa9e90fb194fc8bb6d1a6405ed72f9");
+
+        System.out.println("test_get_product_price response:" + price.toString());
+
     }
 }
