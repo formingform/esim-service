@@ -180,7 +180,7 @@ public class OpenApiService {
         request.setProduct_code( Arrays.asList(productCode));
         request.setStart(0);
         request.setLength(1);
-        log.debug("getProductPrice request: {}", JsonUtils.toJSONString(request));
+        //log.debug("getProductPrice request: {}", JsonUtils.toJSONString(request));
 
         HttpEntity<GetOriginVariantPriceRequest> httpEntity = new HttpEntity<GetOriginVariantPriceRequest>(request, buildHttpHeaders(request, supplier.getAccessId(), supplier.getAccessKey()));
 
